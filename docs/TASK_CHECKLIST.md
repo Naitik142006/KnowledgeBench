@@ -1,0 +1,102 @@
+# KnowledgeBench Task Checklist
+
+## Phase 0
+- [x] Repository inspected and documented
+- [x] Architecture decision document created
+- [x] Task checklist created
+- [x] .env.example created with all required variables
+- [x] Risk register created
+
+## Phase 1
+- [ ] Vite + React + TypeScript frontend scaffolded
+- [ ] FastAPI backend scaffolded
+- [ ] PostgreSQL + pgvector accessible via Docker
+- [ ] Redis accessible via Docker
+- [ ] Alembic configured with initial migration (users, workspaces)
+- [ ] Shared Pydantic schemas created
+- [ ] Global error handler added to FastAPI
+- [ ] Dark-mode CSS design tokens defined
+- [ ] Navigation shell (6 routes) renders without errors
+- [ ] Docker Compose runs all services
+- [ ] Phase 1 smoke test passes
+
+## Phase 2
+- [ ] Brave Search adapter implemented and tested
+- [ ] arXiv adapter implemented and tested
+- [ ] Wikimedia adapter implemented and tested
+- [ ] Source normalization and deduplication implemented
+- [ ] Content chunking implemented (configurable size + overlap)
+- [ ] Embedding generation integrated
+- [ ] pgvector index created and populated
+- [ ] Semantic search returns ranked results
+- [ ] Full-text (keyword) search implemented
+- [ ] Hybrid retrieval (semantic + keyword) implemented
+- [ ] RAG answer generation with citations implemented
+- [ ] Research history persisted to PostgreSQL
+- [ ] Research screen (Screen 1) functional end-to-end
+- [ ] Phase 2 unit + integration tests pass
+
+## Phase 3
+- [ ] OKF specification read and documented
+- [ ] OKF concept schema defined (Pydantic + DB)
+- [ ] OKF generation from source corpus implemented
+- [ ] OKF frontmatter validation implemented
+- [ ] OKF identifier uniqueness enforced
+- [ ] OKF internal link validation implemented
+- [ ] OKF source provenance preserved
+- [ ] OKF Git versioning (bundle snapshots) implemented
+- [ ] OKF concept retrieval implemented
+- [ ] Pipeline B (OKF-only) answer generation implemented
+- [ ] Hybrid index (OKF concepts + source passages) implemented
+- [ ] Pipeline C (Hybrid) answer generation implemented
+- [ ] All three pipelines answer the same question with same source corpus
+- [ ] Knowledge Explorer screen (Screen 3) functional
+- [ ] Phase 3 unit + integration tests pass
+
+## Phase 4
+- [ ] Benchmark dataset format defined (JSONL schema)
+- [ ] Benchmark seed dataset created (≥ 20 questions)
+- [ ] Factual correctness metric implemented
+- [ ] Answer completeness metric implemented
+- [ ] Citation precision metric implemented
+- [ ] Citation coverage metric implemented
+- [ ] Retrieval recall metric implemented
+- [ ] Unsupported-claim rate metric implemented
+- [ ] Abstention behavior verified
+- [ ] LLM judge metric implemented (clearly labeled as automated estimate)
+- [ ] Answer-selection policy documented and implemented
+- [ ] Winner explanation generated
+- [ ] Insufficient-evidence state implemented
+- [ ] Pipeline Comparison screen (Screen 2) functional
+- [ ] Evaluation Dashboard (Screen 4) functional
+- [ ] Phase 4 evaluation tests pass
+
+## Phase 5
+- [ ] Celery worker starts and processes tasks
+- [ ] Celery Beat scheduler starts
+- [ ] Source-refresh schedule model in DB
+- [ ] Content hashing skips unchanged sources
+- [ ] Incremental RAG index update on new/changed sources
+- [ ] Incremental OKF update on new/changed sources
+- [ ] Benchmark reruns triggered after meaningful changes
+- [ ] Regression alert logic implemented
+- [ ] Job history persisted with status, duration, errors
+- [ ] Retry + idempotency logic implemented
+- [ ] Manual run-now endpoint implemented
+- [ ] Automation Center screen (Screen 5) functional
+- [ ] Phase 5 integration tests pass
+
+## Phase 6
+- [ ] JWT authentication implemented
+- [ ] Workspace-level authorization enforced on all endpoints
+- [ ] Rate limiting added
+- [ ] Cost budget enforcement per research run
+- [ ] All six frontend screens complete and responsive
+- [ ] Loading, empty, error, insufficient-evidence states on all screens
+- [ ] Research History screen (Screen 6) functional
+- [ ] Full unit test suite passes
+- [ ] Full integration test suite passes
+- [ ] Full evaluation test suite passes
+- [ ] Production smoke test passes
+- [ ] README complete with setup, architecture, demo workflow
+- [ ] docker-compose up starts the full application
