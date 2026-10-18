@@ -7,6 +7,7 @@ from app.core.errors import KBError, kb_error_handler, validation_error_handler
 from app.api.health import router as health_router
 from app.api.research import router as research_router
 from app.api.evaluations import router as evaluations_router
+from app.api.automation import router as automation_router
 
 configure_logging(settings.log_level)
 
@@ -33,4 +34,6 @@ app.add_exception_handler(RequestValidationError, validation_error_handler)
 app.include_router(health_router, prefix="/api")
 app.include_router(research_router, prefix="/api")
 app.include_router(evaluations_router, prefix="/api")
+app.include_router(automation_router, prefix="/api")
+
 

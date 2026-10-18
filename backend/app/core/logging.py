@@ -56,3 +56,9 @@ if HAS_STRUCTLOG:
     logger = structlog.get_logger("knowledgebench")
 else:
     logger = SafeLoggerWrapper(logging.getLogger("knowledgebench"))
+
+def get_logger(name: str = "knowledgebench"):
+    if HAS_STRUCTLOG:
+        return structlog.get_logger(name)
+    return SafeLoggerWrapper(logging.getLogger(name))
+

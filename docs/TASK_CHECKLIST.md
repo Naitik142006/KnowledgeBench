@@ -72,19 +72,20 @@
 - [x] Phase 4 evaluation tests pass
 
 ## Phase 5
-- [ ] Celery worker starts and processes tasks
-- [ ] Celery Beat scheduler starts
-- [ ] Source-refresh schedule model in DB
-- [ ] Content hashing skips unchanged sources
-- [ ] Incremental RAG index update on new/changed sources
-- [ ] Incremental OKF update on new/changed sources
-- [ ] Benchmark reruns triggered after meaningful changes
-- [ ] Regression alert logic implemented
-- [ ] Job history persisted with status, duration, errors
-- [ ] Retry + idempotency logic implemented
-- [ ] Manual run-now endpoint implemented
-- [ ] Automation Center screen (Screen 5) functional
-- [ ] Phase 5 integration tests pass
+- [x] Celery worker starts and processes tasks
+- [x] Celery Beat scheduler starts
+- [x] Source-refresh schedule model in DB
+- [x] Content hashing skips unchanged sources
+- [x] Incremental RAG index update on new/changed sources
+- [x] Incremental OKF update on new/changed sources
+- [x] Benchmark reruns triggered after meaningful changes
+- [x] Regression alert logic implemented
+- [x] Job history persisted with status, duration, errors
+- [x] Retry + idempotency logic implemented
+- [x] Manual run-now endpoint implemented
+- [x] Automation Center screen (Screen 5) functional
+- [x] Phase 5 integration tests pass
+
 
 ## Phase 6
 - [ ] JWT authentication implemented
