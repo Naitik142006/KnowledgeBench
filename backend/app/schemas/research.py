@@ -3,6 +3,8 @@ from typing import Optional
 from datetime import datetime
 import uuid
 
+from app.schemas.okf import PipelineAnswerResult, ConceptGraphResponse
+
 class Citation(BaseModel):
     number: int
     source_id: str
@@ -45,4 +47,9 @@ class ResearchStatusResponse(BaseModel):
     step_label: str
     sources_count: int = 0
     rag_answer: Optional[RAGAnswer] = None
+    okf_answer: Optional[PipelineAnswerResult] = None
+    hybrid_answer: Optional[PipelineAnswerResult] = None
+    winner_pipeline: str = "hybrid"
     sources: list[SourceResponse] = []
+    concept_graph: Optional[ConceptGraphResponse] = None
+    git_commit_sha: Optional[str] = None

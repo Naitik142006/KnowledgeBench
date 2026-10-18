@@ -1,153 +1,101 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { fetchLatestGraph } from "../api/research";
+import type { ConceptGraphResponse } from "../api/research";
 
-interface NodeData {
+interface DisplayNode {
   id: string;
   label: string;
   x: number;
   y: number;
   color: string;
+  type: string;
+  confidence: number;
   summary: string;
-  related: { name: string; color: string }[];
-  sources: { title: string; url: string; date: string }[];
+  tags: string[];
+  citationsCount: number;
 }
 
-const graphNodes: NodeData[] = [
-  {
-    id: "ai-agents",
-    label: "AI Agents",
-    x: 250,
-    y: 200,
-    color: "#3b82f6",
-    summary: "Autonomous systems that can perceive, reason, use tools, and take actions to achieve goals.",
-    related: [
-      { name: "Large Language Models", color: "#8b5cf6" },
-      { name: "Memory Systems", color: "#06b6d4" },
-      { name: "Tool Use", color: "#38bdf8" },
-      { name: "Planning & Reasoning", color: "#a855f7" },
-      { name: "Multi-Agent Systems", color: "#0ea5e9" },
-      { name: "Applications", color: "#f59e0b" },
-      { name: "Limitations", color: "#ef4444" },
-    ],
-    sources: [
-      { title: "A Survey of LLM-based Agents", url: "arxiv.org", date: "2024-04-09" },
-      { title: "OpenAI Agent Capabilities", url: "openai.com", date: "2024-05-13" },
-      { title: "AI Agent (Wikipedia)", url: "en.wikipedia.org", date: "2024-04-15" },
-    ],
-  },
-  {
-    id: "llm",
-    label: "Large Language Models",
-    x: 250,
-    y: 55,
-    color: "#8b5cf6",
-    summary: "Foundation models pre-trained on vast textual data acting as the core reasoning engine for agents.",
-    related: [
-      { name: "AI Agents", color: "#3b82f6" },
-      { name: "Planning & Reasoning", color: "#a855f7" },
-    ],
-    sources: [
-      { title: "Attention Is All You Need", url: "arxiv.org", date: "2017-06-12" },
-      { title: "GPT-4 Technical Report", url: "arxiv.org", date: "2023-03-27" },
-    ],
-  },
-  {
-    id: "memory",
-    label: "Memory Systems",
-    x: 90,
-    y: 120,
-    color: "#06b6d4",
-    summary: "Short-term context windows and long-term vector/episodic memory architectures for state retention.",
-    related: [
-      { name: "AI Agents", color: "#3b82f6" },
-      { name: "Tool Use", color: "#38bdf8" },
-    ],
-    sources: [
-      { title: "Generative Agents: Interactive Simulacra", url: "arxiv.org", date: "2023-04-07" },
-    ],
-  },
-  {
-    id: "multi-agent",
-    label: "Multi-Agent Systems",
-    x: 80,
-    y: 280,
-    color: "#0ea5e9",
-    summary: "Coordination frameworks where multiple specialized agents collaborate, debate, or divide tasks.",
-    related: [
-      { name: "AI Agents", color: "#3b82f6" },
-      { name: "Applications", color: "#f59e0b" },
-    ],
-    sources: [
-      { title: "AutoGen: Enabling Next-Gen LLM Applications", url: "arxiv.org", date: "2023-08-16" },
-    ],
-  },
-  {
-    id: "tools",
-    label: "Tool Use",
-    x: 410,
-    y: 120,
-    color: "#38bdf8",
-    summary: "Mechanisms enabling agents to invoke external APIs, execute code, and query databases dynamically.",
-    related: [
-      { name: "AI Agents", color: "#3b82f6" },
-      { name: "Planning & Reasoning", color: "#a855f7" },
-    ],
-    sources: [
-      { title: "Toolformer: Language Models Can Teach Themselves", url: "arxiv.org", date: "2023-02-09" },
-    ],
-  },
-  {
-    id: "planning",
-    label: "Planning & Reasoning",
-    x: 420,
-    y: 275,
-    color: "#a855f7",
-    summary: "Decomposition of complex objectives into subtasks using Chain-of-Thought, Tree-of-Thought, and ReAct.",
-    related: [
-      { name: "AI Agents", color: "#3b82f6" },
-      { name: "Limitations", color: "#ef4444" },
-    ],
-    sources: [
-      { title: "ReAct: Synergizing Reasoning and Acting", url: "arxiv.org", date: "2022-10-06" },
-    ],
-  },
-  {
-    id: "applications",
-    label: "Applications",
-    x: 160,
-    y: 350,
-    color: "#f59e0b",
-    summary: "Real-world deployments across autonomous software engineering, scientific synthesis, and customer operations.",
-    related: [
-      { name: "AI Agents", color: "#3b82f6" },
-      { name: "Multi-Agent Systems", color: "#0ea5e9" },
-    ],
-    sources: [
-      { title: "SWE-bench: Resolving Real-World GitHub Issues", url: "arxiv.org", date: "2023-10-10" },
-    ],
-  },
-  {
-    id: "limitations",
-    label: "Limitations",
-    x: 340,
-    y: 350,
-    color: "#ef4444",
-    summary: "Vulnerabilities to hallucination cascades, infinite loops, high token consumption, and safety misalignment.",
-    related: [
-      { name: "AI Agents", color: "#3b82f6" },
-      { name: "Planning & Reasoning", color: "#a855f7" },
-    ],
-    sources: [
-      { title: "Safety Challenges in Autonomous Agents", url: "arxiv.org", date: "2024-01-18" },
-    ],
-  },
-];
+const TYPE_COLORS: Record<string, string> = {
+  architecture: "#10b981",
+  mechanism: "#38bdf8",
+  theory: "#a855f7",
+  entity: "#3b82f6",
+  limitation: "#ef4444",
+};
 
 export const KnowledgeExplorerPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<string>("graph");
-  const [selectedNode, setSelectedNode] = useState<NodeData>(graphNodes[0]);
+  const [graphData, setGraphData] = useState<ConceptGraphResponse | null>(null);
+  const [displayNodes, setDisplayNodes] = useState<DisplayNode[]>([]);
+  const [selectedNode, setSelectedNode] = useState<DisplayNode | null>(null);
 
-  const centerNode = graphNodes[0];
-  const satelliteNodes = graphNodes.slice(1);
+  useEffect(() => {
+    async function loadGraph() {
+      try {
+        const data = await fetchLatestGraph();
+        setGraphData(data);
+
+        if (data.nodes && data.nodes.length > 0) {
+          const width = 500;
+          const height = 400;
+          const centerX = width / 2;
+          const centerY = height / 2;
+          const radiusX = 180;
+          const radiusY = 135;
+
+          const nodes: DisplayNode[] = [];
+          // First node in center if > 1 node
+          const center = data.nodes[0];
+          nodes.push({
+            id: center.id,
+            label: center.label,
+            x: centerX,
+            y: centerY,
+            color: TYPE_COLORS[center.type.toLowerCase()] || "#3b82f6",
+            type: center.type,
+            confidence: center.confidence,
+            summary: center.description,
+            tags: center.tags || [],
+            citationsCount: center.citations_count || 1,
+          });
+
+          // Satellites
+          const satellites = data.nodes.slice(1);
+          satellites.forEach((node, idx) => {
+            const angle = (2 * Math.PI * idx) / satellites.length - Math.PI / 2;
+            const x = Math.round(centerX + radiusX * Math.cos(angle));
+            const y = Math.round(centerY + radiusY * Math.sin(angle));
+            nodes.push({
+              id: node.id,
+              label: node.label,
+              x,
+              y,
+              color: TYPE_COLORS[node.type.toLowerCase()] || "#8b5cf6",
+              type: node.type,
+              confidence: node.confidence,
+              summary: node.description,
+              tags: node.tags || [],
+              citationsCount: node.citations_count || 1,
+            });
+          });
+
+          setDisplayNodes(nodes);
+          setSelectedNode(nodes[0]);
+        }
+      } catch (err) {
+        console.error("Failed to fetch concept graph:", err);
+      }
+    }
+    loadGraph();
+  }, []);
+
+  const centerNode = displayNodes[0];
+  const satelliteNodes = displayNodes.slice(1);
+
+  // Find related edges for selected node
+  const connectedEdges = graphData?.edges.filter(
+    (e) => e.source === selectedNode?.id || e.target === selectedNode?.id
+  ) || [];
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
@@ -167,6 +115,19 @@ export const KnowledgeExplorerPage: React.FC = () => {
             );
           })}
         </div>
+
+        {graphData?.git_commit_sha && (
+          <div style={gitBadgeStyle}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="18" r="3"></circle>
+              <circle cx="6" cy="6" r="3"></circle>
+              <circle cx="18" cy="6" r="3"></circle>
+              <path d="M18 9v1a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9"></path>
+              <path d="M12 12v3"></path>
+            </svg>
+            <span>Git Snapshot: {graphData.git_commit_sha.slice(0, 8)}</span>
+          </div>
+        )}
       </div>
 
       {/* Main 2-Column Explorer */}
@@ -175,7 +136,7 @@ export const KnowledgeExplorerPage: React.FC = () => {
         <div style={graphContainerStyle}>
           <div style={graphHeaderOverlay}>
             <span style={{ fontSize: "0.75rem", color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-              OKF Concept Network • 8 Linked Concepts
+              OKF Concept Network • {displayNodes.length} Linked Concepts • {graphData?.edges.length || 0} Relations
             </span>
           </div>
 
@@ -188,23 +149,24 @@ export const KnowledgeExplorerPage: React.FC = () => {
             </defs>
 
             {/* Connecting lines from center to satellites */}
-            {satelliteNodes.map((node) => (
-              <line
-                key={`line-${node.id}`}
-                x1={centerNode.x}
-                y1={centerNode.y}
-                x2={node.x}
-                y2={node.y}
-                stroke={node.color}
-                strokeWidth={selectedNode.id === node.id ? "2.5" : "1.2"}
-                strokeOpacity={selectedNode.id === node.id ? 0.9 : 0.35}
-                strokeDasharray={selectedNode.id === node.id ? "none" : "3,3"}
-              />
-            ))}
+            {centerNode &&
+              satelliteNodes.map((node) => (
+                <line
+                  key={`line-${node.id}`}
+                  x1={centerNode.x}
+                  y1={centerNode.y}
+                  x2={node.x}
+                  y2={node.y}
+                  stroke={node.color}
+                  strokeWidth={selectedNode?.id === node.id ? "2.5" : "1.2"}
+                  strokeOpacity={selectedNode?.id === node.id ? 0.9 : 0.35}
+                  strokeDasharray={selectedNode?.id === node.id ? "none" : "3,3"}
+                />
+              ))}
 
             {/* Satellite Nodes */}
             {satelliteNodes.map((node) => {
-              const isSelected = selectedNode.id === node.id;
+              const isSelected = selectedNode?.id === node.id;
               return (
                 <g
                   key={node.id}
@@ -229,105 +191,121 @@ export const KnowledgeExplorerPage: React.FC = () => {
                   />
                   <text
                     x={node.x}
-                    y={node.y > centerNode.y ? node.y + 34 : node.y - 28}
+                    y={node.y > 200 ? node.y + 34 : node.y - 28}
                     textAnchor="middle"
                     fill={isSelected ? "#ffffff" : "#94a3b8"}
                     fontSize={isSelected ? "11px" : "10px"}
                     fontWeight={isSelected ? 700 : 500}
                   >
-                    {node.label}
+                    {node.label.length > 20 ? `${node.label.slice(0, 18)}...` : node.label}
                   </text>
                 </g>
               );
             })}
 
-            {/* Central Main Node (AI Agents) */}
-            <g
-              onClick={() => setSelectedNode(centerNode)}
-              style={{ cursor: "pointer" }}
-            >
-              {/* Outer pulsing ring */}
-              <circle
-                cx={centerNode.x}
-                cy={centerNode.y}
-                r="46"
-                fill="none"
-                stroke="#38bdf8"
-                strokeWidth="1.5"
-                strokeOpacity="0.4"
-              />
-              <circle
-                cx={centerNode.x}
-                cy={centerNode.y}
-                r="38"
-                fill="url(#centerGlow)"
-                stroke="#3b82f6"
-                strokeWidth="2.5"
-              />
-              <text
-                x={centerNode.x}
-                y={centerNode.y + 4}
-                textAnchor="middle"
-                fill="#ffffff"
-                fontSize="12px"
-                fontWeight={700}
+            {/* Central Main Node */}
+            {centerNode && (
+              <g
+                onClick={() => setSelectedNode(centerNode)}
+                style={{ cursor: "pointer" }}
               >
-                {centerNode.label}
-              </text>
-            </g>
+                <circle
+                  cx={centerNode.x}
+                  cy={centerNode.y}
+                  r={selectedNode?.id === centerNode.id ? 42 : 36}
+                  fill="url(#centerGlow)"
+                  opacity={0.3}
+                />
+                <circle
+                  cx={centerNode.x}
+                  cy={centerNode.y}
+                  r={selectedNode?.id === centerNode.id ? 30 : 26}
+                  fill="#1e3a8a"
+                  stroke="#3b82f6"
+                  strokeWidth={selectedNode?.id === centerNode.id ? 3.5 : 2}
+                  style={{ transition: "all 0.2s ease" }}
+                />
+                <circle
+                  cx={centerNode.x}
+                  cy={centerNode.y}
+                  r={12}
+                  fill="#60a5fa"
+                />
+                <text
+                  x={centerNode.x}
+                  y={centerNode.y + 48}
+                  textAnchor="middle"
+                  fill="#ffffff"
+                  fontSize="12px"
+                  fontWeight={700}
+                >
+                  {centerNode.label.length > 24 ? `${centerNode.label.slice(0, 22)}...` : centerNode.label}
+                </text>
+              </g>
+            )}
           </svg>
         </div>
 
-        {/* Right: Concept Detail Panel */}
-        <div style={detailPanelStyle}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px" }}>
-            <h3 style={{ fontSize: "1.2rem", fontWeight: 700, color: "#ffffff" }}>
-              {selectedNode.label}
-            </h3>
-            <span style={conceptBadgeStyle}>Concept</span>
-          </div>
-
-          <p style={conceptSummaryStyle}>
-            {selectedNode.summary}
-          </p>
-
-          {/* Related Concepts */}
-          <div style={{ marginTop: "18px", borderTop: "1px solid #1e293b", paddingTop: "14px" }}>
-            <div style={sectionTitleStyle}>
-              Related Concepts ({selectedNode.related.length})
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-              {selectedNode.related.map((rel, idx) => (
-                <div key={idx} style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                  <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: rel.color }}></span>
-                  <span style={{ fontSize: "0.82rem", color: "#cbd5e1" }}>{rel.name}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Evidence Sources */}
-          <div style={{ marginTop: "18px", borderTop: "1px solid #1e293b", paddingTop: "14px" }}>
-            <div style={sectionTitleStyle}>
-              Evidence Sources ({selectedNode.sources.length})
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-              {selectedNode.sources.map((src, idx) => (
-                <div key={idx} style={evidenceItemStyle}>
-                  <div style={evidenceIconBox}>📄</div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={evidenceTitleStyle}>{src.title}</div>
-                    <div style={evidenceMetaStyle}>{src.url} • {src.date}</div>
+        {/* Right: Inspection Detail Drawer */}
+        <div style={detailDrawerStyle}>
+          {selectedNode ? (
+            <>
+              <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "10px" }}>
+                <div>
+                  <span style={{ ...typeBadgeStyle, color: selectedNode.color, borderColor: `${selectedNode.color}40`, background: `${selectedNode.color}15` }}>
+                    {selectedNode.type.toUpperCase()}
+                  </span>
+                  <h3 style={{ fontSize: "1.2rem", fontWeight: 700, color: "#f8fafc", marginTop: "8px" }}>
+                    {selectedNode.label}
+                  </h3>
+                  <div style={{ fontSize: "0.74rem", color: "#64748b", fontFamily: "monospace" }}>
+                    ID: {selectedNode.id}
                   </div>
                 </div>
-              ))}
-            </div>
 
-            <button style={viewAllSourcesStyle}>
-              <span>View all sources</span>
-              <span>→</span>
-            </button>
-          </div>
+                <div style={{ textAlign: "right" }}>
+                  <div style={{ fontSize: "1.1rem", fontWeight: 700, color: "#10b981" }}>
+                    {(selectedNode.confidence * 100).toFixed(0)}%
+                  </div>
+                  <div style={{ fontSize: "0.68rem", color: "#64748b" }}>Confidence</div>
+                </div>
+              </div>
+
+              <div style={{ borderTop: "1px solid #1e293b", paddingTop: "14px" }}>
+                <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "#94a3b8", textTransform: "uppercase", marginBottom: "6px" }}>
+                  Conceptual Definition
+                </div>
+                <p style={{ fontSize: "0.85rem", color: "#cbd5e1", lineHeight: 1.6 }}>
+                  {selectedNode.summary}
+                </p>
+              </div>
+
+              {/* Related Concepts / Edges */}
+              <div style={{ borderTop: "1px solid #1e293b", paddingTop: "14px" }}>
+                <div style={{ fontSize: "0.75rem", fontWeight: 600, color: "#94a3b8", textTransform: "uppercase", marginBottom: "10px" }}>
+                  Graph Relationships ({connectedEdges.length})
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                  {connectedEdges.length > 0 ? (
+                    connectedEdges.map((e, idx) => (
+                      <div key={idx} style={relationRowStyle}>
+                        <span style={relationBadgeStyle}>{e.label}</span>
+                        <span style={{ fontSize: "0.8rem", color: "#f8fafc", fontWeight: 500 }}>
+                          {e.source === selectedNode.id ? e.target : e.source}
+                        </span>
+                      </div>
+                    ))
+                  ) : (
+                    <span style={{ fontSize: "0.8rem", color: "#64748b" }}>Root ontology node</span>
+                  )}
+                </div>
+              </div>
+            </>
+          ) : (
+            <div style={{ color: "#64748b", textAlign: "center", marginTop: "60px" }}>
+              Select a node to inspect its ontology properties
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -337,7 +315,7 @@ export const KnowledgeExplorerPage: React.FC = () => {
 /* Styles */
 const explorerSplitGrid: React.CSSProperties = {
   display: "grid",
-  gridTemplateColumns: "1.5fr 1fr",
+  gridTemplateColumns: "1.8fr 1fr",
   gap: "20px",
 };
 
@@ -347,94 +325,73 @@ const graphContainerStyle: React.CSSProperties = {
   borderRadius: "14px",
   padding: "24px",
   position: "relative",
-  minHeight: "440px",
+  minHeight: "460px",
   display: "flex",
-  alignItems: "center",
+  flexDirection: "column",
   justifyContent: "center",
+  alignItems: "center",
 };
 
 const graphHeaderOverlay: React.CSSProperties = {
   position: "absolute",
   top: "16px",
   left: "20px",
+  background: "#080c14",
+  padding: "4px 12px",
+  borderRadius: "6px",
+  border: "1px solid #1e293b",
 };
 
-const detailPanelStyle: React.CSSProperties = {
+const detailDrawerStyle: React.CSSProperties = {
   background: "#0d1527",
   border: "1px solid #1e293b",
   borderRadius: "14px",
-  padding: "22px",
+  padding: "24px",
   display: "flex",
   flexDirection: "column",
+  gap: "18px",
 };
 
-const conceptBadgeStyle: React.CSSProperties = {
-  background: "rgba(56, 189, 248, 0.15)",
-  color: "#38bdf8",
-  border: "1px solid rgba(56, 189, 248, 0.35)",
-  borderRadius: "6px",
-  padding: "2px 8px",
-  fontSize: "0.72rem",
+const gitBadgeStyle: React.CSSProperties = {
+  display: "flex",
+  alignItems: "center",
+  gap: "6px",
+  background: "rgba(168, 85, 247, 0.12)",
+  border: "1px solid rgba(168, 85, 247, 0.3)",
+  color: "#c084fc",
+  padding: "6px 12px",
+  borderRadius: "8px",
+  fontSize: "0.76rem",
   fontWeight: 600,
 };
 
-const conceptSummaryStyle: React.CSSProperties = {
-  fontSize: "0.84rem",
-  color: "#94a3b8",
-  lineHeight: 1.55,
-};
-
-const sectionTitleStyle: React.CSSProperties = {
-  fontSize: "0.78rem",
+const typeBadgeStyle: React.CSSProperties = {
+  padding: "2px 8px",
+  borderRadius: "4px",
+  fontSize: "0.68rem",
   fontWeight: 700,
-  color: "#f8fafc",
-  marginBottom: "10px",
+  border: "1px solid transparent",
+  display: "inline-block",
 };
 
-const evidenceItemStyle: React.CSSProperties = {
+const relationRowStyle: React.CSSProperties = {
   display: "flex",
   alignItems: "center",
   gap: "10px",
   background: "#080c14",
   border: "1px solid #1e293b",
-  borderRadius: "8px",
-  padding: "8px 10px",
+  borderRadius: "6px",
+  padding: "6px 10px",
 };
 
-const evidenceIconBox: React.CSSProperties = {
-  width: "24px",
-  height: "24px",
-  borderRadius: "4px",
-  background: "#1e293b",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  fontSize: "0.8rem",
-};
-
-const evidenceTitleStyle: React.CSSProperties = {
-  fontSize: "0.78rem",
-  fontWeight: 500,
-  color: "#f8fafc",
-  whiteSpace: "nowrap",
-  overflow: "hidden",
-  textOverflow: "ellipsis",
-};
-
-const evidenceMetaStyle: React.CSSProperties = {
-  fontSize: "0.68rem",
-  color: "#64748b",
-};
-
-const viewAllSourcesStyle: React.CSSProperties = {
-  marginTop: "16px",
-  display: "inline-flex",
-  alignItems: "center",
-  gap: "6px",
+const relationBadgeStyle: React.CSSProperties = {
+  background: "rgba(56, 189, 248, 0.12)",
   color: "#38bdf8",
-  fontSize: "0.8rem",
+  fontSize: "0.68rem",
   fontWeight: 600,
-  cursor: "pointer",
+  padding: "2px 6px",
+  borderRadius: "4px",
+  textTransform: "uppercase",
 };
 
 export default KnowledgeExplorerPage;

@@ -81,11 +81,17 @@ export const ResearchPage: React.FC = () => {
 However, important limitations remain, including reliability, factual accuracy, safety, high computational cost, and challenges in complex real-world environments. Current agents can still make errors, struggle with long-term planning, and may generate biased or unsafe outputs.`;
 
   const ragScore = liveResult?.rag_answer?.score ?? 78;
-  const okfScore = 84;
-  const hybridScore = liveResult ? 92 : 92;
+  const okfScore = liveResult?.okf_answer?.score ?? 84;
+  const hybridScore = liveResult?.hybrid_answer?.score ?? 92;
   const ragLatency = liveResult?.rag_answer?.latency_ms
     ? `~ ${(liveResult.rag_answer.latency_ms / 1000).toFixed(1)}s`
     : "~ 12.3s";
+  const okfLatency = liveResult?.okf_answer?.latency_ms
+    ? `~ ${(liveResult.okf_answer.latency_ms / 1000).toFixed(1)}s`
+    : "~ 14.1s";
+  const hybridLatency = liveResult?.hybrid_answer?.latency_ms
+    ? `~ ${(liveResult.hybrid_answer.latency_ms / 1000).toFixed(1)}s`
+    : "~ 16.8s";
   const ragTokens = liveResult?.rag_answer?.token_usage?.total_tokens;
 
   // Active sources
@@ -289,9 +295,11 @@ However, important limitations remain, including reliability, factual accuracy, 
           <div style={cardFooterStyle}>
             <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
               <span style={{ width: "7px", height: "7px", borderRadius: "50%", background: "#a855f7" }}></span>
-              <span style={{ fontSize: "0.75rem", color: "#a855f7", fontWeight: 500 }}>Phase 3 Pipeline</span>
+              <span style={{ fontSize: "0.75rem", color: "#a855f7", fontWeight: 500 }}>
+                {liveResult?.okf_answer ? "Active" : "Ready"}
+              </span>
             </div>
-            <span style={{ fontSize: "0.75rem", color: "#64748b" }}>~ 14.1s</span>
+            <span style={{ fontSize: "0.75rem", color: "#64748b" }}>{okfLatency}</span>
           </div>
         </div>
 
@@ -320,9 +328,11 @@ However, important limitations remain, including reliability, factual accuracy, 
           <div style={cardFooterStyle}>
             <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
               <span style={{ width: "7px", height: "7px", borderRadius: "50%", background: "#10b981" }}></span>
-              <span style={{ fontSize: "0.75rem", color: "#10b981", fontWeight: 500 }}>Phase 3 Pipeline</span>
+              <span style={{ fontSize: "0.75rem", color: "#10b981", fontWeight: 500 }}>
+                {liveResult?.hybrid_answer ? "Winner" : "Ready"}
+              </span>
             </div>
-            <span style={{ fontSize: "0.75rem", color: "#64748b" }}>~ 16.8s</span>
+            <span style={{ fontSize: "0.75rem", color: "#64748b" }}>{hybridLatency}</span>
           </div>
         </div>
       </div>

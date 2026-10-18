@@ -71,7 +71,7 @@ async def generate_rag_answer(
                 {"role": "user", "content": user_prompt},
             ],
             temperature=0.1,
-            max_tokens=800,
+            max_tokens=350,
         )
         answer_text = completion.choices[0].message.content or ""
         usage = completion.usage

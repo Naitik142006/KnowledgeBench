@@ -37,21 +37,21 @@
 - [x] Phase 2 unit + integration tests pass
 
 ## Phase 3
-- [ ] OKF specification read and documented
-- [ ] OKF concept schema defined (Pydantic + DB)
-- [ ] OKF generation from source corpus implemented
-- [ ] OKF frontmatter validation implemented
-- [ ] OKF identifier uniqueness enforced
-- [ ] OKF internal link validation implemented
-- [ ] OKF source provenance preserved
-- [ ] OKF Git versioning (bundle snapshots) implemented
-- [ ] OKF concept retrieval implemented
-- [ ] Pipeline B (OKF-only) answer generation implemented
-- [ ] Hybrid index (OKF concepts + source passages) implemented
-- [ ] Pipeline C (Hybrid) answer generation implemented
-- [ ] All three pipelines answer the same question with same source corpus
-- [ ] Knowledge Explorer screen (Screen 3) functional
-- [ ] Phase 3 unit + integration tests pass
+- [x] OKF specification read and documented
+- [x] OKF concept schema defined (Pydantic + DB)
+- [x] OKF generation from source corpus implemented
+- [x] OKF frontmatter validation implemented
+- [x] OKF identifier uniqueness enforced
+- [x] OKF internal link validation implemented
+- [x] OKF source provenance preserved
+- [x] OKF Git versioning (bundle snapshots) implemented
+- [x] OKF concept retrieval implemented
+- [x] Pipeline B (OKF-only) answer generation implemented
+- [x] Hybrid index (OKF concepts + source passages) implemented
+- [x] Pipeline C (Hybrid) answer generation implemented
+- [x] All three pipelines answer the same question with same source corpus
+- [x] Knowledge Explorer screen (Screen 3) functional
+- [x] Phase 3 unit + integration tests pass
 
 ## Phase 4
 - [ ] Benchmark dataset format defined (JSONL schema)

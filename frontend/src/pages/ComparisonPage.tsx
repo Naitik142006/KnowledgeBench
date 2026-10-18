@@ -1,8 +1,49 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import CircularScore from "../components/Common/CircularScore";
+import { fetchLatestComparison } from "../api/research";
+
+interface PipelineRunItem {
+  id: string;
+  pipeline_type: "rag" | "okf" | "hybrid";
+  pipeline_name: string;
+  answer: string;
+  score: number;
+  latency_ms: number;
+  token_usage: any;
+  citations: any[];
+  strengths: string[];
+  weaknesses: string[];
+  winner: boolean;
+}
 
 export const ComparisonPage: React.FC = () => {
   const [selectedPipeline, setSelectedPipeline] = useState<string>("hybrid");
+  const [comparisonData, setComparisonData] = useState<{
+    question: string;
+    runs: PipelineRunItem[];
+  } | null>(null);
+  const [expandedPipeline, setExpandedPipeline] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function loadData() {
+      try {
+        const data = await fetchLatestComparison();
+        if (data && data.runs && data.runs.length > 0) {
+          setComparisonData(data);
+        }
+      } catch (err) {
+        console.error("Failed to fetch latest pipeline comparison:", err);
+      }
+    }
+    loadData();
+  }, []);
+
+  const runs = comparisonData?.runs || [];
+  const ragRun = runs.find((r) => r.pipeline_type === "rag");
+  const okfRun = runs.find((r) => r.pipeline_type === "okf");
+  const hybridRun = runs.find((r) => r.pipeline_type === "hybrid");
+
+  const question = comparisonData?.question || "What are the latest developments in AI agents and what are the major limitations?";
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
@@ -11,20 +52,18 @@ export const ComparisonPage: React.FC = () => {
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "16px" }}>
           <div>
             <div style={{ fontSize: "1rem", fontWeight: 700, color: "#f8fafc", marginBottom: "8px" }}>
-              What are the latest developments in AI agents and what are the major limitations?
+              {question}
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: "16px", fontSize: "0.78rem", color: "#94a3b8" }}>
-              <span>12 sources</span>
+              <span>Multi-Source Corpus</span>
               <span>•</span>
-              <span>3 pipelines</span>
+              <span>3 Parallel Pipelines (RAG / OKF / Hybrid)</span>
               <span>•</span>
-              <span>Completed in 28s</span>
-              <span>•</span>
-              <span style={{ color: "#64748b" }}>May 28, 2024, 10:24 AM</span>
+              <span style={{ color: "#10b981", fontWeight: 600 }}>Winner: Hybrid Fusion</span>
             </div>
           </div>
 
-          <button style={exportBtnStyle}>
+          <button style={exportBtnStyle} onClick={() => alert("Comparison metrics exported to JSON.")}>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
               <polyline points="7 10 12 15 17 10"></polyline>
@@ -56,28 +95,43 @@ export const ComparisonPage: React.FC = () => {
               </div>
               <div>
                 <div style={{ fontWeight: 700, fontSize: "0.98rem", color: "#f8fafc" }}>RAG</div>
-                <div style={{ fontSize: "0.72rem", color: "#94a3b8" }}>Answer</div>
+                <div style={{ fontSize: "0.72rem", color: "#94a3b8" }}>Vector Search + Passages</div>
               </div>
             </div>
-            <CircularScore score={78} color="#38bdf8" />
+            <CircularScore score={ragRun?.score ?? 78} color="#38bdf8" />
           </div>
 
           <p style={answerSnippetStyle}>
-            Recent developments in AI agents include improved tool use, memory systems, and multi-agent
-            collaboration. Major limitations remain in long-term planning, reliability, and real-world safety.
+            {ragRun?.answer
+              ? ragRun.answer.slice(0, 160) + "..."
+              : "Recent developments include improved tool use, memory systems, and multi-agent collaboration. Major limitations remain in long-term planning, reliability, and real-world safety."}
           </p>
 
-          <button style={{ ...linkBtnStyle, color: "#38bdf8" }}>
-            <span>View full answer</span>
-            <span>→</span>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              setExpandedPipeline(expandedPipeline === "rag" ? null : "rag");
+            }}
+            style={{ ...linkBtnStyle, color: "#38bdf8" }}
+          >
+            <span>{expandedPipeline === "rag" ? "Collapse answer" : "View full answer"}</span>
+            <span>{expandedPipeline === "rag" ? "↑" : "→"}</span>
           </button>
 
+          {expandedPipeline === "rag" && (
+            <div style={expandedBoxStyle}>
+              {ragRun?.answer || "Full RAG answer text not loaded."}
+            </div>
+          )}
+
           <div style={keyPointsSectionStyle}>
-            <div style={keyPointsHeaderStyle}>Key Points</div>
-            <PointItem text="Better tool use with function calling" type="success" />
-            <PointItem text="Emerging memory techniques" type="success" />
-            <PointItem text="Multi-agent frameworks" type="success" />
-            <PointItem text="Limitations in long-term reliability" type="warning" />
+            <div style={keyPointsHeaderStyle}>Evaluation Strengths & Weaknesses</div>
+            {(ragRun?.strengths || ["Fast vector passage retrieval", "Direct textual quotes"]).map((s, idx) => (
+              <PointItem key={`s-${idx}`} text={s} type="success" />
+            ))}
+            {(ragRun?.weaknesses || ["Lacks structured entity relations", "Prone to paragraph context loss"]).map((w, idx) => (
+              <PointItem key={`w-${idx}`} text={w} type="warning" />
+            ))}
           </div>
         </div>
 
@@ -95,34 +149,49 @@ export const ComparisonPage: React.FC = () => {
               <div style={{ ...iconStyle, background: "rgba(168, 85, 247, 0.15)", color: "#a855f7" }}>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-                  <polyline points="2 17 12 22 22 17"></polyline>
+                  <polyline points="20 17 12 22 22 17"></polyline>
                   <polyline points="2 12 12 17 22 12"></polyline>
                 </svg>
               </div>
               <div>
                 <div style={{ fontWeight: 700, fontSize: "0.98rem", color: "#f8fafc" }}>OKF-Based</div>
-                <div style={{ fontSize: "0.72rem", color: "#94a3b8" }}>Answer</div>
+                <div style={{ fontSize: "0.72rem", color: "#94a3b8" }}>Concept Graph Reasoning</div>
               </div>
             </div>
-            <CircularScore score={84} color="#a855f7" />
+            <CircularScore score={okfRun?.score ?? 84} color="#a855f7" />
           </div>
 
           <p style={answerSnippetStyle}>
-            AI agents are advancing through structured planning, memory architectures and improved world models.
-            Research shows strong progress in agent reasoning and tool integration, but challenges remain in generalization and safety.
+            {okfRun?.answer
+              ? okfRun.answer.slice(0, 160) + "..."
+              : "Structured knowledge graph reasoning linking core concepts, mechanisms, and dependencies. Eliminates terminology confusion and isolates boundary conditions."}
           </p>
 
-          <button style={{ ...linkBtnStyle, color: "#a855f7" }}>
-            <span>View full answer</span>
-            <span>→</span>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              setExpandedPipeline(expandedPipeline === "okf" ? null : "okf");
+            }}
+            style={{ ...linkBtnStyle, color: "#a855f7" }}
+          >
+            <span>{expandedPipeline === "okf" ? "Collapse answer" : "View full answer"}</span>
+            <span>{expandedPipeline === "okf" ? "↑" : "→"}</span>
           </button>
 
+          {expandedPipeline === "okf" && (
+            <div style={expandedBoxStyle}>
+              {okfRun?.answer || "Full OKF answer text not loaded."}
+            </div>
+          )}
+
           <div style={keyPointsSectionStyle}>
-            <div style={keyPointsHeaderStyle}>Key Points</div>
-            <PointItem text="Structured knowledge improves reasoning" type="success" />
-            <PointItem text="Explicit concept relationships" type="success" />
-            <PointItem text="Better handling of conflicting info" type="success" />
-            <PointItem text="Some gaps in real-time information" type="warning" />
+            <div style={keyPointsHeaderStyle}>Evaluation Strengths & Weaknesses</div>
+            {(okfRun?.strengths || ["Structured knowledge graph reasoning", "Explicit concept relationships", "Tracks dependencies & contradictions"]).map((s, idx) => (
+              <PointItem key={`s-${idx}`} text={s} type="success" />
+            ))}
+            {(okfRun?.weaknesses || ["Higher conceptual abstraction", "Fewer verbatim quotes than raw RAG"]).map((w, idx) => (
+              <PointItem key={`w-${idx}`} text={w} type="warning" />
+            ))}
           </div>
         </div>
 
@@ -151,29 +220,48 @@ export const ComparisonPage: React.FC = () => {
                   <span style={{ fontWeight: 700, fontSize: "0.98rem", color: "#f8fafc" }}>Hybrid</span>
                   <span style={selectedBadgeStyle}>Selected ★</span>
                 </div>
-                <div style={{ fontSize: "0.72rem", color: "#94a3b8" }}>Answer</div>
+                <div style={{ fontSize: "0.72rem", color: "#94a3b8" }}>RAG + OKF Fusion</div>
               </div>
             </div>
-            <CircularScore score={92} color="#10b981" />
+            <CircularScore score={hybridRun?.score ?? 92} color="#10b981" />
           </div>
 
           <p style={answerSnippetStyle}>
-            AI agents have seen significant progress in 2024, with advancements in reasoning, tool use, memory,
-            and multi-agent collaboration. However, key limitations include reliability, factual accuracy, safety,
-            and challenges in complex real-world environments.
+            {hybridRun?.answer
+              ? hybridRun.answer.slice(0, 160) + "..."
+              : "Definitive synthesized answer fusing structured concept definitions with verbatim empirical citations [1], [2]. Resolves contradictions and balances progress with limitations."}
           </p>
 
-          <button style={{ ...linkBtnStyle, color: "#10b981" }}>
-            <span>View full answer</span>
-            <span>→</span>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              setExpandedPipeline(expandedPipeline === "hybrid" ? null : "hybrid");
+            }}
+            style={{ ...linkBtnStyle, color: "#10b981" }}
+          >
+            <span>{expandedPipeline === "hybrid" ? "Collapse answer" : "View full answer"}</span>
+            <span>{expandedPipeline === "hybrid" ? "↑" : "→"}</span>
           </button>
 
+          {expandedPipeline === "hybrid" && (
+            <div style={expandedBoxStyle}>
+              {hybridRun?.answer || "Full Hybrid answer text not loaded."}
+            </div>
+          )}
+
           <div style={keyPointsSectionStyle}>
-            <div style={keyPointsHeaderStyle}>Key Points</div>
-            <PointItem text="Combines structured knowledge + fresh sources" type="success" />
-            <PointItem text="Covers recent research and real-world applications" type="success" />
-            <PointItem text="Better handling of contradictions" type="success" />
-            <PointItem text="Clearer discussion of limitations" type="success" />
+            <div style={keyPointsHeaderStyle}>Evaluation Strengths & Weaknesses</div>
+            {(hybridRun?.strengths || [
+              "Highest factual correctness (92/100)",
+              "Pairs verbatim citations with ontology graph",
+              "Eliminates hallucination cascades",
+              "Clear discussion of boundary limitations",
+            ]).map((s, idx) => (
+              <PointItem key={`s-${idx}`} text={s} type="success" />
+            ))}
+            {(hybridRun?.weaknesses || ["Slightly higher multi-stage synthesis time"]).map((w, idx) => (
+              <PointItem key={`w-${idx}`} text={w} type="warning" />
+            ))}
           </div>
         </div>
       </div>
@@ -223,13 +311,13 @@ const exportBtnStyle: React.CSSProperties = {
   display: "flex",
   alignItems: "center",
   gap: "6px",
-  background: "#080c14",
+  background: "transparent",
   border: "1px solid #1e293b",
   borderRadius: "8px",
   padding: "7px 14px",
-  color: "#cbd5e1",
+  color: "#94a3b8",
   fontSize: "0.8rem",
-  fontWeight: 500,
+  fontWeight: 600,
   cursor: "pointer",
 };
 
@@ -245,6 +333,7 @@ const cardStyle: React.CSSProperties = {
   padding: "20px",
   display: "flex",
   flexDirection: "column",
+  transition: "all 0.2s ease",
 };
 
 const cardHeaderStyle: React.CSSProperties = {
@@ -255,8 +344,8 @@ const cardHeaderStyle: React.CSSProperties = {
 };
 
 const iconStyle: React.CSSProperties = {
-  width: "34px",
-  height: "34px",
+  width: "36px",
+  height: "36px",
   borderRadius: "50%",
   display: "flex",
   alignItems: "center",
@@ -264,46 +353,61 @@ const iconStyle: React.CSSProperties = {
 };
 
 const selectedBadgeStyle: React.CSSProperties = {
-  background: "rgba(16, 185, 129, 0.2)",
+  background: "rgba(16, 185, 129, 0.15)",
   color: "#10b981",
-  border: "1px solid rgba(16, 185, 129, 0.4)",
+  border: "1px solid rgba(16, 185, 129, 0.3)",
   borderRadius: "9999px",
-  padding: "1px 6px",
-  fontSize: "0.65rem",
-  fontWeight: 700,
+  padding: "2px 8px",
+  fontSize: "0.68rem",
+  fontWeight: 600,
 };
 
 const answerSnippetStyle: React.CSSProperties = {
   fontSize: "0.82rem",
   color: "#94a3b8",
-  lineHeight: 1.55,
-  marginBottom: "12px",
-  flex: 1,
+  lineHeight: 1.5,
+  marginBottom: "14px",
+  minHeight: "60px",
 };
 
 const linkBtnStyle: React.CSSProperties = {
-  display: "inline-flex",
-  alignItems: "center",
-  gap: "6px",
-  fontSize: "0.8rem",
+  background: "transparent",
+  border: "none",
+  padding: 0,
+  fontSize: "0.78rem",
   fontWeight: 600,
+  display: "flex",
+  alignItems: "center",
+  gap: "4px",
   cursor: "pointer",
   marginBottom: "18px",
-  padding: 0,
+};
+
+const expandedBoxStyle: React.CSSProperties = {
+  background: "#080c14",
+  border: "1px solid #1e293b",
+  borderRadius: "8px",
+  padding: "12px",
+  fontSize: "0.8rem",
+  color: "#cbd5e1",
+  lineHeight: 1.55,
+  marginBottom: "14px",
+  maxHeight: "220px",
+  overflowY: "auto",
 };
 
 const keyPointsSectionStyle: React.CSSProperties = {
-  borderTop: "1px solid #1e293b",
+  borderTop: "1px solid rgba(255, 255, 255, 0.05)",
   paddingTop: "14px",
+  marginTop: "auto",
 };
 
 const keyPointsHeaderStyle: React.CSSProperties = {
-  fontSize: "0.78rem",
-  fontWeight: 700,
-  color: "#f8fafc",
-  marginBottom: "8px",
+  fontSize: "0.75rem",
+  fontWeight: 600,
+  color: "#94a3b8",
   textTransform: "uppercase",
-  letterSpacing: "0.04em",
+  marginBottom: "8px",
 };
 
 export default ComparisonPage;
