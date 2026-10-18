@@ -10,7 +10,7 @@
 ## Phase 1
 - [x] Vite + React + TypeScript frontend scaffolded
 - [x] FastAPI backend scaffolded
-- [ ] PostgreSQL + pgvector accessible via Docker (docker-compose.yml ready; install Docker Desktop or connect external DB)
+- [x] PostgreSQL + pgvector accessible (Connected to live Supabase cloud PostgreSQL with pgvector extension enabled)
 - [ ] Redis accessible via Docker (docker-compose.yml ready)
 - [x] Alembic configured with initial migration (users, workspaces)
 - [x] Shared Pydantic schemas created
@@ -21,20 +21,20 @@
 - [x] Phase 1 smoke test passes (FastAPI health endpoint + unit tests + Vite build)
 
 ## Phase 2
-- [ ] Brave Search adapter implemented and tested
-- [ ] arXiv adapter implemented and tested
-- [ ] Wikimedia adapter implemented and tested
-- [ ] Source normalization and deduplication implemented
-- [ ] Content chunking implemented (configurable size + overlap)
-- [ ] Embedding generation integrated
-- [ ] pgvector index created and populated
-- [ ] Semantic search returns ranked results
-- [ ] Full-text (keyword) search implemented
-- [ ] Hybrid retrieval (semantic + keyword) implemented
-- [ ] RAG answer generation with citations implemented
-- [ ] Research history persisted to PostgreSQL
-- [ ] Research screen (Screen 1) functional end-to-end
-- [ ] Phase 2 unit + integration tests pass
+- [x] Brave Search adapter implemented and tested (with automatic resilient DuckDuckGo live fallback)
+- [x] arXiv adapter implemented and tested
+- [x] Wikimedia adapter implemented and tested
+- [x] Source normalization and deduplication implemented
+- [x] Content chunking implemented (configurable size + overlap)
+- [x] Embedding generation integrated (FastEmbed BGE-small-en-v1.5, 384 dims)
+- [x] pgvector index created and populated on Supabase
+- [x] Semantic search returns ranked results
+- [x] Full-text (keyword) search implemented
+- [x] Hybrid retrieval (semantic + keyword) implemented
+- [x] RAG answer generation with citations implemented (Groq qwen/qwen3.8-27b)
+- [x] Research history persisted to PostgreSQL
+- [x] Research screen (Screen 1) functional end-to-end with live API
+- [x] Phase 2 unit + integration tests pass
 
 ## Phase 3
 - [ ] OKF specification read and documented

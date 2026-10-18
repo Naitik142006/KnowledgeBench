@@ -4,9 +4,14 @@ from functools import lru_cache
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
-    # LLM
+    # LLM (Groq / OpenAI)
+    groq_api_key: str = ""
+    groq_base_url: str = "https://api.groq.com/openai/v1"
+    llm_model: str = "qwen/qwen3.8-27b"
     openai_api_key: str = ""
     openai_llm_model: str = "gpt-4o-mini"
+    embedding_model: str = "BAAI/bge-small-en-v1.5"
+    embedding_dims: int = 384
     openai_embedding_model: str = "text-embedding-3-small"
     openai_embedding_dims: int = 1536
 
