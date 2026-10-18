@@ -54,22 +54,22 @@
 - [x] Phase 3 unit + integration tests pass
 
 ## Phase 4
-- [ ] Benchmark dataset format defined (JSONL schema)
-- [ ] Benchmark seed dataset created (≥ 20 questions)
-- [ ] Factual correctness metric implemented
-- [ ] Answer completeness metric implemented
-- [ ] Citation precision metric implemented
-- [ ] Citation coverage metric implemented
-- [ ] Retrieval recall metric implemented
-- [ ] Unsupported-claim rate metric implemented
-- [ ] Abstention behavior verified
-- [ ] LLM judge metric implemented (clearly labeled as automated estimate)
-- [ ] Answer-selection policy documented and implemented
-- [ ] Winner explanation generated
-- [ ] Insufficient-evidence state implemented
-- [ ] Pipeline Comparison screen (Screen 2) functional
-- [ ] Evaluation Dashboard (Screen 4) functional
-- [ ] Phase 4 evaluation tests pass
+- [x] Benchmark dataset format defined (JSONL schema)
+- [x] Benchmark seed dataset created (≥ 20 questions)
+- [x] Factual correctness metric implemented
+- [x] Answer completeness metric implemented
+- [x] Citation precision metric implemented
+- [x] Citation coverage metric implemented
+- [x] Retrieval recall metric implemented
+- [x] Unsupported-claim rate metric implemented
+- [x] Abstention behavior verified
+- [x] LLM judge metric implemented (clearly labeled as automated estimate)
+- [x] Answer-selection policy documented and implemented
+- [x] Winner explanation generated
+- [x] Insufficient-evidence state implemented
+- [x] Pipeline Comparison screen (Screen 2) functional
+- [x] Evaluation Dashboard (Screen 4) functional
+- [x] Phase 4 evaluation tests pass
 
 ## Phase 5
 - [ ] Celery worker starts and processes tasks
