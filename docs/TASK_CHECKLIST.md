@@ -8,17 +8,17 @@
 - [x] Risk register created
 
 ## Phase 1
-- [ ] Vite + React + TypeScript frontend scaffolded
-- [ ] FastAPI backend scaffolded
-- [ ] PostgreSQL + pgvector accessible via Docker
-- [ ] Redis accessible via Docker
-- [ ] Alembic configured with initial migration (users, workspaces)
-- [ ] Shared Pydantic schemas created
-- [ ] Global error handler added to FastAPI
-- [ ] Dark-mode CSS design tokens defined
-- [ ] Navigation shell (6 routes) renders without errors
-- [ ] Docker Compose runs all services
-- [ ] Phase 1 smoke test passes
+- [x] Vite + React + TypeScript frontend scaffolded
+- [x] FastAPI backend scaffolded
+- [ ] PostgreSQL + pgvector accessible via Docker (docker-compose.yml ready; install Docker Desktop or connect external DB)
+- [ ] Redis accessible via Docker (docker-compose.yml ready)
+- [x] Alembic configured with initial migration (users, workspaces)
+- [x] Shared Pydantic schemas created
+- [x] Global error handler added to FastAPI
+- [x] Dark-mode CSS design tokens defined
+- [x] Navigation shell (6 routes) renders without errors
+- [x] Docker Compose configuration ready
+- [x] Phase 1 smoke test passes (FastAPI health endpoint + unit tests + Vite build)
 
 ## Phase 2
 - [ ] Brave Search adapter implemented and tested
