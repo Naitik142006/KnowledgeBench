@@ -1,5 +1,13 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import {
+  fetchCurrentProfile,
+  loginUser,
+  registerUser,
+  demoLoginUser,
+  removeStoredToken,
+  type AuthResponse,
+} from "../../api/auth";
 
 interface HeaderInfo {
   title: string;
@@ -48,6 +56,68 @@ export const TopHeader: React.FC = () => {
     searchPlaceholder: "Search...",
   };
 
+  const [authProfile, setAuthProfile] = useState<AuthResponse | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<"login" | "register">("login");
+
+  // Form states
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [workspaceName, setWorkspaceName] = useState("");
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    fetchCurrentProfile().then((data) => {
+      if (data) setAuthProfile(data);
+    });
+  }, []);
+
+  const handleDemoLogin = async () => {
+    try {
+      setIsLoading(true);
+      setErrorMsg(null);
+      const data = await demoLoginUser();
+      setAuthProfile(data);
+      setIsModalOpen(false);
+    } catch (err: any) {
+      setErrorMsg(err.response?.data?.detail || "Demo login failed");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSubmitAuth = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      setIsLoading(true);
+      setErrorMsg(null);
+      let data: AuthResponse;
+      if (authMode === "login") {
+        data = await loginUser(email, password);
+      } else {
+        data = await registerUser(email, password, workspaceName);
+      }
+      setAuthProfile(data);
+      setIsModalOpen(false);
+      setEmail("");
+      setPassword("");
+    } catch (err: any) {
+      setErrorMsg(err.response?.data?.detail || "Authentication failed");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSignOut = () => {
+    removeStoredToken();
+    setAuthProfile(null);
+    setIsUserMenuOpen(false);
+  };
+
+  const initialLetter = authProfile ? authProfile.user.email.charAt(0).toUpperCase() : "N";
+
   return (
     <header style={headerStyle}>
       <div>
@@ -78,15 +148,148 @@ export const TopHeader: React.FC = () => {
           <span style={dotStyle}></span>
         </button>
 
-        {/* User Avatar */}
-        <div style={avatarStyle}>
-          N
+        {/* User Avatar & Dropdown */}
+        <div style={{ position: "relative" }}>
+          <button
+            onClick={() => {
+              if (authProfile) {
+                setIsUserMenuOpen(!isUserMenuOpen);
+              } else {
+                setIsModalOpen(true);
+              }
+            }}
+            style={avatarBtnStyle}
+            title={authProfile ? authProfile.user.email : "Click to sign in"}
+          >
+            {initialLetter}
+          </button>
+
+          {isUserMenuOpen && authProfile && (
+            <div style={dropdownStyle}>
+              <div style={{ padding: "8px 12px", borderBottom: "1px solid #1e293b" }}>
+                <div style={{ fontSize: "0.82rem", fontWeight: 600, color: "#f8fafc" }}>
+                  {authProfile.user.email}
+                </div>
+                <div style={{ fontSize: "0.72rem", color: "#38bdf8", marginTop: "2px" }}>
+                  {authProfile.workspace.name}
+                </div>
+              </div>
+              <button
+                onClick={handleSignOut}
+                style={{
+                  width: "100%",
+                  textAlign: "left",
+                  background: "transparent",
+                  border: "none",
+                  padding: "10px 12px",
+                  color: "#f43f5e",
+                  fontSize: "0.8rem",
+                  cursor: "pointer",
+                }}
+              >
+                Sign Out
+              </button>
+            </div>
+          )}
         </div>
       </div>
+
+      {/* AUTH MODAL */}
+      {isModalOpen && (
+        <div style={modalBackdropStyle}>
+          <div style={modalContentStyle}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
+              <h3 style={{ margin: 0, fontSize: "1.1rem", color: "#f8fafc" }}>
+                {authMode === "login" ? "Sign In to KnowledgeBench" : "Create Account"}
+              </h3>
+              <button
+                onClick={() => setIsModalOpen(false)}
+                style={{ background: "transparent", border: "none", color: "#64748b", fontSize: "1.2rem", cursor: "pointer" }}
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Quick Demo Login Button */}
+            <button onClick={handleDemoLogin} disabled={isLoading} style={demoBtnStyle}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+              <span>1-Click Demo Login (naitik@example.com)</span>
+            </button>
+
+            <div style={{ display: "flex", alignItems: "center", gap: "10px", margin: "16px 0" }}>
+              <div style={{ flex: 1, height: "1px", background: "#1e293b" }}></div>
+              <span style={{ fontSize: "0.72rem", color: "#64748b", textTransform: "uppercase" }}>or email</span>
+              <div style={{ flex: 1, height: "1px", background: "#1e293b" }}></div>
+            </div>
+
+            {errorMsg && (
+              <div style={{ background: "rgba(244, 63, 94, 0.15)", border: "1px solid rgba(244, 63, 94, 0.4)", borderRadius: "8px", padding: "10px", color: "#f43f5e", fontSize: "0.8rem", marginBottom: "12px" }}>
+                {errorMsg}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmitAuth} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+              <div>
+                <label style={fieldLabelStyle}>Email Address</label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  placeholder="name@company.com"
+                  style={inputFieldStyle}
+                />
+              </div>
+
+              <div>
+                <label style={fieldLabelStyle}>Password</label>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  placeholder="••••••••"
+                  style={inputFieldStyle}
+                />
+              </div>
+
+              {authMode === "register" && (
+                <div>
+                  <label style={fieldLabelStyle}>Workspace Name</label>
+                  <input
+                    type="text"
+                    value={workspaceName}
+                    onChange={(e) => setWorkspaceName(e.target.value)}
+                    placeholder="e.g. AI Research Lab"
+                    style={inputFieldStyle}
+                  />
+                </div>
+              )}
+
+              <button type="submit" disabled={isLoading} style={submitAuthBtnStyle}>
+                {isLoading ? "Authenticating..." : authMode === "login" ? "Sign In" : "Register & Create"}
+              </button>
+            </form>
+
+            <div style={{ textAlign: "center", marginTop: "14px" }}>
+              <button
+                type="button"
+                onClick={() => setAuthMode(authMode === "login" ? "register" : "login")}
+                style={{ background: "transparent", border: "none", color: "#38bdf8", fontSize: "0.8rem", cursor: "pointer" }}
+              >
+                {authMode === "login" ? "Don't have an account? Sign up" : "Already have an account? Sign in"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   );
 };
 
+/* Styles */
 const headerStyle: React.CSSProperties = {
   display: "flex",
   alignItems: "center",
@@ -149,6 +352,9 @@ const iconBtnStyle: React.CSSProperties = {
   padding: "8px",
   borderRadius: "var(--radius-full)",
   transition: "color 0.15s ease",
+  background: "transparent",
+  border: "none",
+  cursor: "pointer",
 };
 
 const dotStyle: React.CSSProperties = {
@@ -162,9 +368,9 @@ const dotStyle: React.CSSProperties = {
   boxShadow: "0 0 6px #3b82f6",
 };
 
-const avatarStyle: React.CSSProperties = {
-  width: "32px",
-  height: "32px",
+const avatarBtnStyle: React.CSSProperties = {
+  width: "34px",
+  height: "34px",
   borderRadius: "50%",
   background: "#8b5cf6",
   color: "#ffffff",
@@ -172,8 +378,99 @@ const avatarStyle: React.CSSProperties = {
   alignItems: "center",
   justifyContent: "center",
   fontWeight: 700,
-  fontSize: "0.85rem",
+  fontSize: "0.88rem",
   boxShadow: "0 2px 8px rgba(139, 92, 246, 0.4)",
+  border: "none",
+  cursor: "pointer",
+};
+
+const dropdownStyle: React.CSSProperties = {
+  position: "absolute",
+  right: 0,
+  top: "42px",
+  background: "#0d1527",
+  border: "1px solid #1e293b",
+  borderRadius: "10px",
+  width: "200px",
+  boxShadow: "0 10px 25px rgba(0,0,0,0.5)",
+  zIndex: 100,
+  overflow: "hidden",
+};
+
+const modalBackdropStyle: React.CSSProperties = {
+  position: "fixed",
+  top: 0,
+  left: 0,
+  right: 0,
+  bottom: 0,
+  background: "rgba(0, 0, 0, 0.75)",
+  backdropFilter: "blur(4px)",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  zIndex: 1000,
+};
+
+const modalContentStyle: React.CSSProperties = {
+  background: "#0d1527",
+  border: "1px solid #1e293b",
+  borderRadius: "14px",
+  padding: "24px",
+  width: "420px",
+  maxWidth: "90vw",
+  boxShadow: "0 20px 40px rgba(0,0,0,0.6)",
+};
+
+const demoBtnStyle: React.CSSProperties = {
+  width: "100%",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: "8px",
+  background: "rgba(16, 185, 129, 0.15)",
+  color: "#10b981",
+  border: "1px solid rgba(16, 185, 129, 0.4)",
+  borderRadius: "8px",
+  padding: "10px",
+  fontSize: "0.82rem",
+  fontWeight: 600,
+  cursor: "pointer",
+  transition: "all 0.15s ease",
+};
+
+const fieldLabelStyle: React.CSSProperties = {
+  display: "block",
+  fontSize: "0.74rem",
+  fontWeight: 600,
+  color: "#94a3b8",
+  marginBottom: "5px",
+  textTransform: "uppercase",
+  letterSpacing: "0.04em",
+};
+
+const inputFieldStyle: React.CSSProperties = {
+  width: "100%",
+  boxSizing: "border-box",
+  background: "#080c14",
+  border: "1px solid #1e293b",
+  borderRadius: "8px",
+  padding: "9px 12px",
+  color: "#f8fafc",
+  fontSize: "0.84rem",
+  outline: "none",
+};
+
+const submitAuthBtnStyle: React.CSSProperties = {
+  width: "100%",
+  background: "#2563eb",
+  color: "#ffffff",
+  border: "none",
+  borderRadius: "8px",
+  padding: "10px",
+  fontSize: "0.84rem",
+  fontWeight: 600,
+  cursor: "pointer",
+  marginTop: "6px",
 };
 
 export default TopHeader;

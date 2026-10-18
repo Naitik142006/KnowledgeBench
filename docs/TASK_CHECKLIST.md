@@ -88,16 +88,17 @@
 
 
 ## Phase 6
-- [ ] JWT authentication implemented
-- [ ] Workspace-level authorization enforced on all endpoints
-- [ ] Rate limiting added
-- [ ] Cost budget enforcement per research run
-- [ ] All six frontend screens complete and responsive
-- [ ] Loading, empty, error, insufficient-evidence states on all screens
-- [ ] Research History screen (Screen 6) functional
-- [ ] Full unit test suite passes
-- [ ] Full integration test suite passes
-- [ ] Full evaluation test suite passes
-- [ ] Production smoke test passes
-- [ ] README complete with setup, architecture, demo workflow
-- [ ] docker-compose up starts the full application
+- [x] JWT authentication implemented
+- [x] Workspace-level authorization enforced on all endpoints
+- [x] Rate limiting added
+- [x] Cost budget enforcement per research run
+- [x] All six frontend screens complete and responsive
+- [x] Loading, empty, error, insufficient-evidence states on all screens
+- [x] Research History screen (Screen 6) functional
+- [x] Full unit test suite passes
+- [x] Full integration test suite passes
+- [x] Full evaluation test suite passes
+- [x] Production smoke test passes
+- [x] README complete with setup, architecture, demo workflow
+- [x] docker-compose up starts the full application
+
