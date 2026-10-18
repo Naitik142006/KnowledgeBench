@@ -1,36 +1,43 @@
 :root {
-  /* Background */
-  --color-bg-base: #0d1117;
-  --color-bg-surface: #161b22;
-  --color-bg-elevated: #1c2128;
-  --color-bg-overlay: #21262d;
+  /* Backgrounds - Deep Slate / Navy from Mockup */
+  --color-bg-base: #080c14;
+  --color-bg-surface: #0f172a;
+  --color-bg-elevated: #162036;
+  --color-bg-overlay: #1e293b;
+  --color-bg-card: #0d1527;
+  --color-bg-card-hover: #131e36;
 
   /* Borders */
-  --color-border-subtle: #30363d;
-  --color-border-default: #484f58;
+  --color-border-subtle: #1e293b;
+  --color-border-default: #2b3a55;
+  --color-border-focused: #3b82f6;
 
   /* Text */
-  --color-text-primary: #e6edf3;
-  --color-text-secondary: #7d8590;
-  --color-text-muted: #484f58;
+  --color-text-primary: #f8fafc;
+  --color-text-secondary: #94a3b8;
+  --color-text-muted: #64748b;
 
-  /* Accents */
-  --color-accent-blue: #4493f8;
-  --color-accent-blue-subtle: #1f2d4a;
-  --color-accent-violet: #a371f7;
-  --color-accent-violet-subtle: #271f4a;
-  --color-accent-emerald: #3fb950;
-  --color-accent-emerald-subtle: #1a3027;
-  --color-accent-amber: #d29922;
-  --color-accent-red: #f85149;
+  /* Brand Accents */
+  --color-accent-blue: #3b82f6;
+  --color-accent-blue-hover: #2563eb;
+  --color-accent-blue-subtle: rgba(59, 130, 246, 0.12);
+  --color-accent-violet: #8b5cf6;
+  --color-accent-violet-subtle: rgba(139, 92, 246, 0.12);
+  --color-accent-emerald: #10b981;
+  --color-accent-emerald-subtle: rgba(16, 185, 129, 0.12);
+  --color-accent-amber: #f59e0b;
+  --color-accent-red: #ef4444;
 
-  /* Pipeline colors (consistent across all screens) */
-  --pipeline-rag: var(--color-accent-blue);
-  --pipeline-rag-bg: var(--color-accent-blue-subtle);
-  --pipeline-okf: var(--color-accent-violet);
-  --pipeline-okf-bg: var(--color-accent-violet-subtle);
-  --pipeline-hybrid: var(--color-accent-emerald);
-  --pipeline-hybrid-bg: var(--color-accent-emerald-subtle);
+  /* Pipeline Specific Colors */
+  --pipeline-rag: #38bdf8;
+  --pipeline-rag-bg: rgba(56, 189, 248, 0.1);
+  --pipeline-rag-border: rgba(56, 189, 248, 0.3);
+  --pipeline-okf: #a855f7;
+  --pipeline-okf-bg: rgba(168, 85, 247, 0.1);
+  --pipeline-okf-border: rgba(168, 85, 247, 0.3);
+  --pipeline-hybrid: #10b981;
+  --pipeline-hybrid-bg: rgba(16, 185, 129, 0.12);
+  --pipeline-hybrid-border: rgba(16, 185, 129, 0.35);
 
   /* Spacing */
   --space-1: 4px;
@@ -41,21 +48,22 @@
   --space-6: 24px;
   --space-8: 32px;
   --space-10: 40px;
-  --space-12: 48px;
-  --space-16: 64px;
 
-  /* Radius */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-full: 9999px;
 
   /* Typography */
-  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
 
   /* Shadows */
-  --shadow-sm: 0 1px 3px rgba(0,0,0,0.4);
-  --shadow-md: 0 4px 12px rgba(0,0,0,0.5);
-  --shadow-lg: 0 8px 24px rgba(0,0,0,0.6);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.5);
+  --shadow-glow-blue: 0 0 20px rgba(59, 130, 246, 0.25);
+  --shadow-glow-emerald: 0 0 20px rgba(16, 185, 129, 0.25);
+  --shadow-glow-purple: 0 0 20px rgba(168, 85, 247, 0.25);
 }
