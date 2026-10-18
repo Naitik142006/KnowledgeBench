@@ -5,6 +5,10 @@ backend/.env
 frontend/.env
 *.local
 
+# Private Interview & Study Notes (never push)
+INTERVIEW_PREP.md
+*interview*.md
+
 # Python
 __pycache__/
 *.py[cod]
