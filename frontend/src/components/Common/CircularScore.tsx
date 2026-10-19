@@ -1,7 +1,7 @@
 import React from "react";
 
 interface CircularScoreProps {
-  score: number;
+  score?: number | null;
   maxScore?: number;
   size?: number;
   strokeWidth?: number;
@@ -17,10 +17,12 @@ export const CircularScore: React.FC<CircularScoreProps> = ({
   color = "#3b82f6",
   sublabel = "/100",
 }) => {
+  const isUnset = score === null || score === undefined;
+  const numScore = isUnset ? 0 : score;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
-  const progress = Math.min(Math.max(score / maxScore, 0), 1);
-  const strokeDashoffset = circumference - progress * circumference;
+  const progress = Math.min(Math.max(numScore / maxScore, 0), 1);
+  const strokeDashoffset = isUnset ? circumference : circumference - progress * circumference;
 
   return (
     <div style={{ position: "relative", width: size, height: size, display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -51,7 +53,7 @@ export const CircularScore: React.FC<CircularScoreProps> = ({
       {/* Central label */}
       <div style={{ position: "absolute", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
         <span style={{ fontSize: size > 70 ? "1.25rem" : "0.92rem", fontWeight: 700, color: "#f8fafc", lineHeight: 1 }}>
-          {score}
+          {isUnset ? "–" : score}
         </span>
         {sublabel && (
           <span style={{ fontSize: size > 70 ? "0.68rem" : "0.6rem", color: "#64748b", marginTop: "1px" }}>

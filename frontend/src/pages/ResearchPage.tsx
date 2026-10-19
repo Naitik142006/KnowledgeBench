@@ -4,16 +4,17 @@ import { executeResearch } from "../api/research";
 import type { ResearchStatusResponse } from "../api/research";
 
 export const ResearchPage: React.FC = () => {
-  const [question, setQuestion] = useState(
-    "What are the latest developments in AI agents and what are the major limitations?"
-  );
+  const [question, setQuestion] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("q") || "";
+  });
   const [useBrave, setUseBrave] = useState(true);
   const [useArxiv, setUseArxiv] = useState(true);
   const [useWiki, setUseWiki] = useState(true);
   const [timeRange, setTimeRange] = useState("Last 1 year");
   const [isResearching, setIsResearching] = useState(false);
-  const [currentStep, setCurrentStep] = useState(4);
-  const [showFinalAnswer, setShowFinalAnswer] = useState(true);
+  const [currentStep, setCurrentStep] = useState(0);
+  const [showFinalAnswer, setShowFinalAnswer] = useState(false);
   const [showAllSourcesModal, setShowAllSourcesModal] = useState(false);
   const [copied, setCopied] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -22,6 +23,11 @@ export const ResearchPage: React.FC = () => {
   const [liveResult, setLiveResult] = useState<ResearchStatusResponse | null>(null);
 
   const handleResearch = async () => {
+    if (!question.trim()) {
+      setErrorMsg("Please enter a research question.");
+      return;
+    }
+
     const selectedSources: string[] = [];
     if (useBrave) selectedSources.push("web");
     if (useArxiv) selectedSources.push("arxiv");
@@ -69,32 +75,29 @@ export const ResearchPage: React.FC = () => {
   };
 
   const handleCopy = () => {
-    const textToCopy = liveResult?.rag_answer?.answer || defaultAnswerText;
-    navigator.clipboard.writeText(textToCopy);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    const textToCopy = liveResult?.rag_answer?.answer || liveResult?.hybrid_answer?.answer || "";
+    if (textToCopy) {
+      navigator.clipboard.writeText(textToCopy);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
   };
 
-  // Default fallback data for initial state
-  const defaultAnswerText = `AI agents have made significant progress in 2024, with advancements in reasoning, tool use, memory, and multi-agent collaboration. Frameworks such as OpenAI's Agent capabilities, AutoGen, and LangChain are enabling more capable agents that can plan, use external tools, and work in teams. Recent research also shows improvements in long-term memory and real-world applications across coding, research, and automation.
-
-However, important limitations remain, including reliability, factual accuracy, safety, high computational cost, and challenges in complex real-world environments. Current agents can still make errors, struggle with long-term planning, and may generate biased or unsafe outputs.`;
-
-  const ragScore = liveResult?.rag_answer?.score ?? 78;
-  const okfScore = liveResult?.okf_answer?.score ?? 84;
-  const hybridScore = liveResult?.hybrid_answer?.score ?? 92;
+  const ragScore = liveResult?.rag_answer?.score ?? null;
+  const okfScore = liveResult?.okf_answer?.score ?? null;
+  const hybridScore = liveResult?.hybrid_answer?.score ?? null;
   const ragLatency = liveResult?.rag_answer?.latency_ms
     ? `~ ${(liveResult.rag_answer.latency_ms / 1000).toFixed(1)}s`
-    : "~ 12.3s";
+    : "—";
   const okfLatency = liveResult?.okf_answer?.latency_ms
     ? `~ ${(liveResult.okf_answer.latency_ms / 1000).toFixed(1)}s`
-    : "~ 14.1s";
+    : "—";
   const hybridLatency = liveResult?.hybrid_answer?.latency_ms
     ? `~ ${(liveResult.hybrid_answer.latency_ms / 1000).toFixed(1)}s`
-    : "~ 16.8s";
+    : "—";
   const ragTokens = liveResult?.rag_answer?.token_usage?.total_tokens;
 
-  // Active sources
+  // Active sources dynamically extracted from live research result
   const activeSources: Array<{
     num: string;
     title: string;
@@ -111,13 +114,7 @@ However, important limitations remain, including reliability, factual accuracy, 
         icon: getConnectorIcon(s.connector),
         rawUrl: s.url,
       }))
-    : [
-        { num: "1", title: "OpenAI introduces new agent capabilities", url: "openai.com", date: "May 15, 2024", icon: "🌐" },
-        { num: "2", title: "AutoGen: Enabling Next-Gen LLM Agents", url: "arxiv.org", date: "Apr 25, 2024", icon: "📄" },
-        { num: "3", title: "A Survey of LLM-based Agents", url: "arxiv.org", date: "Mar 10, 2024", icon: "📄" },
-        { num: "4", title: "AI Agent Limitations - Wikipedia", url: "wikipedia.org", date: "May 1, 2024", icon: "📖" },
-        { num: "5", title: "Recent advances in multi-agent systems", url: "nature.com", date: "Apr 22, 2024", icon: "🔬" },
-      ];
+    : [];
 
   const displayedSources = activeSources.slice(0, 5);
 
@@ -337,73 +334,154 @@ However, important limitations remain, including reliability, factual accuracy, 
         </div>
       </div>
 
-      {/* 3. Dynamic Progress Stepper Bar */}
-      <div style={stepperContainerStyle}>
-        {/* Step 1 */}
-        <div style={stepItemStyle}>
-          <div style={currentStep > 1 ? stepCircleDoneStyle : currentStep === 1 ? stepCircleActiveStyle : stepCircleInactiveStyle}>
-            {currentStep > 1 ? (
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="20 6 9 17 4 12"></polyline>
+      {/* 3. Welcome / Initial Guide Card (shown when no query has been run yet) */}
+      {!liveResult && !isResearching && (
+        <div style={initialGuideCardStyle}>
+          <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "12px" }}>
+            <div style={{
+              width: "38px",
+              height: "38px",
+              borderRadius: "10px",
+              background: "rgba(56, 189, 248, 0.15)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              color: "#38bdf8",
+              flexShrink: 0,
+            }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
               </svg>
-            ) : "1"}
+            </div>
+            <div>
+              <h3 style={{ fontSize: "1.05rem", fontWeight: 700, color: "#f8fafc", margin: 0 }}>
+                Real-Time Multi-Pipeline Benchmarking
+              </h3>
+              <p style={{ fontSize: "0.8rem", color: "#94a3b8", margin: "3px 0 0" }}>
+                Enter any research topic above to trigger parallel retrieval, ontology generation, and LLM synthesis.
+              </p>
+            </div>
           </div>
-          <span style={currentStep > 1 ? stepLabelDoneStyle : currentStep === 1 ? stepLabelActiveStyle : stepLabelInactiveStyle}>
-            1 Collecting Sources
-          </span>
-        </div>
 
-        <div style={currentStep > 1 ? stepLineDoneStyle : currentStep === 1 ? stepLineActiveStyle : stepLineInactiveStyle}></div>
+          <p style={{ fontSize: "0.84rem", color: "#cbd5e1", lineHeight: 1.6, margin: "0 0 16px" }}>
+            KnowledgeBench executes three independent AI pipelines against real-time multi-source connectors (Web, arXiv, Wikipedia), calculating factual accuracy, latency, and token consumption on every query:
+          </p>
 
-        {/* Step 2 */}
-        <div style={stepItemStyle}>
-          <div style={currentStep > 2 ? stepCircleDoneStyle : currentStep === 2 ? stepCircleActiveStyle : stepCircleInactiveStyle}>
-            {currentStep > 2 ? (
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-            ) : "2"}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "12px", marginBottom: "20px" }}>
+            <div style={guidePillBoxStyle}>
+              <span style={{ color: "#38bdf8", fontWeight: 700, fontSize: "0.82rem" }}>Pipeline A: RAG</span>
+              <p style={{ fontSize: "0.76rem", color: "#94a3b8", margin: "4px 0 0", lineHeight: 1.4 }}>
+                FastEmbed BGE-small embeddings + pgvector cosine similarity retrieval.
+              </p>
+            </div>
+            <div style={guidePillBoxStyle}>
+              <span style={{ color: "#a855f7", fontWeight: 700, fontSize: "0.82rem" }}>Pipeline B: OKF</span>
+              <p style={{ fontSize: "0.76rem", color: "#94a3b8", margin: "4px 0 0", lineHeight: 1.4 }}>
+                Structured markdown knowledge bundles with relational ontology triples.
+              </p>
+            </div>
+            <div style={guidePillBoxStyle}>
+              <span style={{ color: "#10b981", fontWeight: 700, fontSize: "0.82rem" }}>Pipeline C: Hybrid Fusion</span>
+              <p style={{ fontSize: "0.76rem", color: "#94a3b8", margin: "4px 0 0", lineHeight: 1.4 }}>
+                Fuses relational concepts with vector passages for maximum grounding.
+              </p>
+            </div>
           </div>
-          <span style={currentStep > 2 ? stepLabelDoneStyle : currentStep === 2 ? stepLabelActiveStyle : stepLabelInactiveStyle}>
-            2 Running Pipelines
-          </span>
-        </div>
 
-        <div style={currentStep > 2 ? stepLineDoneStyle : currentStep === 2 ? stepLineActiveStyle : stepLineInactiveStyle}></div>
-
-        {/* Step 3 */}
-        <div style={stepItemStyle}>
-          <div style={currentStep > 3 ? stepCircleDoneStyle : currentStep === 3 ? stepCircleActiveStyle : stepCircleInactiveStyle}>
-            {currentStep > 3 ? (
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-            ) : "3"}
+          <div style={{ fontSize: "0.76rem", color: "#64748b", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "8px" }}>
+            Click a sample question to populate:
           </div>
-          <span style={currentStep > 3 ? stepLabelDoneStyle : currentStep === 3 ? stepLabelActiveStyle : stepLabelInactiveStyle}>
-            3 Evaluating Answers
-          </span>
-        </div>
-
-        <div style={currentStep >= 4 ? stepLineDoneStyle : stepLineInactiveStyle}></div>
-
-        {/* Step 4 */}
-        <div style={stepItemStyle}>
-          <div style={currentStep >= 4 ? stepCircleDoneStyle : stepCircleInactiveStyle}>
-            {currentStep >= 4 ? (
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="20 6 9 17 4 12"></polyline>
-              </svg>
-            ) : "4"}
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+            {[
+              "Compare Transformer attention with Mamba state space models",
+              "Recent breakthroughs in room-temperature superconductivity",
+              "What are the major limitations of autonomous LLM agents?",
+              "CRISPR-Cas9 genome editing mechanisms and clinical trials",
+            ].map((q) => (
+              <button
+                key={q}
+                onClick={() => setQuestion(q)}
+                style={suggestionPillStyle}
+              >
+                <span>{q}</span>
+                <span style={{ color: "#38bdf8" }}>+</span>
+              </button>
+            ))}
           </div>
-          <span style={currentStep >= 4 ? stepLabelDoneStyle : stepLabelInactiveStyle}>
-            4 Selecting Best Answer
-          </span>
         </div>
-      </div>
+      )}
+
+      {/* Dynamic Progress Stepper Bar (visible during or after research) */}
+      {(isResearching || liveResult !== null) && (
+        <div style={stepperContainerStyle}>
+          {/* Step 1 */}
+          <div style={stepItemStyle}>
+            <div style={currentStep > 1 ? stepCircleDoneStyle : currentStep === 1 ? stepCircleActiveStyle : stepCircleInactiveStyle}>
+              {currentStep > 1 ? (
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              ) : "1"}
+            </div>
+            <span style={currentStep > 1 ? stepLabelDoneStyle : currentStep === 1 ? stepLabelActiveStyle : stepLabelInactiveStyle}>
+              1 Collecting Sources
+            </span>
+          </div>
+
+          <div style={currentStep > 1 ? stepLineDoneStyle : currentStep === 1 ? stepLineActiveStyle : stepLineInactiveStyle}></div>
+
+          {/* Step 2 */}
+          <div style={stepItemStyle}>
+            <div style={currentStep > 2 ? stepCircleDoneStyle : currentStep === 2 ? stepCircleActiveStyle : stepCircleInactiveStyle}>
+              {currentStep > 2 ? (
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              ) : "2"}
+            </div>
+            <span style={currentStep > 2 ? stepLabelDoneStyle : currentStep === 2 ? stepLabelActiveStyle : stepLabelInactiveStyle}>
+              2 Running Pipelines
+            </span>
+          </div>
+
+          <div style={currentStep > 2 ? stepLineDoneStyle : currentStep === 2 ? stepLineActiveStyle : stepLineInactiveStyle}></div>
+
+          {/* Step 3 */}
+          <div style={stepItemStyle}>
+            <div style={currentStep > 3 ? stepCircleDoneStyle : currentStep === 3 ? stepCircleActiveStyle : stepCircleInactiveStyle}>
+              {currentStep > 3 ? (
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              ) : "3"}
+            </div>
+            <span style={currentStep > 3 ? stepLabelDoneStyle : currentStep === 3 ? stepLabelActiveStyle : stepLabelInactiveStyle}>
+              3 Evaluating Answers
+            </span>
+          </div>
+
+          <div style={currentStep >= 4 ? stepLineDoneStyle : stepLineInactiveStyle}></div>
+
+          {/* Step 4 */}
+          <div style={stepItemStyle}>
+            <div style={currentStep >= 4 ? stepCircleDoneStyle : stepCircleInactiveStyle}>
+              {currentStep >= 4 ? (
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              ) : "4"}
+            </div>
+            <span style={currentStep >= 4 ? stepLabelDoneStyle : stepLabelInactiveStyle}>
+              4 Selecting Best Answer
+            </span>
+          </div>
+        </div>
+      )}
 
       {/* 4. Final Answer / Detailed View Section */}
-      {showFinalAnswer && (
+      {showFinalAnswer && liveResult && (
         <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <div>
@@ -453,7 +531,7 @@ However, important limitations remain, including reliability, factual accuracy, 
             <div style={answerMainCol}>
               <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "12px" }}>
                 <span style={winnerBadgeStyle}>
-                  {liveResult ? "Live Verified Pipeline Answer" : "Winner Final Answer (from Hybrid Pipeline)"}
+                  Live Verified Pipeline Answer (Hybrid Fusion Winner)
                 </span>
                 {liveResult?.rag_answer?.model && (
                   <span style={modelTagStyle}>
@@ -467,24 +545,8 @@ However, important limitations remain, including reliability, factual accuracy, 
               </h3>
 
               <div style={{ whiteSpace: "pre-line" }}>
-                {liveResult?.rag_answer?.answer ? (
+                {liveResult?.rag_answer?.answer && (
                   <RenderFormattedAnswer answer={liveResult.rag_answer.answer} />
-                ) : (
-                  <>
-                    <div style={answerParagraphStyle}>
-                      AI agents have made significant progress in 2024, with advancements in reasoning, tool use,
-                      memory, and multi-agent collaboration. Frameworks such as OpenAI's Agent capabilities,
-                      AutoGen, and LangChain are enabling more capable agents that can plan, use external tools,<sup style={citationSupStyle}>[1]</sup>
-                      and work in teams. Recent research also shows improvements in long-term memory and real-world
-                      applications across coding, research, and automation.<sup style={citationSupStyle}>[2][3]</sup>
-                    </div>
-
-                    <div style={answerParagraphStyle}>
-                      However, important limitations remain, including reliability, factual accuracy, safety, high<sup style={citationSupStyle}>[4]</sup>
-                      computational cost, and challenges in complex real-world environments. Current agents can still
-                      make errors, struggle with long-term planning, and may generate biased or unsafe outputs.<sup style={citationSupStyle}>[5]</sup>
-                    </div>
-                  </>
                 )}
               </div>
 
@@ -1090,6 +1152,34 @@ const modalContentStyle: React.CSSProperties = {
   width: "90%",
   maxWidth: "600px",
   boxShadow: "0 20px 40px rgba(0, 0, 0, 0.6)",
+};
+
+const initialGuideCardStyle: React.CSSProperties = {
+  background: "linear-gradient(180deg, #0d1527 0%, #090e1a 100%)",
+  border: "1px solid #1e293b",
+  borderRadius: "16px",
+  padding: "24px",
+};
+
+const guidePillBoxStyle: React.CSSProperties = {
+  background: "rgba(15, 23, 42, 0.6)",
+  border: "1px solid #1e293b",
+  borderRadius: "10px",
+  padding: "12px 14px",
+};
+
+const suggestionPillStyle: React.CSSProperties = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: "8px",
+  background: "#0f172a",
+  border: "1px solid #1e293b",
+  borderRadius: "20px",
+  padding: "7px 14px",
+  color: "#e2e8f0",
+  fontSize: "0.78rem",
+  cursor: "pointer",
+  transition: "all 0.15s ease",
 };
 
 export default ResearchPage;

@@ -97,6 +97,42 @@ export const KnowledgeExplorerPage: React.FC = () => {
     (e) => e.source === selectedNode?.id || e.target === selectedNode?.id
   ) || [];
 
+  if (displayNodes.length === 0) {
+    return (
+      <div style={emptyCardStyle}>
+        <div style={{
+          width: "48px",
+          height: "48px",
+          borderRadius: "12px",
+          background: "rgba(168, 85, 247, 0.15)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          color: "#a855f7",
+          margin: "0 auto 16px",
+        }}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="18" r="3"></circle>
+            <circle cx="6" cy="6" r="3"></circle>
+            <circle cx="18" cy="6" r="3"></circle>
+            <path d="M18 9v1a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9"></path>
+            <path d="M12 12v3"></path>
+          </svg>
+        </div>
+        <h3 style={{ fontSize: "1.2rem", fontWeight: 700, color: "#f8fafc", marginBottom: "8px" }}>
+          No Knowledge Graph Generated Yet
+        </h3>
+        <p style={{ fontSize: "0.85rem", color: "#94a3b8", maxWidth: "520px", margin: "0 auto 24px", lineHeight: 1.5 }}>
+          No Open Knowledge Format (OKF) concept bundle has been extracted yet. Run a research query on the Research Screen to extract concepts, relational ontology edges, and Git-versioned bundles.
+        </p>
+        <a href="/" style={actionBtnLinkStyle}>
+          <span>Run Research Query</span>
+          <span>→</span>
+        </a>
+      </div>
+    );
+  }
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
       {/* Top Tab Bar */}
@@ -392,6 +428,29 @@ const relationBadgeStyle: React.CSSProperties = {
   padding: "2px 6px",
   borderRadius: "4px",
   textTransform: "uppercase",
+};
+
+const emptyCardStyle: React.CSSProperties = {
+  background: "#0d1527",
+  border: "1px solid #1e293b",
+  borderRadius: "16px",
+  padding: "48px 24px",
+  textAlign: "center",
+};
+
+const actionBtnLinkStyle: React.CSSProperties = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: "8px",
+  background: "linear-gradient(135deg, #a855f7 0%, #9333ea 100%)",
+  border: "none",
+  borderRadius: "8px",
+  padding: "10px 20px",
+  color: "#ffffff",
+  fontSize: "0.86rem",
+  fontWeight: 600,
+  textDecoration: "none",
+  cursor: "pointer",
 };
 
 export default KnowledgeExplorerPage;

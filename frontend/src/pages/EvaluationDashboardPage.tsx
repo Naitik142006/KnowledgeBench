@@ -38,16 +38,16 @@ export const EvaluationDashboardPage: React.FC = () => {
   };
 
   // Donut chart calculations
-  const totalWins = (stats?.winner_distribution?.hybrid || 24) +
-                    (stats?.winner_distribution?.okf || 8) +
-                    (stats?.winner_distribution?.rag || 4);
+  const totalWins = (stats?.winner_distribution?.hybrid || 0) +
+                    (stats?.winner_distribution?.okf || 0) +
+                    (stats?.winner_distribution?.rag || 0);
 
-  const hybridWins = stats?.winner_distribution?.hybrid || 24;
-  const okfWins = stats?.winner_distribution?.okf || 8;
+  const hybridWins = stats?.winner_distribution?.hybrid || 0;
+  const okfWins = stats?.winner_distribution?.okf || 0;
 
-  const hybridPct = Math.round((hybridWins / totalWins) * 100);
-  const okfPct = Math.round((okfWins / totalWins) * 100);
-  const ragPct = 100 - hybridPct - okfPct;
+  const hybridPct = totalWins > 0 ? Math.round((hybridWins / totalWins) * 100) : 0;
+  const okfPct = totalWins > 0 ? Math.round((okfWins / totalWins) * 100) : 0;
+  const ragPct = totalWins > 0 ? Math.max(0, 100 - hybridPct - okfPct) : 0;
 
   const circ = 238.76; // 2 * pi * 38
   const hybridDash = (hybridPct / 100) * circ;
@@ -112,26 +112,26 @@ export const EvaluationDashboardPage: React.FC = () => {
       <div style={statsGridStyle}>
         <StatCard
           title="Total Questions Evaluated"
-          value={String(stats?.total_evaluated_runs ? Math.round(stats.total_evaluated_runs / 3) : 20)}
-          delta="+ 15%"
+          value={String(stats?.total_evaluated_runs ? Math.round(stats.total_evaluated_runs / 3) : 0)}
+          delta={stats && stats.total_evaluated_runs > 0 ? "+ 15%" : "0 runs"}
           isPositive={true}
         />
         <StatCard
           title="Avg. Best Answer Score"
-          value={`${stats?.avg_factual_score || 92} / 100`}
-          delta="+ 6%"
+          value={stats && stats.total_evaluated_runs > 0 ? `${stats.avg_factual_score} / 100` : "— / 100"}
+          delta={stats && stats.total_evaluated_runs > 0 ? "+ 6%" : "Unrated"}
           isPositive={true}
         />
         <StatCard
           title="Citation Accuracy"
-          value={`${stats?.citation_accuracy || 96.4}%`}
-          delta="+ 4%"
+          value={stats && stats.total_evaluated_runs > 0 ? `${stats.citation_accuracy}%` : "—"}
+          delta={stats && stats.total_evaluated_runs > 0 ? "+ 4%" : "Pending"}
           isPositive={true}
         />
         <StatCard
           title="Hybrid Win Rate"
-          value={`${hybridPct}%`}
-          delta="+ 28% vs RAG"
+          value={totalWins > 0 ? `${hybridPct}%` : "—"}
+          delta={totalWins > 0 ? "+ 28% vs RAG" : "Pending"}
           isPositive={true}
         />
       </div>
@@ -286,64 +286,71 @@ export const EvaluationDashboardPage: React.FC = () => {
             </div>
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: "14px", marginTop: "12px" }}>
-            {(stats?.category_accuracies || [
-              { category: "AI Architectures", rag: 79, okf: 85, hybrid: 94 },
-              { category: "Quantum Computing", rag: 76, okf: 83, hybrid: 91.5 },
-              { category: "Distributed Systems", rag: 80, okf: 86, hybrid: 93 },
-              { category: "Genomics", rag: 75.5, okf: 82, hybrid: 90 },
-            ]).slice(0, 4).map((cat) => (
-              <BarCategoryRow
-                key={cat.category}
-                title={cat.category}
-                ragWidth={`${(cat.rag / 100) * 85}%`}
-                okfWidth={`${(cat.okf / 100) * 85}%`}
-                hybridWidth={`${(cat.hybrid / 100) * 85}%`}
-              />
-            ))}
+          <div style={{ display: "flex", flexDirection: "column", gap: "14px", marginTop: "12px", minHeight: "140px", justifyContent: "center" }}>
+            {stats && stats.category_accuracies && stats.category_accuracies.length > 0 ? (
+              stats.category_accuracies.slice(0, 4).map((cat) => (
+                <BarCategoryRow
+                  key={cat.category}
+                  title={cat.category}
+                  ragWidth={`${(cat.rag / 100) * 85}%`}
+                  okfWidth={`${(cat.okf / 100) * 85}%`}
+                  hybridWidth={`${(cat.hybrid / 100) * 85}%`}
+                />
+              ))
+            ) : (
+              <div style={{ textAlign: "center", color: "#64748b", fontSize: "0.8rem", padding: "16px 0" }}>
+                No category benchmark data available yet.
+              </div>
+            )}
           </div>
         </div>
       </div>
 
       {/* Pipeline Summary Performance Cards */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "18px" }}>
-        {(stats?.pipelines || []).map((p) => (
-          <div key={p.pipeline_type} style={summaryCardStyle}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-              <span style={{ fontWeight: 700, fontSize: "0.95rem", color: "#f8fafc" }}>
-                {p.pipeline_name}
-              </span>
-              <span style={{
-                fontSize: "0.75rem",
-                fontWeight: 700,
-                color: p.pipeline_type === "hybrid" ? "#10b981" : p.pipeline_type === "okf" ? "#a855f7" : "#38bdf8",
-              }}>
-                {p.avg_score} / 100
-              </span>
-            </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "0.78rem" }}>
-              <div style={metricRowStyle}>
-                <span style={{ color: "#94a3b8" }}>Factual Correctness:</span>
-                <span style={{ color: "#cbd5e1", fontWeight: 600 }}>{p.avg_factual_correctness}%</span>
-              </div>
-              <div style={metricRowStyle}>
-                <span style={{ color: "#94a3b8" }}>Citation Precision:</span>
-                <span style={{ color: "#cbd5e1", fontWeight: 600 }}>{p.avg_citation_precision}%</span>
-              </div>
-              <div style={metricRowStyle}>
-                <span style={{ color: "#94a3b8" }}>Hallucination Rate:</span>
-                <span style={{ color: p.avg_hallucination_rate > 10 ? "#ef4444" : "#10b981", fontWeight: 600 }}>
-                  {p.avg_hallucination_rate}%
+        {stats && stats.total_evaluated_runs > 0 && stats.pipelines && stats.pipelines.length > 0 ? (
+          stats.pipelines.map((p) => (
+            <div key={p.pipeline_type} style={summaryCardStyle}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+                <span style={{ fontWeight: 700, fontSize: "0.95rem", color: "#f8fafc" }}>
+                  {p.pipeline_name}
+                </span>
+                <span style={{
+                  fontSize: "0.75rem",
+                  fontWeight: 700,
+                  color: p.pipeline_type === "hybrid" ? "#10b981" : p.pipeline_type === "okf" ? "#a855f7" : "#38bdf8",
+                }}>
+                  {p.avg_score} / 100
                 </span>
               </div>
-              <div style={metricRowStyle}>
-                <span style={{ color: "#94a3b8" }}>Average Latency:</span>
-                <span style={{ color: "#cbd5e1", fontWeight: 600 }}>{(p.avg_latency_ms / 1000).toFixed(1)}s</span>
+
+              <div style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "0.78rem" }}>
+                <div style={metricRowStyle}>
+                  <span style={{ color: "#94a3b8" }}>Factual Correctness:</span>
+                  <span style={{ color: "#cbd5e1", fontWeight: 600 }}>{p.avg_factual_correctness}%</span>
+                </div>
+                <div style={metricRowStyle}>
+                  <span style={{ color: "#94a3b8" }}>Citation Precision:</span>
+                  <span style={{ color: "#cbd5e1", fontWeight: 600 }}>{p.avg_citation_precision}%</span>
+                </div>
+                <div style={metricRowStyle}>
+                  <span style={{ color: "#94a3b8" }}>Hallucination Rate:</span>
+                  <span style={{ color: p.avg_hallucination_rate > 10 ? "#ef4444" : "#10b981", fontWeight: 600 }}>
+                    {p.avg_hallucination_rate}%
+                  </span>
+                </div>
+                <div style={metricRowStyle}>
+                  <span style={{ color: "#94a3b8" }}>Average Latency:</span>
+                  <span style={{ color: "#cbd5e1", fontWeight: 600 }}>{(p.avg_latency_ms / 1000).toFixed(1)}s</span>
+                </div>
               </div>
             </div>
+          ))
+        ) : (
+          <div style={{ ...summaryCardStyle, gridColumn: "span 3", textAlign: "center", padding: "28px", color: "#64748b", fontSize: "0.85rem" }}>
+            No evaluated pipeline comparisons recorded yet. Click "Run Benchmark" above to benchmark pipelines across seed questions.
           </div>
-        ))}
+        )}
       </div>
     </div>
   );

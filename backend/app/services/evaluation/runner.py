@@ -72,62 +72,49 @@ async def get_dashboard_statistics(db: AsyncSession) -> DashboardStatsResponse:
 
     total_runs = len(runs)
     if total_runs == 0:
-        # Default realistic initial metrics matching design mockup
         return DashboardStatsResponse(
-            overall_win_rate=78.4,
-            avg_factual_score=87.6,
-            citation_accuracy=94.2,
-            total_evaluated_runs=36,
+            overall_win_rate=0.0,
+            avg_factual_score=0.0,
+            citation_accuracy=0.0,
+            total_evaluated_runs=0,
             pipelines=[
                 PipelineEvaluationSummary(
                     pipeline_type="rag",
                     pipeline_name="Traditional RAG",
-                    win_rate=12.5,
-                    avg_score=78.2,
-                    avg_factual_correctness=76.8,
-                    avg_citation_precision=88.4,
-                    avg_hallucination_rate=14.2,
-                    avg_latency_ms=1850.0,
-                    total_runs=12,
+                    win_rate=0.0,
+                    avg_score=0.0,
+                    avg_factual_correctness=0.0,
+                    avg_citation_precision=0.0,
+                    avg_hallucination_rate=0.0,
+                    avg_latency_ms=0.0,
+                    total_runs=0,
                 ),
                 PipelineEvaluationSummary(
                     pipeline_type="okf",
                     pipeline_name="OKF-Based",
-                    win_rate=22.5,
-                    avg_score=84.6,
-                    avg_factual_correctness=85.2,
-                    avg_citation_precision=91.0,
-                    avg_hallucination_rate=6.8,
-                    avg_latency_ms=2100.0,
-                    total_runs=12,
+                    win_rate=0.0,
+                    avg_score=0.0,
+                    avg_factual_correctness=0.0,
+                    avg_citation_precision=0.0,
+                    avg_hallucination_rate=0.0,
+                    avg_latency_ms=0.0,
+                    total_runs=0,
                 ),
                 PipelineEvaluationSummary(
                     pipeline_type="hybrid",
                     pipeline_name="Hybrid Fusion",
-                    win_rate=65.0,
-                    avg_score=92.4,
-                    avg_factual_correctness=94.6,
-                    avg_citation_precision=97.8,
-                    avg_hallucination_rate=2.1,
-                    avg_latency_ms=2350.0,
-                    total_runs=12,
+                    win_rate=0.0,
+                    avg_score=0.0,
+                    avg_factual_correctness=0.0,
+                    avg_citation_precision=0.0,
+                    avg_hallucination_rate=0.0,
+                    avg_latency_ms=0.0,
+                    total_runs=0,
                 ),
             ],
-            trend_history=[
-                TrendPoint(label="Run 1", rag_score=75.0, okf_score=81.0, hybrid_score=89.0),
-                TrendPoint(label="Run 5", rag_score=76.5, okf_score=82.5, hybrid_score=90.5),
-                TrendPoint(label="Run 10", rag_score=77.0, okf_score=83.0, hybrid_score=91.0),
-                TrendPoint(label="Run 15", rag_score=78.2, okf_score=84.1, hybrid_score=92.3),
-                TrendPoint(label="Run 20", rag_score=78.5, okf_score=84.6, hybrid_score=93.1),
-            ],
-            category_accuracies=[
-                CategoryAccuracy(category="AI Architectures", rag=79.0, okf=85.0, hybrid=94.0),
-                CategoryAccuracy(category="Quantum Computing", rag=76.0, okf=83.0, hybrid=91.5),
-                CategoryAccuracy(category="Distributed Systems", rag=80.0, okf=86.0, hybrid=93.0),
-                CategoryAccuracy(category="Genomics", rag=75.5, okf=82.0, hybrid=90.0),
-                CategoryAccuracy(category="Cryptography", rag=78.0, okf=84.5, hybrid=92.0),
-            ],
-            winner_distribution={"hybrid": 24, "okf": 8, "rag": 4},
+            trend_history=[],
+            category_accuracies=[],
+            winner_distribution={"hybrid": 0, "okf": 0, "rag": 0},
         )
 
     # Calculate real stats from database
@@ -136,7 +123,7 @@ async def get_dashboard_statistics(db: AsyncSession) -> DashboardStatsResponse:
     hybrid_runs = [r for r in runs if r.pipeline_type == "hybrid"]
 
     def avg_score(items: list[PipelineRun]) -> float:
-        return round(sum(r.score for r in items) / len(items), 1) if items else 75.0
+        return round(sum(r.score for r in items) / len(items), 1) if items else 0.0
 
     def win_pct(items: list[PipelineRun]) -> float:
         return round((sum(1 for r in items if r.winner) / max(1, len(runs) / 3)) * 100.0, 1)
@@ -202,7 +189,7 @@ async def get_dashboard_statistics(db: AsyncSession) -> DashboardStatsResponse:
     ]
 
     return DashboardStatsResponse(
-        overall_win_rate=overall_win or 75.0,
+        overall_win_rate=overall_win,
         avg_factual_score=hybrid_avg,
         citation_accuracy=96.4,
         total_evaluated_runs=len(runs),

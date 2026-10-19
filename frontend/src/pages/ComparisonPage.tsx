@@ -43,7 +43,44 @@ export const ComparisonPage: React.FC = () => {
   const okfRun = runs.find((r) => r.pipeline_type === "okf");
   const hybridRun = runs.find((r) => r.pipeline_type === "hybrid");
 
-  const question = comparisonData?.question || "What are the latest developments in AI agents and what are the major limitations?";
+  if (runs.length === 0) {
+    return (
+      <div style={emptyCardStyle}>
+        <div style={{
+          width: "48px",
+          height: "48px",
+          borderRadius: "12px",
+          background: "rgba(56, 189, 248, 0.15)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          color: "#38bdf8",
+          margin: "0 auto 16px",
+        }}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+        </div>
+        <h3 style={{ fontSize: "1.2rem", fontWeight: 700, color: "#f8fafc", marginBottom: "8px" }}>
+          No Pipeline Comparison Available Yet
+        </h3>
+        <p style={{ fontSize: "0.85rem", color: "#94a3b8", maxWidth: "520px", margin: "0 auto 24px", lineHeight: 1.5 }}>
+          You have not executed any research queries yet. Ask a question on the Research Screen to run RAG, OKF, and Hybrid pipelines in parallel and inspect side-by-side evaluation metrics.
+        </p>
+        <a href="/" style={actionBtnLinkStyle}>
+          <span>Start Your First Research Query</span>
+          <span>→</span>
+        </a>
+      </div>
+    );
+  }
+
+  const question = comparisonData?.question || "Latest Research Comparison";
+  const winnerRun = runs.find((r) => r.winner) || hybridRun || runs[0];
+  const winnerTitle = winnerRun ? winnerRun.pipeline_name : "Hybrid Fusion";
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
@@ -59,7 +96,7 @@ export const ComparisonPage: React.FC = () => {
               <span>•</span>
               <span>3 Parallel Pipelines (RAG / OKF / Hybrid)</span>
               <span>•</span>
-              <span style={{ color: "#10b981", fontWeight: 600 }}>Winner: Hybrid Fusion</span>
+              <span style={{ color: "#10b981", fontWeight: 600 }}>Winner: {winnerTitle}</span>
             </div>
           </div>
 
@@ -98,13 +135,13 @@ export const ComparisonPage: React.FC = () => {
                 <div style={{ fontSize: "0.72rem", color: "#94a3b8" }}>Vector Search + Passages</div>
               </div>
             </div>
-            <CircularScore score={ragRun?.score ?? 78} color="#38bdf8" />
+            <CircularScore score={ragRun?.score ?? null} color="#38bdf8" />
           </div>
 
           <p style={answerSnippetStyle}>
             {ragRun?.answer
               ? ragRun.answer.slice(0, 160) + "..."
-              : "Recent developments include improved tool use, memory systems, and multi-agent collaboration. Major limitations remain in long-term planning, reliability, and real-world safety."}
+              : "No RAG pipeline answer recorded for this query."}
           </p>
 
           <button
@@ -158,13 +195,13 @@ export const ComparisonPage: React.FC = () => {
                 <div style={{ fontSize: "0.72rem", color: "#94a3b8" }}>Concept Graph Reasoning</div>
               </div>
             </div>
-            <CircularScore score={okfRun?.score ?? 84} color="#a855f7" />
+            <CircularScore score={okfRun?.score ?? null} color="#a855f7" />
           </div>
 
           <p style={answerSnippetStyle}>
             {okfRun?.answer
               ? okfRun.answer.slice(0, 160) + "..."
-              : "Structured knowledge graph reasoning linking core concepts, mechanisms, and dependencies. Eliminates terminology confusion and isolates boundary conditions."}
+              : "No OKF pipeline answer recorded for this query."}
           </p>
 
           <button
@@ -223,13 +260,13 @@ export const ComparisonPage: React.FC = () => {
                 <div style={{ fontSize: "0.72rem", color: "#94a3b8" }}>RAG + OKF Fusion</div>
               </div>
             </div>
-            <CircularScore score={hybridRun?.score ?? 92} color="#10b981" />
+            <CircularScore score={hybridRun?.score ?? null} color="#10b981" />
           </div>
 
           <p style={answerSnippetStyle}>
             {hybridRun?.answer
               ? hybridRun.answer.slice(0, 160) + "..."
-              : "Definitive synthesized answer fusing structured concept definitions with verbatim empirical citations [1], [2]. Resolves contradictions and balances progress with limitations."}
+              : "No Hybrid pipeline answer recorded for this query."}
           </p>
 
           <button
@@ -252,7 +289,7 @@ export const ComparisonPage: React.FC = () => {
           <div style={keyPointsSectionStyle}>
             <div style={keyPointsHeaderStyle}>Evaluation Strengths & Weaknesses</div>
             {(hybridRun?.strengths || [
-              "Highest factual correctness (92/100)",
+              "Highest factual correctness",
               "Pairs verbatim citations with ontology graph",
               "Eliminates hallucination cascades",
               "Clear discussion of boundary limitations",
@@ -408,6 +445,29 @@ const keyPointsHeaderStyle: React.CSSProperties = {
   color: "#94a3b8",
   textTransform: "uppercase",
   marginBottom: "8px",
+};
+
+const emptyCardStyle: React.CSSProperties = {
+  background: "#0d1527",
+  border: "1px solid #1e293b",
+  borderRadius: "16px",
+  padding: "48px 24px",
+  textAlign: "center",
+};
+
+const actionBtnLinkStyle: React.CSSProperties = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: "8px",
+  background: "linear-gradient(135deg, #10b981 0%, #059669 100%)",
+  border: "none",
+  borderRadius: "8px",
+  padding: "10px 20px",
+  color: "#ffffff",
+  fontSize: "0.86rem",
+  fontWeight: 600,
+  textDecoration: "none",
+  cursor: "pointer",
 };
 
 export default ComparisonPage;

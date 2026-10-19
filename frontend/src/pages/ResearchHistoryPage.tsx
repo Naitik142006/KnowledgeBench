@@ -61,7 +61,60 @@ export const ResearchHistoryPage: React.FC = () => {
       )}
 
       {/* History Cards */}
-      {!loading && (
+      {!loading && runs.length === 0 && (
+        <div style={{
+          textAlign: "center",
+          padding: "56px 24px",
+          color: "#94a3b8",
+          background: "#0d1527",
+          border: "1px solid #1e293b",
+          borderRadius: "16px",
+        }}>
+          <div style={{
+            width: "48px",
+            height: "48px",
+            borderRadius: "12px",
+            background: "rgba(56, 189, 248, 0.15)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            color: "#38bdf8",
+            margin: "0 auto 16px",
+          }}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 16 14"></polyline>
+            </svg>
+          </div>
+          <h3 style={{ fontSize: "1.2rem", fontWeight: 700, color: "#f8fafc", marginBottom: "8px" }}>
+            No Research History Yet
+          </h3>
+          <p style={{ fontSize: "0.85rem", color: "#94a3b8", maxWidth: "460px", margin: "0 auto 20px", lineHeight: 1.5 }}>
+            You haven't run any research queries yet. All past questions, winning pipelines, evaluation scores, and source citations will be tracked here in real-time.
+          </p>
+          <a
+            href="/"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "8px",
+              background: "linear-gradient(135deg, #38bdf8 0%, #0284c7 100%)",
+              color: "#ffffff",
+              padding: "10px 20px",
+              borderRadius: "8px",
+              fontSize: "0.86rem",
+              fontWeight: 600,
+              textDecoration: "none",
+            }}
+          >
+            <span>Start a Research Query</span>
+            <span>→</span>
+          </a>
+        </div>
+      )}
+
+      {/* Filtered History Cards */}
+      {!loading && runs.length > 0 && (
         <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
           {filtered.map((item) => (
             <div key={item.id} style={historyCardStyle}>
@@ -101,7 +154,7 @@ export const ResearchHistoryPage: React.FC = () => {
 
           {filtered.length === 0 && (
             <div style={{ textAlign: "center", padding: "40px", color: "#64748b", background: "#0d1527", borderRadius: "12px" }}>
-              No research queries match your search filter.
+              No research queries match your search filter "{search}".
             </div>
           )}
         </div>
