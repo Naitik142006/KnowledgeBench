@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { createPortal } from "react-dom";
 import CircularScore from "../components/Common/CircularScore";
 import { executeResearch } from "../api/research";
 import type { ResearchStatusResponse } from "../api/research";
@@ -645,7 +646,7 @@ export const ResearchPage: React.FC = () => {
       )}
 
       {/* Modal for All Sources */}
-      {showAllSourcesModal && (
+      {showAllSourcesModal && createPortal(
         <div style={modalBackdropStyle} onClick={() => setShowAllSourcesModal(false)}>
           <div className="modal-animate-in" style={modalContentStyle} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
@@ -674,7 +675,8 @@ export const ResearchPage: React.FC = () => {
               ))}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
@@ -1161,22 +1163,30 @@ const modalBackdropStyle: React.CSSProperties = {
   left: 0,
   right: 0,
   bottom: 0,
-  background: "rgba(0, 0, 0, 0.75)",
-  backdropFilter: "blur(4px)",
+  width: "100vw",
+  height: "100vh",
+  background: "rgba(0, 0, 0, 0.78)",
+  backdropFilter: "blur(6px)",
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
-  zIndex: 1000,
+  zIndex: 9999,
+  padding: "20px",
+  overflowY: "auto",
 };
 
 const modalContentStyle: React.CSSProperties = {
   background: "#0d1527",
   border: "1px solid #1e293b",
   borderRadius: "16px",
-  padding: "24px",
+  padding: "24px 28px",
   width: "90%",
   maxWidth: "600px",
-  boxShadow: "0 20px 40px rgba(0, 0, 0, 0.6)",
+  maxHeight: "calc(100vh - 40px)",
+  overflowY: "auto",
+  boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.05)",
+  margin: "auto",
+  position: "relative",
 };
 
 const initialGuideCardStyle: React.CSSProperties = {
