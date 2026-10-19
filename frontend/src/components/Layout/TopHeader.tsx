@@ -158,6 +158,7 @@ export const TopHeader: React.FC = () => {
                 setIsModalOpen(true);
               }
             }}
+            className="motion-pressable"
             style={avatarBtnStyle}
             title={authProfile ? authProfile.user.email : "Click to sign in"}
           >
@@ -165,7 +166,7 @@ export const TopHeader: React.FC = () => {
           </button>
 
           {isUserMenuOpen && authProfile && (
-            <div style={dropdownStyle}>
+            <div style={dropdownStyle} className="modal-animate-in">
               <div style={{ padding: "8px 12px", borderBottom: "1px solid #1e293b" }}>
                 <div style={{ fontSize: "0.82rem", fontWeight: 600, color: "#f8fafc" }}>
                   {authProfile.user.email}
@@ -176,6 +177,7 @@ export const TopHeader: React.FC = () => {
               </div>
               <button
                 onClick={handleSignOut}
+                className="motion-pressable"
                 style={{
                   width: "100%",
                   textAlign: "left",
@@ -197,13 +199,14 @@ export const TopHeader: React.FC = () => {
       {/* AUTH MODAL */}
       {isModalOpen && (
         <div style={modalBackdropStyle}>
-          <div style={modalContentStyle}>
+          <div style={modalContentStyle} className="modal-animate-in">
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
               <h3 style={{ margin: 0, fontSize: "1.1rem", color: "#f8fafc" }}>
                 {authMode === "login" ? "Sign In to KnowledgeBench" : "Create Account"}
               </h3>
               <button
                 onClick={() => setIsModalOpen(false)}
+                className="motion-pressable"
                 style={{ background: "transparent", border: "none", color: "#64748b", fontSize: "1.2rem", cursor: "pointer" }}
               >
                 ✕
@@ -211,7 +214,7 @@ export const TopHeader: React.FC = () => {
             </div>
 
             {/* Quick Demo Login Button */}
-            <button onClick={handleDemoLogin} disabled={isLoading} style={demoBtnStyle}>
+            <button onClick={handleDemoLogin} disabled={isLoading} className="motion-pressable" style={demoBtnStyle}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
               </svg>

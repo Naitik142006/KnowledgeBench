@@ -119,9 +119,9 @@ export const ResearchPage: React.FC = () => {
   const displayedSources = activeSources.slice(0, 5);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "28px" }}>
+    <div className="page-enter" style={{ display: "flex", flexDirection: "column", gap: "28px" }}>
       {/* 1. Research Query Card */}
-      <div style={queryCardStyle}>
+      <div className="motion-card" style={queryCardStyle}>
         <div style={{ marginBottom: "12px", fontSize: "0.95rem", fontWeight: 600, color: "#f8fafc" }}>
           What would you like to research?
         </div>
@@ -136,6 +136,7 @@ export const ResearchPage: React.FC = () => {
           />
           <button
             onClick={handleResearch}
+            className="motion-pressable"
             style={{
               ...researchBtnStyle,
               opacity: isResearching ? 0.75 : 1,
@@ -229,7 +230,10 @@ export const ResearchPage: React.FC = () => {
       {/* 2. Three Visible Pipeline Cards */}
       <div style={pipelineGridStyle}>
         {/* RAG Pipeline Card */}
-        <div style={{ ...pipelineCardStyle, border: "1px solid rgba(56, 189, 248, 0.4)", boxShadow: liveResult ? "0 0 16px rgba(56, 189, 248, 0.12)" : "none" }}>
+        <div
+          className="motion-card"
+          style={{ ...pipelineCardStyle, border: "1px solid rgba(56, 189, 248, 0.4)", boxShadow: liveResult ? "0 0 16px rgba(56, 189, 248, 0.12)" : "none" }}
+        >
           <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
               <div style={{ ...iconWrapperStyle, background: "rgba(56, 189, 248, 0.15)", color: "#38bdf8" }}>
@@ -254,7 +258,7 @@ export const ResearchPage: React.FC = () => {
 
           <div style={cardFooterStyle}>
             <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-              <span style={{ width: "7px", height: "7px", borderRadius: "50%", background: "#10b981" }}></span>
+              <span className={liveResult ? "live-dot" : ""} style={{ width: "7px", height: "7px", borderRadius: "50%", background: "#10b981" }}></span>
               <span style={{ fontSize: "0.75rem", color: "#10b981", fontWeight: 500 }}>
                 {liveResult ? "Active" : "Ready"}
               </span>
@@ -269,7 +273,10 @@ export const ResearchPage: React.FC = () => {
         </div>
 
         {/* OKF-Based Pipeline Card */}
-        <div style={{ ...pipelineCardStyle, border: "1px solid rgba(168, 85, 247, 0.3)" }}>
+        <div
+          className="motion-card"
+          style={{ ...pipelineCardStyle, border: "1px solid rgba(168, 85, 247, 0.3)" }}
+        >
           <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
               <div style={{ ...iconWrapperStyle, background: "rgba(168, 85, 247, 0.15)", color: "#a855f7" }}>
@@ -291,7 +298,7 @@ export const ResearchPage: React.FC = () => {
 
           <div style={cardFooterStyle}>
             <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-              <span style={{ width: "7px", height: "7px", borderRadius: "50%", background: "#a855f7" }}></span>
+              <span className={liveResult?.okf_answer ? "live-dot" : ""} style={{ width: "7px", height: "7px", borderRadius: "50%", background: "#a855f7" }}></span>
               <span style={{ fontSize: "0.75rem", color: "#a855f7", fontWeight: 500 }}>
                 {liveResult?.okf_answer ? "Active" : "Ready"}
               </span>
@@ -301,7 +308,10 @@ export const ResearchPage: React.FC = () => {
         </div>
 
         {/* Hybrid Pipeline Card */}
-        <div style={{ ...pipelineCardStyle, border: "1px solid rgba(16, 185, 129, 0.4)", boxShadow: "0 0 20px rgba(16, 185, 129, 0.08)" }}>
+        <div
+          className={`motion-card ${liveResult?.hybrid_answer ? "winner-glow" : ""}`}
+          style={{ ...pipelineCardStyle, border: "1px solid rgba(16, 185, 129, 0.4)", boxShadow: "0 0 20px rgba(16, 185, 129, 0.08)" }}
+        >
           <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
               <div style={{ ...iconWrapperStyle, background: "rgba(16, 185, 129, 0.15)", color: "#10b981" }}>
@@ -324,7 +334,7 @@ export const ResearchPage: React.FC = () => {
 
           <div style={cardFooterStyle}>
             <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-              <span style={{ width: "7px", height: "7px", borderRadius: "50%", background: "#10b981" }}></span>
+              <span className={liveResult?.hybrid_answer ? "live-dot" : ""} style={{ width: "7px", height: "7px", borderRadius: "50%", background: "#10b981" }}></span>
               <span style={{ fontSize: "0.75rem", color: "#10b981", fontWeight: 500 }}>
                 {liveResult?.hybrid_answer ? "Winner" : "Ready"}
               </span>
@@ -336,7 +346,7 @@ export const ResearchPage: React.FC = () => {
 
       {/* 3. Welcome / Initial Guide Card (shown when no query has been run yet) */}
       {!liveResult && !isResearching && (
-        <div style={initialGuideCardStyle}>
+        <div className="motion-card" style={initialGuideCardStyle}>
           <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "12px" }}>
             <div style={{
               width: "38px",
@@ -403,6 +413,7 @@ export const ResearchPage: React.FC = () => {
               <button
                 key={q}
                 onClick={() => setQuestion(q)}
+                className="motion-pill"
                 style={suggestionPillStyle}
               >
                 <span>{q}</span>
@@ -418,7 +429,10 @@ export const ResearchPage: React.FC = () => {
         <div style={stepperContainerStyle}>
           {/* Step 1 */}
           <div style={stepItemStyle}>
-            <div style={currentStep > 1 ? stepCircleDoneStyle : currentStep === 1 ? stepCircleActiveStyle : stepCircleInactiveStyle}>
+            <div
+              className={currentStep === 1 ? "step-pulse" : ""}
+              style={currentStep > 1 ? stepCircleDoneStyle : currentStep === 1 ? stepCircleActiveStyle : stepCircleInactiveStyle}
+            >
               {currentStep > 1 ? (
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="20 6 9 17 4 12"></polyline>
@@ -434,7 +448,10 @@ export const ResearchPage: React.FC = () => {
 
           {/* Step 2 */}
           <div style={stepItemStyle}>
-            <div style={currentStep > 2 ? stepCircleDoneStyle : currentStep === 2 ? stepCircleActiveStyle : stepCircleInactiveStyle}>
+            <div
+              className={currentStep === 2 ? "step-pulse" : ""}
+              style={currentStep > 2 ? stepCircleDoneStyle : currentStep === 2 ? stepCircleActiveStyle : stepCircleInactiveStyle}
+            >
               {currentStep > 2 ? (
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="20 6 9 17 4 12"></polyline>
@@ -450,7 +467,10 @@ export const ResearchPage: React.FC = () => {
 
           {/* Step 3 */}
           <div style={stepItemStyle}>
-            <div style={currentStep > 3 ? stepCircleDoneStyle : currentStep === 3 ? stepCircleActiveStyle : stepCircleInactiveStyle}>
+            <div
+              className={currentStep === 3 ? "step-pulse" : ""}
+              style={currentStep > 3 ? stepCircleDoneStyle : currentStep === 3 ? stepCircleActiveStyle : stepCircleInactiveStyle}
+            >
               {currentStep > 3 ? (
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="20 6 9 17 4 12"></polyline>
@@ -466,7 +486,10 @@ export const ResearchPage: React.FC = () => {
 
           {/* Step 4 */}
           <div style={stepItemStyle}>
-            <div style={currentStep >= 4 ? stepCircleDoneStyle : stepCircleInactiveStyle}>
+            <div
+              className={currentStep === 4 ? "step-pulse" : ""}
+              style={currentStep >= 4 ? stepCircleDoneStyle : stepCircleInactiveStyle}
+            >
               {currentStep >= 4 ? (
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="20 6 9 17 4 12"></polyline>
@@ -495,6 +518,7 @@ export const ResearchPage: React.FC = () => {
             <div style={{ display: "flex", gap: "8px", position: "relative" }}>
               <button
                 onClick={handleCopy}
+                className="motion-pressable"
                 style={actionIconBtnStyle}
                 title="Copy Answer"
               >
@@ -509,12 +533,12 @@ export const ResearchPage: React.FC = () => {
                   </svg>
                 )}
               </button>
-              <button style={actionIconBtnStyle} title="Bookmark">
+              <button className="motion-pressable" style={actionIconBtnStyle} title="Bookmark">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
                 </svg>
               </button>
-              <button style={actionIconBtnStyle} title="Share">
+              <button className="motion-pressable" style={actionIconBtnStyle} title="Share">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="18" cy="5" r="3"></circle>
                   <circle cx="6" cy="12" r="3"></circle>
@@ -528,7 +552,7 @@ export const ResearchPage: React.FC = () => {
 
           <div style={answerSplitLayout}>
             {/* Left Col: Synthesized Answer + Citations */}
-            <div style={answerMainCol}>
+            <div className="motion-card" style={answerMainCol}>
               <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "12px" }}>
                 <span style={winnerBadgeStyle}>
                   Live Verified Pipeline Answer (Hybrid Fusion Winner)
@@ -590,7 +614,7 @@ export const ResearchPage: React.FC = () => {
             </div>
 
             {/* Right Col: Why this answer? */}
-            <div style={whyAnswerCol}>
+            <div className="motion-card" style={whyAnswerCol}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "16px" }}>
                 <div style={{ fontWeight: 700, fontSize: "0.95rem", color: "#f8fafc" }}>Why this answer?</div>
                 <CircularScore score={hybridScore} size={68} color="#10b981" />
@@ -606,6 +630,7 @@ export const ResearchPage: React.FC = () => {
 
               <button
                 onClick={() => setShowAllSourcesModal(true)}
+                className="motion-pressable"
                 style={viewAllSourcesBtnStyle}
               >
                 <span>View all sources ({activeSources.length})</span>
@@ -622,7 +647,7 @@ export const ResearchPage: React.FC = () => {
       {/* Modal for All Sources */}
       {showAllSourcesModal && (
         <div style={modalBackdropStyle} onClick={() => setShowAllSourcesModal(false)}>
-          <div style={modalContentStyle} onClick={(e) => e.stopPropagation()}>
+          <div className="modal-animate-in" style={modalContentStyle} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
               <h3 style={{ fontSize: "1.1rem", fontWeight: 700, color: "#f8fafc" }}>
                 All Discovered Sources ({activeSources.length})

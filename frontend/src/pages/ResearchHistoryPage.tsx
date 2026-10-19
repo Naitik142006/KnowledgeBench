@@ -37,9 +37,9 @@ export const ResearchHistoryPage: React.FC = () => {
   );
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+    <div className="page-enter" style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
       {/* Search Bar */}
-      <div style={searchBarStyle}>
+      <div className="motion-card" style={searchBarStyle}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: "#64748b" }}>
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -62,7 +62,7 @@ export const ResearchHistoryPage: React.FC = () => {
 
       {/* History Cards */}
       {!loading && runs.length === 0 && (
-        <div style={{
+        <div className="motion-card" style={{
           textAlign: "center",
           padding: "56px 24px",
           color: "#94a3b8",
@@ -94,6 +94,7 @@ export const ResearchHistoryPage: React.FC = () => {
           </p>
           <a
             href="/"
+            className="motion-pressable"
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -117,7 +118,7 @@ export const ResearchHistoryPage: React.FC = () => {
       {!loading && runs.length > 0 && (
         <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
           {filtered.map((item) => (
-            <div key={item.id} style={historyCardStyle}>
+            <div key={item.id} className="motion-card" style={historyCardStyle}>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" }}>
                   <span style={{
@@ -143,6 +144,7 @@ export const ResearchHistoryPage: React.FC = () => {
                 <CircularScore score={item.score} color={item.winnerColor} size={50} />
                 <a
                   href={`/?q=${encodeURIComponent(item.question)}`}
+                  className="motion-pressable"
                   style={viewRunBtnStyle}
                 >
                   <span>Re-run</span>

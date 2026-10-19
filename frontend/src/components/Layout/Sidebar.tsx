@@ -24,6 +24,7 @@ export const Sidebar: React.FC = () => {
         <NavLink
           to="/"
           end
+          className="sidebar-nav-link"
           style={({ isActive }) => ({ ...navLinkStyle, ...(isActive ? activeNavLinkStyle : {}) })}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -35,6 +36,7 @@ export const Sidebar: React.FC = () => {
 
         <NavLink
           to="/comparison"
+          className="sidebar-nav-link"
           style={({ isActive }) => ({ ...navLinkStyle, ...(isActive ? activeNavLinkStyle : {}) })}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -47,6 +49,7 @@ export const Sidebar: React.FC = () => {
 
         <NavLink
           to="/explorer"
+          className="sidebar-nav-link"
           style={({ isActive }) => ({ ...navLinkStyle, ...(isActive ? activeNavLinkStyle : {}) })}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -61,6 +64,7 @@ export const Sidebar: React.FC = () => {
 
         <NavLink
           to="/evaluation"
+          className="sidebar-nav-link"
           style={({ isActive }) => ({ ...navLinkStyle, ...(isActive ? activeNavLinkStyle : {}) })}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -73,6 +77,7 @@ export const Sidebar: React.FC = () => {
 
         <NavLink
           to="/automation"
+          className="sidebar-nav-link"
           style={({ isActive }) => ({ ...navLinkStyle, ...(isActive ? activeNavLinkStyle : {}) })}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -89,6 +94,7 @@ export const Sidebar: React.FC = () => {
       <nav style={navGroupStyle}>
         <NavLink
           to="/my-topics"
+          className="sidebar-nav-link"
           style={({ isActive }) => ({ ...navLinkStyle, ...(isActive ? activeNavLinkStyle : {}) })}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -100,6 +106,7 @@ export const Sidebar: React.FC = () => {
 
         <NavLink
           to="/history"
+          className="sidebar-nav-link"
           style={({ isActive }) => ({ ...navLinkStyle, ...(isActive ? activeNavLinkStyle : {}) })}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -112,6 +119,7 @@ export const Sidebar: React.FC = () => {
 
         <NavLink
           to="/settings"
+          className="sidebar-nav-link"
           style={({ isActive }) => ({ ...navLinkStyle, ...(isActive ? activeNavLinkStyle : {}) })}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

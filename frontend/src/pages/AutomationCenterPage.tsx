@@ -146,10 +146,10 @@ export const AutomationCenterPage: React.FC = () => {
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
+    <div className="page-enter" style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
       {/* Top Metric Cards */}
       <div style={metricsGridStyle}>
-        <div style={metricCardStyle}>
+        <div className="motion-card" style={metricCardStyle}>
           <div style={metricLabelStyle}>Active Schedules</div>
           <div style={metricValueStyle}>
             {summary ? summary.active_schedules : schedules.filter((s) => s.is_active).length}
@@ -162,7 +162,7 @@ export const AutomationCenterPage: React.FC = () => {
           </div>
         </div>
 
-        <div style={metricCardStyle}>
+        <div className="motion-card" style={metricCardStyle}>
           <div style={metricLabelStyle}>Total Job Runs</div>
           <div style={metricValueStyle}>
             {summary ? summary.total_job_runs : jobRuns.length}
@@ -172,7 +172,7 @@ export const AutomationCenterPage: React.FC = () => {
           </div>
         </div>
 
-        <div style={metricCardStyle}>
+        <div className="motion-card" style={metricCardStyle}>
           <div style={metricLabelStyle}>Sources Refreshed Today</div>
           <div style={metricValueStyle}>
             {summary ? summary.sources_refreshed_today : 0}
@@ -182,7 +182,7 @@ export const AutomationCenterPage: React.FC = () => {
           </div>
         </div>
 
-        <div style={metricCardStyle}>
+        <div className="motion-card" style={metricCardStyle}>
           <div style={metricLabelStyle}>Change Alerts</div>
           <div style={{ ...metricValueStyle, color: alerts.filter((a) => !a.is_acknowledged).length > 0 ? "#f43f5e" : "#10b981" }}>
             {alerts.filter((a) => !a.is_acknowledged).length}
@@ -198,25 +198,25 @@ export const AutomationCenterPage: React.FC = () => {
         <div className="pill-tab-group">
           <button
             onClick={() => setActiveTab("schedules")}
-            className={`pill-tab ${activeTab === "schedules" ? "active" : ""}`}
+            className={`pill-tab ${activeTab === "schedules" ? "active" : ""} motion-pressable`}
           >
             Active Schedules ({schedules.length})
           </button>
           <button
             onClick={() => setActiveTab("history")}
-            className={`pill-tab ${activeTab === "history" ? "active" : ""}`}
+            className={`pill-tab ${activeTab === "history" ? "active" : ""} motion-pressable`}
           >
             Job History ({jobRuns.length})
           </button>
           <button
             onClick={() => setActiveTab("alerts")}
-            className={`pill-tab ${activeTab === "alerts" ? "active" : ""}`}
+            className={`pill-tab ${activeTab === "alerts" ? "active" : ""} motion-pressable`}
           >
             Change Alerts ({alerts.filter((a) => !a.is_acknowledged).length})
           </button>
         </div>
 
-        <button onClick={() => setIsModalOpen(true)} style={newScheduleBtnStyle}>
+        <button onClick={() => setIsModalOpen(true)} className="motion-pressable" style={newScheduleBtnStyle}>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -227,7 +227,7 @@ export const AutomationCenterPage: React.FC = () => {
 
       {/* TAB 1: Schedules Table */}
       {activeTab === "schedules" && (
-        <div style={tableContainerStyle}>
+        <div className="motion-card" style={tableContainerStyle}>
           <table style={tableStyle}>
             <thead>
               <tr style={tableHeaderRowStyle}>
@@ -559,7 +559,7 @@ export const AutomationCenterPage: React.FC = () => {
       {/* NEW SCHEDULE MODAL */}
       {isModalOpen && (
         <div style={modalBackdropStyle}>
-          <div style={modalContentStyle}>
+          <div className="modal-animate-in" style={modalContentStyle}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
               <h3 style={{ margin: 0, fontSize: "1.1rem", color: "#f8fafc" }}>Create New Automated Schedule</h3>
               <button
@@ -641,6 +641,7 @@ export const AutomationCenterPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
+                  className="motion-pressable"
                   style={{
                     background: "transparent",
                     border: "1px solid #1e293b",
@@ -656,6 +657,7 @@ export const AutomationCenterPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
+                  className="motion-pressable"
                   style={{
                     background: "#2563eb",
                     border: "none",

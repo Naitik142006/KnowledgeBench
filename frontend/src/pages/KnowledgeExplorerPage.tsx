@@ -99,42 +99,44 @@ export const KnowledgeExplorerPage: React.FC = () => {
 
   if (displayNodes.length === 0) {
     return (
-      <div style={emptyCardStyle}>
-        <div style={{
-          width: "48px",
-          height: "48px",
-          borderRadius: "12px",
-          background: "rgba(168, 85, 247, 0.15)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          color: "#a855f7",
-          margin: "0 auto 16px",
-        }}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="18" r="3"></circle>
-            <circle cx="6" cy="6" r="3"></circle>
-            <circle cx="18" cy="6" r="3"></circle>
-            <path d="M18 9v1a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9"></path>
-            <path d="M12 12v3"></path>
-          </svg>
+      <div className="page-enter" style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+        <div className="motion-card" style={emptyCardStyle}>
+          <div style={{
+            width: "48px",
+            height: "48px",
+            borderRadius: "12px",
+            background: "rgba(168, 85, 247, 0.15)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            color: "#a855f7",
+            margin: "0 auto 16px",
+          }}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="18" r="3"></circle>
+              <circle cx="6" cy="6" r="3"></circle>
+              <circle cx="18" cy="6" r="3"></circle>
+              <path d="M18 9v1a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9"></path>
+              <path d="M12 12v3"></path>
+            </svg>
+          </div>
+          <h3 style={{ fontSize: "1.2rem", fontWeight: 700, color: "#f8fafc", marginBottom: "8px" }}>
+            No Knowledge Graph Generated Yet
+          </h3>
+          <p style={{ fontSize: "0.85rem", color: "#94a3b8", maxWidth: "520px", margin: "0 auto 24px", lineHeight: 1.5 }}>
+            No Open Knowledge Format (OKF) concept bundle has been extracted yet. Run a research query on the Research Screen to extract concepts, relational ontology edges, and Git-versioned bundles.
+          </p>
+          <a href="/" className="motion-pressable" style={actionBtnLinkStyle}>
+            <span>Run Research Query</span>
+            <span>→</span>
+          </a>
         </div>
-        <h3 style={{ fontSize: "1.2rem", fontWeight: 700, color: "#f8fafc", marginBottom: "8px" }}>
-          No Knowledge Graph Generated Yet
-        </h3>
-        <p style={{ fontSize: "0.85rem", color: "#94a3b8", maxWidth: "520px", margin: "0 auto 24px", lineHeight: 1.5 }}>
-          No Open Knowledge Format (OKF) concept bundle has been extracted yet. Run a research query on the Research Screen to extract concepts, relational ontology edges, and Git-versioned bundles.
-        </p>
-        <a href="/" style={actionBtnLinkStyle}>
-          <span>Run Research Query</span>
-          <span>→</span>
-        </a>
       </div>
     );
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+    <div className="page-enter" style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
       {/* Top Tab Bar */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div className="pill-tab-group">
@@ -144,7 +146,7 @@ export const KnowledgeExplorerPage: React.FC = () => {
               <button
                 key={tab}
                 onClick={() => setActiveTab(tabKey)}
-                className={`pill-tab ${activeTab === tabKey ? "active" : ""}`}
+                className={`pill-tab ${activeTab === tabKey ? "active" : ""} motion-pressable`}
               >
                 {tab}
               </button>
@@ -169,7 +171,7 @@ export const KnowledgeExplorerPage: React.FC = () => {
       {/* Main 2-Column Explorer */}
       <div style={explorerSplitGrid}>
         {/* Left: Interactive Graph Visualization */}
-        <div style={graphContainerStyle}>
+        <div className="motion-card" style={graphContainerStyle}>
           <div style={graphHeaderOverlay}>
             <span style={{ fontSize: "0.75rem", color: "#64748b", textTransform: "uppercase", letterSpacing: "0.05em" }}>
               OKF Concept Network • {displayNodes.length} Linked Concepts • {graphData?.edges.length || 0} Relations
@@ -283,7 +285,7 @@ export const KnowledgeExplorerPage: React.FC = () => {
         </div>
 
         {/* Right: Inspection Detail Drawer */}
-        <div style={detailDrawerStyle}>
+        <div className="motion-card" style={detailDrawerStyle}>
           {selectedNode ? (
             <>
               <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "10px" }}>

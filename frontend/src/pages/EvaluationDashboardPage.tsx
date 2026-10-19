@@ -58,7 +58,7 @@ export const EvaluationDashboardPage: React.FC = () => {
   const ragOffset = -(hybridDash + okfDash);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
+    <div className="page-enter" style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
       {/* Top Controls Bar */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div>
@@ -84,6 +84,7 @@ export const EvaluationDashboardPage: React.FC = () => {
 
           <button
             onClick={handleRunBenchmark}
+            className="motion-pressable"
             style={runBenchmarkBtnStyle}
             disabled={isRunning}
           >
@@ -139,7 +140,7 @@ export const EvaluationDashboardPage: React.FC = () => {
       {/* 3 Visualizations Row */}
       <div style={chartsGridStyle}>
         {/* Chart 1: Average Answer Score Trend */}
-        <div style={chartCardStyle}>
+        <div className="motion-card" style={chartCardStyle}>
           <div style={chartHeaderStyle}>
             <div style={chartTitleStyle}>Average Answer Score Trend</div>
             <div style={legendRowStyle}>
@@ -205,7 +206,7 @@ export const EvaluationDashboardPage: React.FC = () => {
         </div>
 
         {/* Chart 2: Pipeline Win Rate (Dynamic Donut Chart) */}
-        <div style={chartCardStyle}>
+        <div className="motion-card" style={chartCardStyle}>
           <div style={chartHeaderStyle}>
             <div style={chartTitleStyle}>Pipeline Win Rate</div>
           </div>
@@ -276,7 +277,7 @@ export const EvaluationDashboardPage: React.FC = () => {
         </div>
 
         {/* Chart 3: Category Performance */}
-        <div style={chartCardStyle}>
+        <div className="motion-card" style={chartCardStyle}>
           <div style={chartHeaderStyle}>
             <div style={chartTitleStyle}>Category Performance</div>
             <div style={legendRowStyle}>
@@ -310,7 +311,7 @@ export const EvaluationDashboardPage: React.FC = () => {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "18px" }}>
         {stats && stats.total_evaluated_runs > 0 && stats.pipelines && stats.pipelines.length > 0 ? (
           stats.pipelines.map((p) => (
-            <div key={p.pipeline_type} style={summaryCardStyle}>
+            <div key={p.pipeline_type} className="motion-card" style={summaryCardStyle}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
                 <span style={{ fontWeight: 700, fontSize: "0.95rem", color: "#f8fafc" }}>
                   {p.pipeline_name}
@@ -362,7 +363,7 @@ const StatCard: React.FC<{ title: string; value: string; delta: string; isPositi
   delta,
   isPositive,
 }) => (
-  <div style={statCardStyle}>
+  <div className="motion-card" style={statCardStyle}>
     <div style={{ fontSize: "0.75rem", color: "#94a3b8", fontWeight: 500, marginBottom: "8px" }}>
       {title}
     </div>

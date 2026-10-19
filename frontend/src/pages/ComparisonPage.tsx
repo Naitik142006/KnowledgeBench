@@ -45,35 +45,37 @@ export const ComparisonPage: React.FC = () => {
 
   if (runs.length === 0) {
     return (
-      <div style={emptyCardStyle}>
-        <div style={{
-          width: "48px",
-          height: "48px",
-          borderRadius: "12px",
-          background: "rgba(56, 189, 248, 0.15)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          color: "#38bdf8",
-          margin: "0 auto 16px",
-        }}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="3" y="3" width="7" height="7"></rect>
-            <rect x="14" y="3" width="7" height="7"></rect>
-            <rect x="14" y="14" width="7" height="7"></rect>
-            <rect x="3" y="14" width="7" height="7"></rect>
-          </svg>
+      <div className="page-enter" style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
+        <div className="motion-card" style={emptyCardStyle}>
+          <div style={{
+            width: "48px",
+            height: "48px",
+            borderRadius: "12px",
+            background: "rgba(56, 189, 248, 0.15)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            color: "#38bdf8",
+            margin: "0 auto 16px",
+          }}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+          </div>
+          <h3 style={{ fontSize: "1.2rem", fontWeight: 700, color: "#f8fafc", marginBottom: "8px" }}>
+            No Pipeline Comparison Available Yet
+          </h3>
+          <p style={{ fontSize: "0.85rem", color: "#94a3b8", maxWidth: "520px", margin: "0 auto 24px", lineHeight: 1.5 }}>
+            You have not executed any research queries yet. Ask a question on the Research Screen to run RAG, OKF, and Hybrid pipelines in parallel and inspect side-by-side evaluation metrics.
+          </p>
+          <a href="/" className="motion-pressable" style={actionBtnLinkStyle}>
+            <span>Start Your First Research Query</span>
+            <span>→</span>
+          </a>
         </div>
-        <h3 style={{ fontSize: "1.2rem", fontWeight: 700, color: "#f8fafc", marginBottom: "8px" }}>
-          No Pipeline Comparison Available Yet
-        </h3>
-        <p style={{ fontSize: "0.85rem", color: "#94a3b8", maxWidth: "520px", margin: "0 auto 24px", lineHeight: 1.5 }}>
-          You have not executed any research queries yet. Ask a question on the Research Screen to run RAG, OKF, and Hybrid pipelines in parallel and inspect side-by-side evaluation metrics.
-        </p>
-        <a href="/" style={actionBtnLinkStyle}>
-          <span>Start Your First Research Query</span>
-          <span>→</span>
-        </a>
       </div>
     );
   }
@@ -83,9 +85,9 @@ export const ComparisonPage: React.FC = () => {
   const winnerTitle = winnerRun ? winnerRun.pipeline_name : "Hybrid Fusion";
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
+    <div className="page-enter" style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
       {/* Top Query Summary Card */}
-      <div style={queryBannerStyle}>
+      <div className="motion-card" style={queryBannerStyle}>
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "16px" }}>
           <div>
             <div style={{ fontSize: "1rem", fontWeight: 700, color: "#f8fafc", marginBottom: "8px" }}>
@@ -100,7 +102,7 @@ export const ComparisonPage: React.FC = () => {
             </div>
           </div>
 
-          <button style={exportBtnStyle} onClick={() => alert("Comparison metrics exported to JSON.")}>
+          <button className="motion-pressable" style={exportBtnStyle} onClick={() => alert("Comparison metrics exported to JSON.")}>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
               <polyline points="7 10 12 15 17 10"></polyline>
@@ -116,6 +118,7 @@ export const ComparisonPage: React.FC = () => {
         {/* RAG Pipeline Card */}
         <div
           onClick={() => setSelectedPipeline("rag")}
+          className="motion-card"
           style={{
             ...cardStyle,
             cursor: "pointer",
@@ -175,6 +178,7 @@ export const ComparisonPage: React.FC = () => {
         {/* OKF-Based Pipeline Card */}
         <div
           onClick={() => setSelectedPipeline("okf")}
+          className="motion-card"
           style={{
             ...cardStyle,
             cursor: "pointer",
@@ -209,6 +213,7 @@ export const ComparisonPage: React.FC = () => {
               e.stopPropagation();
               setExpandedPipeline(expandedPipeline === "okf" ? null : "okf");
             }}
+            className="motion-pressable"
             style={{ ...linkBtnStyle, color: "#a855f7" }}
           >
             <span>{expandedPipeline === "okf" ? "Collapse answer" : "View full answer"}</span>
@@ -235,6 +240,7 @@ export const ComparisonPage: React.FC = () => {
         {/* Hybrid Pipeline Card (Winner) */}
         <div
           onClick={() => setSelectedPipeline("hybrid")}
+          className="motion-card winner-glow"
           style={{
             ...cardStyle,
             cursor: "pointer",
