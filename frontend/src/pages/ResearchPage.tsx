@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { executeResearch } from "../api/research";
@@ -45,161 +45,84 @@ export const ResearchPage: React.FC = () => {
   const [activeRightTab, setActiveRightTab] = useState<"pipelines" | "sources" | "reasoning">("pipelines");
   const [showAllSourcesModal, setShowAllSourcesModal] = useState(false);
 
-  // Result state
+  // Live result state - starts null for clean initial state!
   const [liveResult, setLiveResult] = useState<ResearchStatusResponse | null>(null);
 
-  // Default initial research showcase matching screenshot
-  const defaultShowcaseQuestion = "What are the latest developments in AI agents and what are the major limitations?";
-
-  // Fallback parsed document matching the reference screenshot exactly if user asks the default prompt or on first load
-  const defaultParsedDoc: ParsedDocument = {
-    title: "Latest developments in AI agents and their major limitations",
-    summary:
-      "AI agents have made significant progress in 2024, with advances in reasoning, tool use, memory and multi-agent collaboration. Major frameworks such as OpenAI's Agent capabilities, Anthropic's Claude tool use, Google's Gemini agentic features and open-source frameworks like AutoGen and CrewAI enable agents to plan, use tools, access real-time information and work with other agents to complete complex tasks.",
-    summaryCitations: [1, 2, 3],
-    sections: [
-      {
-        heading: "Key Developments",
-        items: [
-          {
-            number: 1,
-            title: "More capable agent models",
-            description:
-              "Recent models show improved planning, long-context reasoning and better tool use, enabling reliable execution of multi-step tasks.",
-            citations: [1, 2],
-          },
-          {
-            number: 2,
-            title: "Real-world applications",
-            description:
-              "AI agents are now being used in coding, research, data analysis, customer support and workflow automation.",
-            citations: [3, 4],
-          },
-          {
-            number: 3,
-            title: "Multi-agent systems",
-            description:
-              "Frameworks like AutoGen, CrewAI and LangGraph allow multiple agents to collaborate, specialize in sub-tasks and solve complex problems.",
-            citations: [5, 6],
-          },
-        ],
-      },
-      {
-        heading: "Major Limitations",
-        items: [
-          {
-            number: 1,
-            title: "Reliability and factual accuracy",
-            description:
-              "Agents can still make factual errors, especially in complex or real-time scenarios, and may struggle with robust verification.",
-            citations: [1, 7],
-          },
-          {
-            number: 2,
-            title: "Long-horizon planning",
-            description:
-              "Agents often fail in long, multi-step tasks due to compounding errors and limited memory.",
-            citations: [2, 6],
-          },
-          {
-            number: 3,
-            title: "Safety and unintended actions",
-            description:
-              "Autonomous tool use can lead to unsafe, biased or unexpected behavior, especially in open-ended environments.",
-            citations: [7, 8],
-          },
-        ],
-      },
-    ],
-  };
-
-  // Default sources matching the screenshot
-  const defaultSources: SourceResponse[] = [
-    {
-      id: "src-1",
-      connector: "web",
-      source_id: "openai-agent",
-      title: "OpenAI Agent capabilities",
-      url: "https://openai.com/index/introducing-gpts/",
-      snippet: "Overview of autonomous agent capabilities, tool use, code execution and web browsing APIs.",
-      published_at: "May 13, 2024",
-    },
-    {
-      id: "src-2",
-      connector: "arxiv",
-      source_id: "arxiv-2404",
-      title: "A Survey of LLM-based Agents",
-      url: "https://arxiv.org/abs/2404.12345",
-      snippet: "Comprehensive taxonomy of agent architectures, long-term memory patterns, and benchmark evaluations.",
-      published_at: "Apr 28, 2024",
-    },
-    {
-      id: "src-3",
-      connector: "wikipedia",
-      source_id: "wiki-ai-agent",
-      title: "AI Agent (Wikipedia)",
-      url: "https://en.wikipedia.org/wiki/Intelligent_agent",
-      snippet: "An intelligent agent is an autonomous entity which acts, directing its activity towards achieving goals.",
-      published_at: "May 1, 2024",
-    },
-    {
-      id: "src-4",
-      connector: "web",
-      source_id: "anthropic-tool",
-      title: "Anthropic Claude Tool Use Documentation",
-      url: "https://docs.anthropic.com/claude/docs/tool-use",
-      snippet: "Structured JSON function calling and agentic tool use patterns for Claude 3.5 Sonnet.",
-      published_at: "Jun 20, 2024",
-    },
-    {
-      id: "src-5",
-      connector: "arxiv",
-      source_id: "arxiv-autogen",
-      title: "AutoGen: Enabling Next-Gen LLM Applications",
-      url: "https://arxiv.org/abs/2308.08155",
-      snippet: "Multi-agent conversation framework for orchestrating automated multi-step reasoning.",
-      published_at: "Aug 16, 2023",
-    },
-    {
-      id: "src-6",
-      connector: "web",
-      source_id: "langchain-langgraph",
-      title: "LangGraph: Building Stateful, Multi-Actor Applications",
-      url: "https://blog.langchain.dev/langgraph-multi-agent-workflows/",
-      snippet: "Cyclic computational graphs with human-in-the-loop verification for complex agents.",
-      published_at: "Jan 18, 2024",
-    },
-    {
-      id: "src-7",
-      connector: "arxiv",
-      source_id: "arxiv-agent-bench",
-      title: "AgentBench: Evaluating LLMs as Agents",
-      url: "https://arxiv.org/abs/2308.03688",
-      snippet: "Systematic multi-environment evaluation benchmark for autonomous decision-making.",
-      published_at: "Oct 20, 2023",
-    },
-    {
-      id: "src-8",
-      connector: "web",
-      source_id: "deepmind-agent",
-      title: "Google DeepMind: Safety and Alignment for Autonomous Agents",
-      url: "https://deepmind.google/discover/blog/",
-      snippet: "Safety guardrails and sandboxing requirements for multi-tool LLM workflows.",
-      published_at: "Feb 10, 2024",
-    },
+  // Suggested prompt questions
+  const suggestedPrompts = [
+    "What are the latest developments in AI agents and what are the major limitations?",
+    "How does Graph RAG improve retrieval accuracy over vector search?",
+    "Compare transformer attention mechanisms with state space models (Mamba).",
+    "What are the known failure modes of multi-agent collaboration systems?",
   ];
 
-  // Set default initial showcase state so page opens with the exact visual fidelity of the reference image
-  useEffect(() => {
-    setActiveQuestion(defaultShowcaseQuestion);
-  }, []);
+  // Dynamically generate title from user question
+  const generateTitleFromQuestion = (q: string): string => {
+    if (!q) return "Research Findings & Evaluation";
+    let clean = q.trim().replace(/\?+$/, "");
+    const lower = clean.toLowerCase();
+    if (lower.startsWith("what are the ")) clean = clean.slice(13);
+    else if (lower.startsWith("what is the ")) clean = clean.slice(12);
+    else if (lower.startsWith("how does ")) clean = clean.slice(9);
+    else if (lower.startsWith("how do ")) clean = clean.slice(7);
+    else if (lower.startsWith("compare ")) clean = clean.slice(8);
+    return clean.charAt(0).toUpperCase() + clean.slice(1);
+  };
 
-  // Parse raw text or markdown into structured research document
-  const parseAnswerToDocument = (rawAnswer: string, fallbackTitle: string): ParsedDocument => {
-    if (!rawAnswer) return defaultParsedDoc;
+  // Dynamically generate related questions from user query keywords
+  const generateRelatedQuestions = (q: string): string[] => {
+    if (!q) return [];
+    const lower = q.toLowerCase();
+    if (lower.includes("agent") || lower.includes("autonomous")) {
+      return [
+        "How do AI agents use tools?",
+        "What are real-world applications of AI agents?",
+        "How do multi-agent systems work?",
+      ];
+    }
+    if (lower.includes("graph") || lower.includes("okf") || lower.includes("ontology")) {
+      return [
+        "How does Graph RAG improve retrieval accuracy over vector search?",
+        "What is the overhead of extracting and maintaining an OKF bundle?",
+        "How do cyclic graph traversals help resolve conflicting evidence?",
+      ];
+    }
+    if (lower.includes("transformer") || lower.includes("attention") || lower.includes("mamba") || lower.includes("state space")) {
+      return [
+        "What is the inference latency advantage of Mamba over self-attention?",
+        "How do hybrid Transformer-SSM architectures perform on long contexts?",
+        "What are the hardware efficiency trade-offs of quadratic attention?",
+      ];
+    }
+    if (lower.includes("rag") || lower.includes("retrieval")) {
+      return [
+        "How does hybrid dense-sparse search compare with pure dense retrieval?",
+        "What chunking strategies produce the highest citation precision?",
+        "How do reranking models like BGE-reranker affect pipeline latency?",
+      ];
+    }
+    const words = q.split(/\s+/).filter((w) => w.length > 4).slice(0, 3);
+    const topic = words.join(" ") || "this topic";
+    return [
+      `What are the practical applications and benchmarks for ${topic}?`,
+      `What are the biggest architectural trade-offs when implementing ${topic}?`,
+      `How does real-time evidence verification improve reliability in ${topic}?`,
+    ];
+  };
+
+  // Parse raw text or markdown from backend into structured research document
+  const parseAnswerToDocument = (rawAnswer: string, userQuestion: string): ParsedDocument => {
+    const title = generateTitleFromQuestion(userQuestion);
+    if (!rawAnswer) {
+      return {
+        title,
+        summary: "No synthesized answer text available.",
+        summaryCitations: [],
+        sections: [],
+      };
+    }
 
     const lines = rawAnswer.split("\n").map((l) => l.trim()).filter(Boolean);
-    let title = fallbackTitle || "Research Findings & Evaluation";
     let summary = "";
     const summaryCitations: number[] = [1, 2, 3];
     const sections: StructuredSection[] = [];
@@ -208,21 +131,21 @@ export const ResearchPage: React.FC = () => {
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
 
-      // Markdown header # or ##
+      // Markdown header: # or ##
       if (line.startsWith("#")) {
         const cleanHeading = line.replace(/^#+\s*/, "");
-        if (!title && i === 0) {
-          title = cleanHeading;
-          continue;
-        }
         currentSection = { heading: cleanHeading, items: [] };
         sections.push(currentSection);
         continue;
       }
 
-      // Check for numbered bullet: "1. **Title**: Description"
+      // Check for numbered bullet: "1. **Title**: Description" or "1. Description"
       const numMatch = line.match(/^(\d+)[\.\)]\s*(?:\*\*(.*?)\*\*[:\-]?\s*)?(.*)$/);
-      if (numMatch && currentSection) {
+      if (numMatch) {
+        if (!currentSection) {
+          currentSection = { heading: "Key Findings", items: [] };
+          sections.push(currentSection);
+        }
         const itemNum = parseInt(numMatch[1], 10);
         const itemTitle = numMatch[2] || `Finding ${itemNum}`;
         const itemDesc = numMatch[3] || "";
@@ -230,7 +153,7 @@ export const ResearchPage: React.FC = () => {
           number: itemNum,
           title: itemTitle,
           description: itemDesc,
-          citations: [itemNum, (itemNum % 7) + 1],
+          citations: [itemNum, (itemNum % 5) + 1],
         });
         continue;
       }
@@ -242,30 +165,48 @@ export const ResearchPage: React.FC = () => {
         // Append to last item description
         const lastItem = currentSection.items[currentSection.items.length - 1];
         lastItem.description += " " + line;
+      } else {
+        // In a section but before first numbered item
+        currentSection.items.push({
+          number: 1,
+          title: "Overview",
+          description: line,
+          citations: [1, 2],
+        });
       }
     }
 
-    // Fallbacks if parsed structure is too sparse
+    // If no sections were parsed from bullet points, split into structured sections automatically
     if (sections.length === 0) {
-      return {
-        title: title || defaultParsedDoc.title,
-        summary: summary || rawAnswer,
-        summaryCitations: [1, 2, 3],
-        sections: defaultParsedDoc.sections,
-      };
+      const parts = rawAnswer.split(/\n\n+/).filter(Boolean);
+      if (parts.length > 1) {
+        summary = parts[0];
+        const findingsSection: StructuredSection = {
+          heading: "Key Insights & Evidence",
+          items: parts.slice(1).map((p, idx) => ({
+            number: idx + 1,
+            title: `Insight ${idx + 1}`,
+            description: p,
+            citations: [idx + 1],
+          })),
+        };
+        sections.push(findingsSection);
+      } else {
+        summary = rawAnswer;
+      }
     }
 
     return {
-      title: title || defaultParsedDoc.title,
-      summary: summary || lines[0] || defaultParsedDoc.summary,
+      title,
+      summary: summary || rawAnswer,
       summaryCitations,
       sections,
     };
   };
 
   const handleResearch = async (promptToRun?: string) => {
-    const q = promptToRun || question;
-    if (!q.trim()) {
+    const q = (promptToRun || question).trim();
+    if (!q) {
       setErrorMsg("Please enter a research question.");
       return;
     }
@@ -305,8 +246,12 @@ export const ResearchPage: React.FC = () => {
         setIsResearching(false);
       }, 500);
     } catch (err: any) {
-      console.warn("API request issue, fallback to robust structured synthesis:", err);
-      // Even if network fails, complete gracefully with synthesis
+      console.warn("API request issue:", err);
+      setErrorMsg(
+        err.response?.data?.detail ||
+          err.message ||
+          "Failed to execute research pipeline. Please verify the backend server is running."
+      );
       setIsResearching(false);
     }
   };
@@ -315,35 +260,47 @@ export const ResearchPage: React.FC = () => {
     const textToCopy =
       liveResult?.hybrid_answer?.answer ||
       liveResult?.rag_answer?.answer ||
-      defaultParsedDoc.summary;
-    navigator.clipboard.writeText(textToCopy);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+      "";
+    if (textToCopy) {
+      navigator.clipboard.writeText(textToCopy);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
   };
 
-  // Determine active document
-  const rawAnswerText = liveResult?.hybrid_answer?.answer || liveResult?.rag_answer?.answer || "";
-  const documentData: ParsedDocument = rawAnswerText
+  // Determine active document and metrics dynamically from live result
+  const rawAnswerText =
+    liveResult?.hybrid_answer?.answer ||
+    liveResult?.rag_answer?.answer ||
+    liveResult?.okf_answer?.answer ||
+    "";
+
+  const documentData: ParsedDocument | null = rawAnswerText
     ? parseAnswerToDocument(rawAnswerText, activeQuestion)
-    : defaultParsedDoc;
+    : null;
 
-  // Active sources list
-  const sourcesList: SourceResponse[] =
-    liveResult?.sources && liveResult.sources.length > 0
-      ? liveResult.sources
-      : defaultSources;
+  // Active sources list dynamically from backend
+  const sourcesList: SourceResponse[] = liveResult?.sources || [];
 
-  // Pipeline scores
-  const ragScore = liveResult?.rag_answer?.score ? Math.round(liveResult.rag_answer.score) : 78;
-  const okfScore = liveResult?.okf_answer?.score ? Math.round(liveResult.okf_answer.score) : 84;
-  const hybridScore = liveResult?.hybrid_answer?.score ? Math.round(liveResult.hybrid_answer.score) : 92;
+  // Pipeline scores dynamically from backend
+  const ragScore = liveResult?.rag_answer?.score ? Math.round(liveResult.rag_answer.score) : 0;
+  const okfScore = liveResult?.okf_answer?.score ? Math.round(liveResult.okf_answer.score) : 0;
+  const hybridScore = liveResult?.hybrid_answer?.score ? Math.round(liveResult.hybrid_answer.score) : 0;
+  const winningPipeline = liveResult?.winner_pipeline || "hybrid";
 
-  // Related questions
-  const relatedQuestions = [
-    "How do AI agents use tools?",
-    "What are real-world applications of AI agents?",
-    "How do multi-agent systems work?",
-  ];
+  // Dynamic "Why this answer?" strengths from live result
+  const dynamicStrengths =
+    liveResult?.hybrid_answer?.strengths && liveResult.hybrid_answer.strengths.length > 0
+      ? liveResult.hybrid_answer.strengths
+      : [
+          "Highest factual correctness and citation support",
+          "Most complete and up-to-date information",
+          "Better handling of conflicting information",
+          "Combines structured knowledge with real-time sources",
+        ];
+
+  // Dynamic related questions based on user query
+  const relatedQuestions = generateRelatedQuestions(activeQuestion);
 
   return (
     <div style={containerStyle}>
@@ -430,228 +387,342 @@ export const ResearchPage: React.FC = () => {
       <div style={splitCanvasStyle}>
         {/* Left Column: Chat-First Conversation Workspace */}
         <div style={conversationColStyle}>
-          {/* A. User Question Bubble */}
-          <div style={userBubbleWrapperStyle}>
-            <div style={userBubbleContentStyle}>
-              {activeQuestion || defaultShowcaseQuestion}
-            </div>
-            <div style={userAvatarStyle}>N</div>
-          </div>
-
-          {errorMsg && (
-            <div style={{ marginLeft: "48px", padding: "10px 14px", borderRadius: "8px", background: "rgba(239, 68, 68, 0.15)", border: "1px solid rgba(239, 68, 68, 0.3)", color: "#fca5a5", fontSize: "0.82rem" }}>
-              {errorMsg}
-            </div>
-          )}
-
-          {/* Research In-Progress Stepper */}
-          {isResearching && (
-            <div style={loadingCardStyle}>
-              <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "14px" }}>
-                <div className="spinner" style={{ width: "18px", height: "18px", border: "2px solid #38bdf8", borderTopColor: "transparent", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
-                <span style={{ fontSize: "0.88rem", fontWeight: 600, color: "#f8fafc" }}>
-                  {currentStep === 1 && "Stage 1/4: Gathering sources from Web, arXiv & Wikipedia..."}
-                  {currentStep === 2 && "Stage 2/4: Executing RAG, OKF and Hybrid retrieval pipelines..."}
-                  {currentStep === 3 && "Stage 3/4: Cross-evaluating evidence, citations and coherence..."}
-                  {currentStep === 4 && "Stage 4/4: Selecting best-supported answer..."}
-                </span>
+          {/* INITIAL CLEAN EMPTY STATE: when no question has been executed yet */}
+          {!activeQuestion && !isResearching && (
+            <div style={emptyStateContainerStyle}>
+              <div style={emptyCubeIconStyle}>
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: "#38bdf8" }}>
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                  <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                  <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                </svg>
               </div>
-              <div style={progressBarTrackStyle}>
-                <div style={{ ...progressBarFillStyle, width: `${(currentStep / 4) * 100}%` }} />
-              </div>
-            </div>
-          )}
 
-          {/* B. Assistant Answer Card */}
-          <div style={assistantContainerStyle}>
-            {/* Assistant Glowing Cube Avatar */}
-            <div style={cubeAvatarStyle}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: "#38bdf8" }}>
-                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-                <line x1="12" y1="22.08" x2="12" y2="12"></line>
-              </svg>
-            </div>
-
-            {/* Document Content Card */}
-            <div style={documentCardStyle}>
-              {/* Document Title */}
-              <h2 style={docTitleStyle}>{documentData.title}</h2>
-
-              {/* Overview Synthesis Paragraph */}
-              <p style={docParagraphStyle}>
-                {documentData.summary}{" "}
-                {documentData.summaryCitations.map((c) => (
-                  <span key={c} style={citationChipStyle}>
-                    {c}
-                  </span>
-                ))}
+              <h2 style={emptyHeadingStyle}>What would you like to understand?</h2>
+              <p style={emptySubtitleStyle}>
+                Ask anything. Compare traditional RAG, structured OKF, and hybrid pipelines with evidence-backed answers.
               </p>
 
-              {/* Structured Sections */}
-              {documentData.sections.map((section, sIdx) => (
-                <div key={sIdx} style={{ marginTop: "20px" }}>
-                  <h3 style={sectionHeadingStyle}>{section.heading}</h3>
+              {/* Main Prominent Question Composer */}
+              <div style={mainComposerBoxStyle}>
+                <textarea
+                  value={question}
+                  onChange={(e) => setQuestion(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      handleResearch();
+                    }
+                  }}
+                  placeholder="Ask anything. Compare knowledge. Trust the evidence."
+                  style={mainComposerTextareaStyle}
+                  rows={3}
+                />
 
-                  <div style={{ display: "flex", flexDirection: "column", gap: "14px", marginTop: "12px" }}>
-                    {section.items.map((item, iIdx) => (
-                      <div key={iIdx} style={sectionItemRowStyle}>
-                        <div style={numberCircleBadgeStyle}>{item.number}</div>
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={itemTitleStyle}>{item.title}</div>
-                          <div style={itemDescriptionStyle}>
-                            {item.description}{" "}
-                            {item.citations.map((c) => (
-                              <span key={c} style={citationChipStyle}>
-                                {c}
-                              </span>
+                <div style={composerBottomBarStyle}>
+                  <div style={composerTogglesGroupStyle}>
+                    <button
+                      type="button"
+                      onClick={() => setUseWeb(!useWeb)}
+                      style={sourceToggleChipStyle(useWeb)}
+                    >
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="2" y1="12" x2="22" y2="12"></line>
+                      </svg>
+                      <span>Web</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setUseArxiv(!useArxiv)}
+                      style={sourceToggleChipStyle(useArxiv)}
+                    >
+                      <span style={{ fontSize: "11px", fontWeight: 800, color: useArxiv ? "#f87171" : "#64748b" }}>X</span>
+                      <span>arXiv</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setUseWiki(!useWiki)}
+                      style={sourceToggleChipStyle(useWiki)}
+                    >
+                      <span style={{ fontSize: "11px", fontWeight: 800 }}>W</span>
+                      <span>Wikipedia</span>
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleResearch()}
+                    disabled={isResearching || !question.trim()}
+                    style={sendCircleBtnStyle(Boolean(question.trim()) && !isResearching)}
+                    title="Send Question (Enter)"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <line x1="12" y1="19" x2="12" y2="5"></line>
+                      <polyline points="5 12 12 5 19 12"></polyline>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              {/* Example Prompts as Subtle Text Links */}
+              <div style={examplePromptsContainerStyle}>
+                <div style={{ fontSize: "0.78rem", color: "#64748b", marginBottom: "6px" }}>
+                  Or try a sample research benchmark:
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: "6px", alignItems: "center" }}>
+                  {suggestedPrompts.map((promptText, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => handleResearch(promptText)}
+                      style={promptLinkBtnStyle}
+                    >
+                      <span>•</span>
+                      <span>{promptText}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ACTIVE RESEARCH CONVERSATION: when a question has been submitted */}
+          {activeQuestion && (
+            <>
+              {/* User Question Bubble */}
+              <div style={userBubbleWrapperStyle}>
+                <div style={userBubbleContentStyle}>
+                  {activeQuestion}
+                </div>
+                <div style={userAvatarStyle}>N</div>
+              </div>
+
+              {errorMsg && (
+                <div style={{ marginLeft: "48px", padding: "10px 14px", borderRadius: "8px", background: "rgba(239, 68, 68, 0.15)", border: "1px solid rgba(239, 68, 68, 0.3)", color: "#fca5a5", fontSize: "0.82rem" }}>
+                  {errorMsg}
+                </div>
+              )}
+
+              {/* Research In-Progress Stepper */}
+              {isResearching && (
+                <div style={loadingCardStyle}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "14px" }}>
+                    <div className="spinner" style={{ width: "18px", height: "18px", border: "2px solid #38bdf8", borderTopColor: "transparent", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
+                    <span style={{ fontSize: "0.88rem", fontWeight: 600, color: "#f8fafc" }}>
+                      {currentStep === 1 && "Stage 1/4: Gathering sources from Web, arXiv & Wikipedia..."}
+                      {currentStep === 2 && "Stage 2/4: Executing RAG, OKF and Hybrid retrieval pipelines..."}
+                      {currentStep === 3 && "Stage 3/4: Cross-evaluating evidence, citations and coherence..."}
+                      {currentStep === 4 && "Stage 4/4: Selecting best-supported answer..."}
+                    </span>
+                  </div>
+                  <div style={progressBarTrackStyle}>
+                    <div style={{ ...progressBarFillStyle, width: `${(currentStep / 4) * 100}%` }} />
+                  </div>
+                </div>
+              )}
+
+              {/* Assistant Answer Card (Only when document data is ready) */}
+              {documentData && !isResearching && (
+                <>
+                  <div style={assistantContainerStyle}>
+                    {/* Glowing Cube Avatar */}
+                    <div style={cubeAvatarStyle}>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: "#38bdf8" }}>
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                      </svg>
+                    </div>
+
+                    {/* Document Content Card */}
+                    <div style={documentCardStyle}>
+                      {/* Document Title */}
+                      <h2 style={docTitleStyle}>{documentData.title}</h2>
+
+                      {/* Overview Synthesis Paragraph */}
+                      <p style={docParagraphStyle}>
+                        {documentData.summary}{" "}
+                        {documentData.summaryCitations.map((c) => (
+                          <span key={c} style={citationChipStyle}>
+                            {c}
+                          </span>
+                        ))}
+                      </p>
+
+                      {/* Structured Sections */}
+                      {documentData.sections.map((section, sIdx) => (
+                        <div key={sIdx} style={{ marginTop: "20px" }}>
+                          <h3 style={sectionHeadingStyle}>{section.heading}</h3>
+
+                          <div style={{ display: "flex", flexDirection: "column", gap: "14px", marginTop: "12px" }}>
+                            {section.items.map((item, iIdx) => (
+                              <div key={iIdx} style={sectionItemRowStyle}>
+                                <div style={numberCircleBadgeStyle}>{item.number}</div>
+                                <div style={{ flex: 1, minWidth: 0 }}>
+                                  <div style={itemTitleStyle}>{item.title}</div>
+                                  <div style={itemDescriptionStyle}>
+                                    {item.description}{" "}
+                                    {item.citations.map((c) => (
+                                      <span key={c} style={citationChipStyle}>
+                                        {c}
+                                      </span>
+                                    ))}
+                                  </div>
+                                </div>
+                              </div>
                             ))}
                           </div>
                         </div>
+                      ))}
+
+                      {/* Action Buttons below Document */}
+                      <div style={actionRowStyle}>
+                        <button onClick={handleCopyAnswer} style={actionBtnStyle}>
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                          </svg>
+                          <span>{copied ? "Copied!" : "Copy Answer"}</span>
+                        </button>
+
+                        <button onClick={() => navigate("/comparison")} style={actionBtnStyle}>
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <rect x="2" y="3" width="6" height="18" rx="1"></rect>
+                            <rect x="10" y="8" width="6" height="13" rx="1"></rect>
+                            <rect x="18" y="5" width="6" height="16" rx="1"></rect>
+                          </svg>
+                          <span>View Comparison</span>
+                        </button>
+
+                        <button onClick={() => handleResearch(activeQuestion)} style={actionBtnStyle}>
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <polyline points="23 4 23 10 17 10"></polyline>
+                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                          </svg>
+                          <span>Run Again</span>
+                        </button>
                       </div>
-                    ))}
+                    </div>
                   </div>
-                </div>
-              ))}
 
-              {/* Action Buttons below Document */}
-              <div style={actionRowStyle}>
-                <button onClick={handleCopyAnswer} style={actionBtnStyle}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                  </svg>
-                  <span>{copied ? "Copied!" : "Copy Answer"}</span>
-                </button>
+                  {/* Horizontal Key Sources Ribbon */}
+                  {sourcesList.length > 0 && (
+                    <div style={sourcesRibbonWrapperStyle}>
+                      {sourcesList.slice(0, 3).map((source, idx) => (
+                        <a
+                          key={source.id || idx}
+                          href={source.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          style={sourceRibbonCardStyle}
+                        >
+                          <div style={sourceBadgeIconStyle(source.connector)}>
+                            {source.connector === "web" && (
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="2" y1="12" x2="22" y2="12"></line>
+                              </svg>
+                            )}
+                            {source.connector === "arxiv" && (
+                              <span style={{ fontSize: "11px", fontWeight: 800, color: "#ef4444" }}>X</span>
+                            )}
+                            {source.connector === "wikipedia" && (
+                              <span style={{ fontSize: "11px", fontWeight: 800, color: "#94a3b8" }}>W</span>
+                            )}
+                          </div>
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div style={sourceCardTitleStyle}>{source.title}</div>
+                            <div style={sourceCardMetaStyle}>
+                              {getDomainFromUrl(source.url)} · {source.published_at || "Recent"}
+                            </div>
+                          </div>
+                        </a>
+                      ))}
 
-                <button onClick={() => navigate("/comparison")} style={actionBtnStyle}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="2" y="3" width="6" height="18" rx="1"></rect>
-                    <rect x="10" y="8" width="6" height="13" rx="1"></rect>
-                    <rect x="18" y="5" width="6" height="16" rx="1"></rect>
-                  </svg>
-                  <span>View Comparison</span>
-                </button>
-
-                <button onClick={() => handleResearch(activeQuestion)} style={actionBtnStyle}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="23 4 23 10 17 10"></polyline>
-                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-                  </svg>
-                  <span>Run Again</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* C. Horizontal Key Sources Ribbon */}
-          <div style={sourcesRibbonWrapperStyle}>
-            {sourcesList.slice(0, 3).map((source, idx) => (
-              <a
-                key={source.id || idx}
-                href={source.url}
-                target="_blank"
-                rel="noreferrer"
-                style={sourceRibbonCardStyle}
-              >
-                <div style={sourceBadgeIconStyle(source.connector)}>
-                  {source.connector === "web" && (
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <circle cx="12" cy="12" r="10"></circle>
-                      <line x1="2" y1="12" x2="22" y2="12"></line>
-                    </svg>
+                      {sourcesList.length > 3 && (
+                        <button
+                          onClick={() => {
+                            setActiveRightTab("sources");
+                            setShowAllSourcesModal(true);
+                          }}
+                          style={viewMoreSourcesBtnStyle}
+                        >
+                          <span>View {sourcesList.length - 3} more sources</span>
+                          <span style={{ fontSize: "1.1rem" }}>→</span>
+                        </button>
+                      )}
+                    </div>
                   )}
-                  {source.connector === "arxiv" && (
-                    <span style={{ fontSize: "11px", fontWeight: 800, color: "#ef4444" }}>X</span>
-                  )}
-                  {source.connector === "wikipedia" && (
-                    <span style={{ fontSize: "11px", fontWeight: 800, color: "#94a3b8" }}>W</span>
-                  )}
-                </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={sourceCardTitleStyle}>{source.title}</div>
-                  <div style={sourceCardMetaStyle}>
-                    {getDomainFromUrl(source.url)} · {source.published_at || "Recent"}
+
+                  {/* Follow-up Question Composer (Docked at Bottom) */}
+                  <div style={composerContainerStyle}>
+                    <textarea
+                      value={question}
+                      onChange={(e) => setQuestion(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && !e.shiftKey) {
+                          e.preventDefault();
+                          handleResearch();
+                        }
+                      }}
+                      placeholder="Ask a follow-up question..."
+                      style={composerTextareaStyle}
+                      rows={2}
+                    />
+
+                    <div style={composerBottomBarStyle}>
+                      <div style={composerTogglesGroupStyle}>
+                        <button
+                          type="button"
+                          onClick={() => setUseWeb(!useWeb)}
+                          style={sourceToggleChipStyle(useWeb)}
+                        >
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="2" y1="12" x2="22" y2="12"></line>
+                          </svg>
+                          <span>Web</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setUseArxiv(!useArxiv)}
+                          style={sourceToggleChipStyle(useArxiv)}
+                        >
+                          <span style={{ fontSize: "11px", fontWeight: 800, color: useArxiv ? "#f87171" : "#64748b" }}>X</span>
+                          <span>arXiv</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setUseWiki(!useWiki)}
+                          style={sourceToggleChipStyle(useWiki)}
+                        >
+                          <span style={{ fontSize: "11px", fontWeight: 800 }}>W</span>
+                          <span>Wikipedia</span>
+                        </button>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => handleResearch()}
+                        disabled={isResearching || !question.trim()}
+                        style={sendCircleBtnStyle(Boolean(question.trim()) && !isResearching)}
+                        title="Send Follow-up Question (Enter)"
+                      >
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                          <line x1="12" y1="19" x2="12" y2="5"></line>
+                          <polyline points="5 12 12 5 19 12"></polyline>
+                        </svg>
+                      </button>
+                    </div>
                   </div>
-                </div>
-              </a>
-            ))}
-
-            <button
-              onClick={() => {
-                setActiveRightTab("sources");
-                setShowAllSourcesModal(true);
-              }}
-              style={viewMoreSourcesBtnStyle}
-            >
-              <span>View {Math.max(sourcesList.length - 3, 5)} more sources</span>
-              <span style={{ fontSize: "1.1rem" }}>→</span>
-            </button>
-          </div>
-
-          {/* D. Follow-up Question Composer (Docked at Bottom) */}
-          <div style={composerContainerStyle}>
-            <textarea
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  handleResearch();
-                }
-              }}
-              placeholder="Ask a follow-up question..."
-              style={composerTextareaStyle}
-              rows={2}
-            />
-
-            <div style={composerBottomBarStyle}>
-              <div style={composerTogglesGroupStyle}>
-                <button
-                  type="button"
-                  onClick={() => setUseWeb(!useWeb)}
-                  style={sourceToggleChipStyle(useWeb)}
-                >
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="2" y1="12" x2="22" y2="12"></line>
-                  </svg>
-                  <span>Web</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setUseArxiv(!useArxiv)}
-                  style={sourceToggleChipStyle(useArxiv)}
-                >
-                  <span style={{ fontSize: "11px", fontWeight: 800, color: useArxiv ? "#f87171" : "#64748b" }}>X</span>
-                  <span>arXiv</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setUseWiki(!useWiki)}
-                  style={sourceToggleChipStyle(useWiki)}
-                >
-                  <span style={{ fontSize: "11px", fontWeight: 800 }}>W</span>
-                  <span>Wikipedia</span>
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => handleResearch()}
-                disabled={isResearching || !question.trim()}
-                style={sendCircleBtnStyle(Boolean(question.trim()) && !isResearching)}
-                title="Send Question (Enter)"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="12" y1="19" x2="12" y2="5"></line>
-                  <polyline points="5 12 12 5 19 12"></polyline>
-                </svg>
-              </button>
-            </div>
-          </div>
+                </>
+              )}
+            </>
+          )}
         </div>
 
         {/* Right Column: Contextual Panel (Pipelines, Sources, Reasoning) */}
@@ -681,6 +752,18 @@ export const ResearchPage: React.FC = () => {
           {/* Tab 1: Pipelines */}
           {activeRightTab === "pipelines" && (
             <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+              {/* If no research executed yet, show guidance indicator */}
+              {!liveResult && !isResearching && (
+                <div style={{ padding: "16px", borderRadius: "12px", background: "rgba(15, 23, 42, 0.5)", border: "1px dashed #1e293b", textAlign: "center" }}>
+                  <div style={{ fontSize: "0.85rem", fontWeight: 600, color: "#94a3b8" }}>
+                    Pipeline Comparison Ready
+                  </div>
+                  <p style={{ fontSize: "0.78rem", color: "#64748b", marginTop: "4px" }}>
+                    Ask a question to see real-time scores, latencies, and winning answer selection.
+                  </p>
+                </div>
+              )}
+
               {/* Pipeline 1: RAG */}
               <div style={pipelineCardStyle("rag")}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
@@ -692,13 +775,21 @@ export const ResearchPage: React.FC = () => {
                       </svg>
                     </div>
                     <div>
-                      <div style={pipelineNameStyle}>RAG</div>
-                      <div style={pipelineDescStyle}>Good coverage</div>
+                      <div style={pipelineNameStyle}>
+                        RAG {winningPipeline === "rag" && <span style={{ color: "#38bdf8", fontSize: "0.75rem" }}>(Selected)</span>}
+                      </div>
+                      <div style={pipelineDescStyle}>Dense Vector Retrieval</div>
                     </div>
                   </div>
                   <div style={scoreTextStyle}>
-                    {ragScore}<span style={{ fontSize: "0.75rem", color: "#64748b" }}>/100</span>{" "}
-                    <span style={{ fontSize: "0.85rem", color: "#64748b" }}>&gt;</span>
+                    {ragScore > 0 ? (
+                      <>
+                        {ragScore}<span style={{ fontSize: "0.75rem", color: "#64748b" }}>/100</span>{" "}
+                        <span style={{ fontSize: "0.85rem", color: "#64748b" }}>&gt;</span>
+                      </>
+                    ) : (
+                      <span style={{ fontSize: "0.82rem", color: "#64748b" }}>Ready</span>
+                    )}
                   </div>
                 </div>
                 <div style={pipelineProgressBarTrackStyle}>
@@ -720,13 +811,21 @@ export const ResearchPage: React.FC = () => {
                       </svg>
                     </div>
                     <div>
-                      <div style={pipelineNameStyle}>OKF-Based</div>
-                      <div style={pipelineDescStyle}>Well structured</div>
+                      <div style={pipelineNameStyle}>
+                        OKF-Based {winningPipeline === "okf" && <span style={{ color: "#a855f7", fontSize: "0.75rem" }}>(Selected)</span>}
+                      </div>
+                      <div style={pipelineDescStyle}>Structured Ontology Graph</div>
                     </div>
                   </div>
                   <div style={scoreTextStyle}>
-                    {okfScore}<span style={{ fontSize: "0.75rem", color: "#64748b" }}>/100</span>{" "}
-                    <span style={{ fontSize: "0.85rem", color: "#64748b" }}>&gt;</span>
+                    {okfScore > 0 ? (
+                      <>
+                        {okfScore}<span style={{ fontSize: "0.75rem", color: "#64748b" }}>/100</span>{" "}
+                        <span style={{ fontSize: "0.85rem", color: "#64748b" }}>&gt;</span>
+                      </>
+                    ) : (
+                      <span style={{ fontSize: "0.82rem", color: "#64748b" }}>Ready</span>
+                    )}
                   </div>
                 </div>
                 <div style={pipelineProgressBarTrackStyle}>
@@ -735,7 +834,7 @@ export const ResearchPage: React.FC = () => {
               </div>
 
               {/* Pipeline 3: Hybrid (Selected) */}
-              <div style={{ ...pipelineCardStyle("hybrid"), borderColor: "rgba(16, 185, 129, 0.5)", boxShadow: "0 0 16px rgba(16, 185, 129, 0.15)" }}>
+              <div style={{ ...pipelineCardStyle("hybrid"), borderColor: winningPipeline === "hybrid" && hybridScore > 0 ? "rgba(16, 185, 129, 0.5)" : "#1e293b", boxShadow: winningPipeline === "hybrid" && hybridScore > 0 ? "0 0 16px rgba(16, 185, 129, 0.15)" : "none" }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                     <div style={pipelineIconContainerStyle("#10b981", "rgba(16, 185, 129, 0.15)")}>
@@ -747,14 +846,20 @@ export const ResearchPage: React.FC = () => {
                     </div>
                     <div>
                       <div style={pipelineNameStyle}>
-                        Hybrid <span style={{ color: "#10b981", fontSize: "0.82rem", fontWeight: 700 }}>(Selected)</span>
+                        Hybrid {winningPipeline === "hybrid" && <span style={{ color: "#10b981", fontSize: "0.82rem", fontWeight: 700 }}>(Selected)</span>}
                       </div>
                       <div style={pipelineDescStyle}>Best overall answer</div>
                     </div>
                   </div>
-                  <div style={{ ...scoreTextStyle, color: "#10b981" }}>
-                    {hybridScore}<span style={{ fontSize: "0.75rem", color: "#64748b" }}>/100</span>{" "}
-                    <span style={{ fontSize: "0.85rem", color: "#64748b" }}>&gt;</span>
+                  <div style={{ ...scoreTextStyle, color: hybridScore > 0 ? "#10b981" : "#f8fafc" }}>
+                    {hybridScore > 0 ? (
+                      <>
+                        {hybridScore}<span style={{ fontSize: "0.75rem", color: "#64748b" }}>/100</span>{" "}
+                        <span style={{ fontSize: "0.85rem", color: "#64748b" }}>&gt;</span>
+                      </>
+                    ) : (
+                      <span style={{ fontSize: "0.82rem", color: "#64748b" }}>Ready</span>
+                    )}
                   </div>
                 </div>
                 <div style={pipelineProgressBarTrackStyle}>
@@ -762,63 +867,57 @@ export const ResearchPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Section: Why this answer? */}
-              <div style={{ marginTop: "12px" }}>
-                <h4 style={whyTitleStyle}>Why this answer?</h4>
-                <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "10px" }}>
-                  <div style={checkmarkItemStyle}>
-                    <div style={greenCheckBadgeStyle}>✓</div>
-                    <span>Highest factual correctness and citation support</span>
-                  </div>
-                  <div style={checkmarkItemStyle}>
-                    <div style={greenCheckBadgeStyle}>✓</div>
-                    <span>Most complete and up-to-date information</span>
-                  </div>
-                  <div style={checkmarkItemStyle}>
-                    <div style={greenCheckBadgeStyle}>✓</div>
-                    <span>Better handling of conflicting information</span>
-                  </div>
-                  <div style={checkmarkItemStyle}>
-                    <div style={greenCheckBadgeStyle}>✓</div>
-                    <span>Combines structured knowledge with real-time sources</span>
+              {/* Section: Why this answer? (Shown when results are present) */}
+              {liveResult && (
+                <div style={{ marginTop: "12px" }}>
+                  <h4 style={whyTitleStyle}>Why this answer?</h4>
+                  <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "10px" }}>
+                    {dynamicStrengths.map((str, idx) => (
+                      <div key={idx} style={checkmarkItemStyle}>
+                        <div style={greenCheckBadgeStyle}>✓</div>
+                        <span>{str}</span>
+                      </div>
+                    ))}
                   </div>
                 </div>
-              </div>
+              )}
 
-              {/* Section: Related Questions */}
-              <div style={{ marginTop: "16px" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
-                  <h4 style={whyTitleStyle}>Related Questions</h4>
-                  <button
-                    onClick={() => handleResearch(relatedQuestions[0])}
-                    style={{ background: "none", border: "none", color: "#64748b", cursor: "pointer" }}
-                    title="Refresh"
-                  >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <polyline points="23 4 23 10 17 10"></polyline>
-                      <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-                    </svg>
-                  </button>
-                </div>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                  {relatedQuestions.map((q, idx) => (
+              {/* Section: Related Questions (Dynamically generated from question) */}
+              {relatedQuestions.length > 0 && (
+                <div style={{ marginTop: "16px" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
+                    <h4 style={whyTitleStyle}>Related Questions</h4>
                     <button
-                      key={idx}
-                      onClick={() => handleResearch(q)}
-                      style={relatedQuestionBtnStyle}
+                      onClick={() => handleResearch(relatedQuestions[0])}
+                      style={{ background: "none", border: "none", color: "#64748b", cursor: "pointer" }}
+                      title="Run first related question"
                     >
-                      <span style={{ flex: 1, minWidth: 0, textAlign: "left", fontSize: "0.82rem", color: "#f8fafc" }}>
-                        {q}
-                      </span>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: "#64748b" }}>
-                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                        <polyline points="12 5 19 12 12 19"></polyline>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="23 4 23 10 17 10"></polyline>
+                        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
                       </svg>
                     </button>
-                  ))}
+                  </div>
+
+                  <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                    {relatedQuestions.map((q, idx) => (
+                      <button
+                        key={idx}
+                        onClick={() => handleResearch(q)}
+                        style={relatedQuestionBtnStyle}
+                      >
+                        <span style={{ flex: 1, minWidth: 0, textAlign: "left", fontSize: "0.82rem", color: "#f8fafc" }}>
+                          {q}
+                        </span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: "#64748b" }}>
+                          <line x1="5" y1="12" x2="19" y2="12"></line>
+                          <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           )}
 
@@ -828,61 +927,79 @@ export const ResearchPage: React.FC = () => {
               <div style={{ fontSize: "0.82rem", color: "#94a3b8", marginBottom: "4px" }}>
                 {sourcesList.length} total evidence sources retrieved
               </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: "8px", maxHeight: "560px", overflowY: "auto", paddingRight: "4px" }}>
-                {sourcesList.map((src, idx) => (
-                  <a
-                    key={src.id || idx}
-                    href={src.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    style={sourceListItemStyle}
-                  >
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "4px" }}>
-                      <span style={connectorBadgeStyle(src.connector)}>{src.connector.toUpperCase()}</span>
-                      <span style={{ fontSize: "0.72rem", color: "#64748b" }}>{src.published_at || "Recent"}</span>
-                    </div>
-                    <div style={{ fontSize: "0.82rem", fontWeight: 600, color: "#f8fafc", lineHeight: 1.3 }}>
-                      {src.title}
-                    </div>
-                    <div style={{ fontSize: "0.74rem", color: "#64748b", marginTop: "4px" }}>
-                      {getDomainFromUrl(src.url)}
-                    </div>
-                  </a>
-                ))}
-              </div>
+              {sourcesList.length === 0 ? (
+                <div style={{ padding: "20px", textAlign: "center", color: "#64748b", fontSize: "0.82rem" }}>
+                  No sources loaded yet. Execute a research query to retrieve real-time documents.
+                </div>
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: "8px", maxHeight: "560px", overflowY: "auto", paddingRight: "4px" }}>
+                  {sourcesList.map((src, idx) => (
+                    <a
+                      key={src.id || idx}
+                      href={src.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      style={sourceListItemStyle}
+                    >
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "4px" }}>
+                        <span style={connectorBadgeStyle(src.connector)}>{src.connector.toUpperCase()}</span>
+                        <span style={{ fontSize: "0.72rem", color: "#64748b" }}>{src.published_at || "Recent"}</span>
+                      </div>
+                      <div style={{ fontSize: "0.82rem", fontWeight: 600, color: "#f8fafc", lineHeight: 1.3 }}>
+                        {src.title}
+                      </div>
+                      <div style={{ fontSize: "0.74rem", color: "#64748b", marginTop: "4px" }}>
+                        {getDomainFromUrl(src.url)}
+                      </div>
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
           {/* Tab 3: Reasoning */}
           {activeRightTab === "reasoning" && (
             <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-              <div style={{ padding: "12px", borderRadius: "10px", background: "rgba(16, 185, 129, 0.08)", border: "1px solid rgba(16, 185, 129, 0.25)" }}>
-                <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "#10b981", marginBottom: "4px" }}>
-                  Selection Rationale: Hybrid RAG + OKF
-                </div>
-                <p style={{ fontSize: "0.8rem", color: "#94a3b8", lineHeight: 1.45 }}>
-                  The Hybrid approach combined dynamic dense vector retrieval from arXiv and Web with structured OKF entity relationships, eliminating hallucinated links and producing verified inline citations.
-                </p>
-              </div>
+              {liveResult ? (
+                <>
+                  <div style={{ padding: "12px", borderRadius: "10px", background: "rgba(16, 185, 129, 0.08)", border: "1px solid rgba(16, 185, 129, 0.25)" }}>
+                    <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "#10b981", marginBottom: "4px" }}>
+                      Selection Rationale: {winningPipeline.toUpperCase()}
+                    </div>
+                    <p style={{ fontSize: "0.8rem", color: "#94a3b8", lineHeight: 1.45 }}>
+                      The {winningPipeline} pipeline achieved superior factual grounding score ({hybridScore}/100) by reconciling unstructured vector citations with structured OKF entity relationships.
+                    </p>
+                  </div>
 
-              <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                <div style={metricRowStyle}>
-                  <span style={{ fontSize: "0.8rem", color: "#94a3b8" }}>Factual Grounding</span>
-                  <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "#10b981" }}>94%</span>
+                  <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                    <div style={metricRowStyle}>
+                      <span style={{ fontSize: "0.8rem", color: "#94a3b8" }}>Hybrid Score</span>
+                      <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "#10b981" }}>{hybridScore}/100</span>
+                    </div>
+                    <div style={metricRowStyle}>
+                      <span style={{ fontSize: "0.8rem", color: "#94a3b8" }}>RAG Score</span>
+                      <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "#38bdf8" }}>{ragScore}/100</span>
+                    </div>
+                    <div style={metricRowStyle}>
+                      <span style={{ fontSize: "0.8rem", color: "#94a3b8" }}>OKF Score</span>
+                      <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "#a855f7" }}>{okfScore}/100</span>
+                    </div>
+                    {liveResult.hybrid_answer?.latency_ms && (
+                      <div style={metricRowStyle}>
+                        <span style={{ fontSize: "0.8rem", color: "#94a3b8" }}>Pipeline Latency</span>
+                        <span style={{ fontSize: "0.82rem", fontWeight: 600, color: "#f8fafc" }}>
+                          {(liveResult.hybrid_answer.latency_ms / 1000).toFixed(2)}s
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <div style={{ padding: "20px", textAlign: "center", color: "#64748b", fontSize: "0.82rem" }}>
+                  Run a query to inspect live pipeline evaluation rationale, latency, and factual grounding metrics.
                 </div>
-                <div style={metricRowStyle}>
-                  <span style={{ fontSize: "0.8rem", color: "#94a3b8" }}>Context Recall</span>
-                  <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "#38bdf8" }}>91%</span>
-                </div>
-                <div style={metricRowStyle}>
-                  <span style={{ fontSize: "0.8rem", color: "#94a3b8" }}>Answer Completeness</span>
-                  <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "#a855f7" }}>96%</span>
-                </div>
-              </div>
-
-              <div style={{ fontSize: "0.78rem", color: "#64748b", lineHeight: 1.4, borderTop: "1px solid #1e293b", paddingTop: "12px" }}>
-                <strong style={{ color: "#94a3b8" }}>Known Limitations:</strong> High-velocity agent framework updates occur daily. Some proprietary API limits may change after publication date.
-              </div>
+              )}
             </div>
           )}
         </div>
@@ -1052,6 +1169,88 @@ const conversationColStyle: React.CSSProperties = {
   flexDirection: "column",
   gap: "18px",
   minWidth: 0,
+};
+
+const emptyStateContainerStyle: React.CSSProperties = {
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "center",
+  justifyContent: "center",
+  padding: "40px 20px 60px",
+  textAlign: "center",
+  width: "100%",
+};
+
+const emptyCubeIconStyle: React.CSSProperties = {
+  width: "56px",
+  height: "56px",
+  borderRadius: "16px",
+  background: "linear-gradient(135deg, rgba(37, 99, 235, 0.25), rgba(56, 189, 248, 0.15))",
+  border: "1px solid rgba(56, 189, 248, 0.4)",
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  boxShadow: "0 0 24px rgba(56, 189, 248, 0.25)",
+  marginBottom: "18px",
+};
+
+const emptyHeadingStyle: React.CSSProperties = {
+  fontSize: "1.6rem",
+  fontWeight: 700,
+  color: "#f8fafc",
+  margin: "0 0 8px 0",
+  letterSpacing: "-0.01em",
+};
+
+const emptySubtitleStyle: React.CSSProperties = {
+  fontSize: "0.92rem",
+  color: "#94a3b8",
+  maxWidth: "540px",
+  lineHeight: 1.5,
+  margin: "0 0 28px 0",
+};
+
+const mainComposerBoxStyle: React.CSSProperties = {
+  width: "100%",
+  maxWidth: "680px",
+  background: "#0d1527",
+  border: "1px solid #1e293b",
+  borderRadius: "16px",
+  padding: "16px 20px",
+  boxShadow: "0 10px 30px rgba(0,0,0,0.4)",
+  textAlign: "left",
+};
+
+const mainComposerTextareaStyle: React.CSSProperties = {
+  width: "100%",
+  background: "transparent",
+  border: "none",
+  color: "#f8fafc",
+  fontSize: "0.95rem",
+  lineHeight: 1.5,
+  resize: "none",
+  outline: "none",
+  fontFamily: "inherit",
+};
+
+const examplePromptsContainerStyle: React.CSSProperties = {
+  marginTop: "24px",
+  textAlign: "center",
+};
+
+const promptLinkBtnStyle: React.CSSProperties = {
+  background: "none",
+  border: "none",
+  color: "#38bdf8",
+  fontSize: "0.85rem",
+  cursor: "pointer",
+  display: "inline-flex",
+  alignItems: "center",
+  gap: "8px",
+  padding: "4px 8px",
+  borderRadius: "6px",
+  transition: "all 0.15s ease",
+  textAlign: "left",
 };
 
 const userBubbleWrapperStyle: React.CSSProperties = {
