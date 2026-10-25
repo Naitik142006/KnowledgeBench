@@ -70,8 +70,8 @@ input, textarea, select {
 
 .main-content {
   flex: 1;
-  padding: var(--space-6) var(--space-8);
-  max-width: 1440px;
+  padding: 0;
+  max-width: 1600px;
   width: 100%;
   margin: 0 auto;
 }

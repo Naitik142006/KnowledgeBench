@@ -1,12 +1,37 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { NavLink } from "react-router-dom";
+import { fetchCurrentProfile, removeStoredToken, type AuthResponse } from "../../api/auth";
+import AuthModal from "../Common/AuthModal";
 
 export const Sidebar: React.FC = () => {
+  const [profile, setProfile] = useState<AuthResponse | null>(null);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    fetchCurrentProfile().then((data) => {
+      if (data) setProfile(data);
+    });
+  }, []);
+
+  const handleSignOut = () => {
+    removeStoredToken();
+    setProfile(null);
+    setIsProfileMenuOpen(false);
+  };
+
+  const displayName = profile?.user?.email?.split("@")[0] || "Naitik Gupta";
+  const initialLetter = displayName.charAt(0).toUpperCase() || "N";
+
   return (
     <aside style={sidebarStyle}>
+      {/* Decorative ambient blue wave glow in bottom-left */}
+      <div style={ambientGlowStyle} />
+      <div style={waveGraphicStyle} />
+
       {/* Brand Header */}
       <div style={brandHeaderStyle}>
-        <div style={cubeLogoStyle}>
+        <div style={cubeLogoContainerStyle}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: "#38bdf8" }}>
             <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
             <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
@@ -19,7 +44,7 @@ export const Sidebar: React.FC = () => {
         </div>
       </div>
 
-      {/* Primary Navigation */}
+      {/* Main Navigation */}
       <nav style={navGroupStyle}>
         <NavLink
           to="/"
@@ -53,11 +78,9 @@ export const Sidebar: React.FC = () => {
           style={({ isActive }) => ({ ...navLinkStyle, ...(isActive ? activeNavLinkStyle : {}) })}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="18" cy="5" r="3"></circle>
-            <circle cx="6" cy="12" r="3"></circle>
-            <circle cx="18" cy="19" r="3"></circle>
-            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
           </svg>
           <span>Knowledge Explorer</span>
         </NavLink>
@@ -68,9 +91,9 @@ export const Sidebar: React.FC = () => {
           style={({ isActive }) => ({ ...navLinkStyle, ...(isActive ? activeNavLinkStyle : {}) })}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="18" y1="20" x2="18" y2="10"></line>
-            <line x1="12" y1="20" x2="12" y2="4"></line>
-            <line x1="6" y1="20" x2="6" y2="14"></line>
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="3" y1="9" x2="21" y2="9"></line>
+            <line x1="9" y1="21" x2="9" y2="9"></line>
           </svg>
           <span>Evaluation Dashboard</span>
         </NavLink>
@@ -81,27 +104,11 @@ export const Sidebar: React.FC = () => {
           style={({ isActive }) => ({ ...navLinkStyle, ...(isActive ? activeNavLinkStyle : {}) })}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <polyline points="12 6 12 12 16 14"></polyline>
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
           </svg>
           <span>Automation Center</span>
-        </NavLink>
-      </nav>
-
-      <div style={dividerStyle}></div>
-
-      {/* Secondary Navigation */}
-      <nav style={navGroupStyle}>
-        <NavLink
-          to="/my-topics"
-          className="sidebar-nav-link"
-          style={({ isActive }) => ({ ...navLinkStyle, ...(isActive ? activeNavLinkStyle : {}) })}
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-          </svg>
-          <span>My Topics</span>
         </NavLink>
 
         <NavLink
@@ -110,13 +117,18 @@ export const Sidebar: React.FC = () => {
           style={({ isActive }) => ({ ...navLinkStyle, ...(isActive ? activeNavLinkStyle : {}) })}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
-            <polyline points="17 21 17 13 7 13 7 21"></polyline>
-            <polyline points="7 3 7 8 15 8"></polyline>
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
           </svg>
-          <span>Saved Research</span>
+          <span>Research History</span>
         </NavLink>
+      </nav>
 
+      {/* Bottom Section: Settings & User Profile */}
+      <div style={bottomSectionStyle}>
         <NavLink
           to="/settings"
           className="sidebar-nav-link"
@@ -128,108 +140,206 @@ export const Sidebar: React.FC = () => {
           </svg>
           <span>Settings</span>
         </NavLink>
-      </nav>
 
-      {/* User Profile Footer */}
-      <div style={userProfileStyle}>
-        <div style={avatarStyle}>N</div>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={userNameStyle}>Naitik Gupta</div>
-          <div style={userEmailStyle}>naitik@example.com</div>
+        {/* User Profile Row */}
+        <div style={{ position: "relative" }}>
+          <button
+            onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
+            style={userProfileBtnStyle}
+          >
+            <div style={avatarStyle}>{initialLetter}</div>
+            <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
+              <div style={userNameStyle}>{displayName}</div>
+            </div>
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              style={{ color: "#64748b", transition: "transform 0.2s ease", transform: isProfileMenuOpen ? "rotate(180deg)" : "none" }}
+            >
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+
+          {/* Profile Dropdown Popover */}
+          {isProfileMenuOpen && (
+            <div style={profileDropdownStyle}>
+              {profile ? (
+                <>
+                  <div style={{ padding: "8px 12px", borderBottom: "1px solid #1e293b" }}>
+                    <div style={{ fontSize: "0.82rem", fontWeight: 600, color: "#f8fafc" }}>
+                      {profile.user.email}
+                    </div>
+                    <div style={{ fontSize: "0.72rem", color: "#38bdf8", marginTop: "2px" }}>
+                      {profile.workspace?.name || "Personal Workspace"}
+                    </div>
+                  </div>
+                  <button
+                    onClick={handleSignOut}
+                    style={dropdownItemDestructiveStyle}
+                  >
+                    Sign Out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    onClick={() => {
+                      setIsAuthModalOpen(true);
+                      setIsProfileMenuOpen(false);
+                    }}
+                    style={dropdownItemStyle}
+                  >
+                    Sign In / Register
+                  </button>
+                </>
+              )}
+            </div>
+          )}
         </div>
       </div>
+
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        onSuccess={(auth) => setProfile(auth)}
+      />
     </aside>
   );
 };
 
 const sidebarStyle: React.CSSProperties = {
-  width: "240px",
-  minWidth: "240px",
+  width: "230px",
+  minWidth: "230px",
   height: "100vh",
-  background: "#080c14",
+  background: "#09101D",
   borderRight: "1px solid #1e293b",
   display: "flex",
   flexDirection: "column",
-  padding: "20px 16px",
+  padding: "20px 14px",
   position: "sticky",
   top: 0,
+  overflow: "hidden",
+  userSelect: "none",
+  zIndex: 10,
+};
+
+const ambientGlowStyle: React.CSSProperties = {
+  position: "absolute",
+  bottom: "-40px",
+  left: "-40px",
+  width: "260px",
+  height: "260px",
+  background: "radial-gradient(circle, rgba(37, 99, 235, 0.22) 0%, rgba(56, 189, 248, 0.08) 50%, transparent 75%)",
+  pointerEvents: "none",
+  zIndex: 0,
+};
+
+const waveGraphicStyle: React.CSSProperties = {
+  position: "absolute",
+  bottom: 0,
+  left: 0,
+  width: "100%",
+  height: "160px",
+  background: "radial-gradient(ellipse at bottom left, rgba(59, 130, 246, 0.18) 0%, transparent 65%)",
+  pointerEvents: "none",
+  zIndex: 0,
 };
 
 const brandHeaderStyle: React.CSSProperties = {
   display: "flex",
   alignItems: "center",
-  gap: "12px",
+  gap: "10px",
   paddingBottom: "24px",
+  position: "relative",
+  zIndex: 1,
 };
 
-const cubeLogoStyle: React.CSSProperties = {
+const cubeLogoContainerStyle: React.CSSProperties = {
   width: "36px",
   height: "36px",
   borderRadius: "10px",
-  background: "linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(37, 99, 235, 0.3))",
+  background: "linear-gradient(135deg, rgba(37, 99, 235, 0.25), rgba(56, 189, 248, 0.15))",
   border: "1px solid rgba(56, 189, 248, 0.4)",
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
-  boxShadow: "0 0 12px rgba(56, 189, 248, 0.2)",
+  boxShadow: "0 0 14px rgba(56, 189, 248, 0.2)",
 };
 
 const brandTitleStyle: React.CSSProperties = {
-  fontSize: "1.05rem",
+  fontSize: "1.02rem",
   fontWeight: 700,
   color: "#f8fafc",
   letterSpacing: "-0.01em",
+  lineHeight: 1.2,
 };
 
 const brandTaglineStyle: React.CSSProperties = {
-  fontSize: "0.7rem",
+  fontSize: "0.68rem",
   color: "#64748b",
   letterSpacing: "0.02em",
+  marginTop: "2px",
 };
 
 const navGroupStyle: React.CSSProperties = {
   display: "flex",
   flexDirection: "column",
-  gap: "4px",
+  gap: "3px",
+  position: "relative",
+  zIndex: 1,
 };
 
 const navLinkStyle: React.CSSProperties = {
   display: "flex",
   alignItems: "center",
-  gap: "12px",
+  gap: "11px",
   padding: "9px 12px",
-  borderRadius: "8px",
+  borderRadius: "9px",
   fontSize: "0.85rem",
   fontWeight: 500,
   color: "#94a3b8",
   transition: "all 0.15s ease",
+  textDecoration: "none",
 };
 
 const activeNavLinkStyle: React.CSSProperties = {
   color: "#ffffff",
-  background: "rgba(37, 99, 235, 0.8)",
+  background: "#1d4ed8",
   fontWeight: 600,
-  boxShadow: "0 2px 10px rgba(37, 99, 235, 0.35)",
+  boxShadow: "0 2px 10px rgba(29, 78, 216, 0.4)",
 };
 
-const dividerStyle: React.CSSProperties = {
-  height: "1px",
-  background: "#1e293b",
-  margin: "18px 0",
-};
-
-const userProfileStyle: React.CSSProperties = {
+const bottomSectionStyle: React.CSSProperties = {
   marginTop: "auto",
-  paddingTop: "16px",
-  borderTop: "1px solid #1e293b",
+  display: "flex",
+  flexDirection: "column",
+  gap: "6px",
+  position: "relative",
+  zIndex: 1,
+};
+
+const userProfileBtnStyle: React.CSSProperties = {
   display: "flex",
   alignItems: "center",
   gap: "10px",
+  padding: "8px 10px",
+  borderRadius: "10px",
+  background: "rgba(15, 23, 42, 0.6)",
+  border: "1px solid #1e293b",
+  cursor: "pointer",
+  width: "100%",
+  transition: "all 0.15s ease",
 };
 
 const avatarStyle: React.CSSProperties = {
-  width: "32px",
-  height: "32px",
+  width: "28px",
+  height: "28px",
   borderRadius: "50%",
   background: "#8b5cf6",
   color: "#ffffff",
@@ -237,7 +347,8 @@ const avatarStyle: React.CSSProperties = {
   alignItems: "center",
   justifyContent: "center",
   fontWeight: 700,
-  fontSize: "0.82rem",
+  fontSize: "0.8rem",
+  flexShrink: 0,
 };
 
 const userNameStyle: React.CSSProperties = {
@@ -249,12 +360,43 @@ const userNameStyle: React.CSSProperties = {
   textOverflow: "ellipsis",
 };
 
-const userEmailStyle: React.CSSProperties = {
-  fontSize: "0.72rem",
-  color: "#64748b",
-  whiteSpace: "nowrap",
-  overflow: "hidden",
-  textOverflow: "ellipsis",
+const profileDropdownStyle: React.CSSProperties = {
+  position: "absolute",
+  bottom: "calc(100% + 8px)",
+  left: 0,
+  width: "100%",
+  background: "#0d1527",
+  border: "1px solid #1e293b",
+  borderRadius: "10px",
+  padding: "4px",
+  boxShadow: "0 10px 25px rgba(0,0,0,0.5)",
+  zIndex: 100,
+};
+
+const dropdownItemStyle: React.CSSProperties = {
+  width: "100%",
+  textAlign: "left",
+  padding: "8px 12px",
+  fontSize: "0.8rem",
+  color: "#38bdf8",
+  background: "transparent",
+  border: "none",
+  borderRadius: "6px",
+  cursor: "pointer",
+  fontWeight: 500,
+};
+
+const dropdownItemDestructiveStyle: React.CSSProperties = {
+  width: "100%",
+  textAlign: "left",
+  padding: "8px 12px",
+  fontSize: "0.8rem",
+  color: "#f43f5e",
+  background: "transparent",
+  border: "none",
+  borderRadius: "6px",
+  cursor: "pointer",
+  fontWeight: 500,
 };
 
 export default Sidebar;
