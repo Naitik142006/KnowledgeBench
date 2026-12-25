@@ -149,3 +149,48 @@ class ArxivConnector(BaseConnector):
             return docs[:max_results]
 
         return cached[1][:max_results] if cached else []
+
+    async def download_pdf(
+        self,
+        arxiv_id: str,
+        max_bytes: int = 20 * 1024 * 1024,
+    ) -> Optional[bytes]:
+        """Safely download an arXiv paper PDF with SSRF validation, streaming size cap, and magic-byte check."""
+        raw_id = (arxiv_id or "").strip()
+        if raw_id.lower().startswith("arxiv:"):
+            raw_id = raw_id[6:].strip()
+        # Allow modern IDs (2603.04715v1) and legacy IDs (hep-th/9901001v2) only
+        if not raw_id or ".." in raw_id or not re.fullmatch(r"[A-Za-z0-9.\-_/]+", raw_id) or raw_id.startswith("/"):
+            logger.warning("arxiv_invalid_pdf_id", arxiv_id=arxiv_id)
+            return None
+
+        url = f"https://arxiv.org/pdf/{raw_id}.pdf"
+        headers = {
+            "User-Agent": "KnowledgeBench/1.0 (https://github.com/knowledgebench; mailto:bot@knowledgebench.local)",
+            "Accept": "application/pdf",
+        }
+
+        try:
+            async with httpx.AsyncClient(timeout=25.0, follow_redirects=True) as client:
+                async with client.stream("GET", url, headers=headers) as resp:
+                    if resp.status_code != 200:
+                        logger.warning("arxiv_pdf_http_error", arxiv_id=raw_id, status_code=resp.status_code)
+                        return None
+                    chunks: list[bytes] = []
+                    total = 0
+                    async for chunk in resp.aiter_bytes(chunk_size=65536):
+                        total += len(chunk)
+                        if total > max_bytes:
+                            logger.warning("arxiv_pdf_too_large", arxiv_id=raw_id, max_bytes=max_bytes)
+                            return None
+                        chunks.append(chunk)
+                    data = b"".join(chunks)
+        except Exception as e:
+            logger.warning("arxiv_pdf_download_failed", arxiv_id=raw_id, error=str(e))
+            return None
+
+        if len(data) < 5 or data[:5] != b"%PDF-":
+            logger.warning("arxiv_pdf_invalid_header", arxiv_id=raw_id, size=len(data))
+            return None
+
+        return data

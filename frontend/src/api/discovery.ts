@@ -37,6 +37,7 @@ export async function importArxivPaper(paper: ArxivPaperResult, collectionId?: s
       authors: paper.authors,
       abstract: paper.abstract,
       collection_id: collectionId || null,
+      fetch_full_pdf: true,
     },
     { headers }
   );

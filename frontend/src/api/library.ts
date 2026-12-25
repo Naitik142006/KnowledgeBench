@@ -25,6 +25,7 @@ export interface DocumentItem {
   publication_year?: number;
   source_type: string;
   source_identifier?: string;
+  content_scope?: "full_text" | "abstract_only";
   chunk_count: number;
   processing_status: string;
   error_message?: string;
@@ -39,6 +40,7 @@ export interface DocumentStatus {
   chunk_count: number;
   error_message?: string;
   progress_pct: number;
+  content_scope?: "full_text" | "abstract_only";
 }
 
 export async function fetchCollections(): Promise<CollectionItem[]> {

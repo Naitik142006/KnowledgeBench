@@ -202,12 +202,15 @@ export const LibraryPage: React.FC = () => {
   const handleImportArxiv = async (paper: ArxivPaperResult) => {
     try {
       setImportingId(paper.arxiv_id);
-      await importArxivPaper(paper, importTargetCollectionId || selectedCollectionId || undefined);
+      const imported = await importArxivPaper(paper, importTargetCollectionId || selectedCollectionId || undefined);
       setImportedIds((prev) => new Set(prev).add(paper.arxiv_id));
+      const isFullPdf = imported.content_scope !== "abstract_only";
       showToast({
-        type: "success",
-        title: "Paper Imported",
-        message: `"${paper.title}" added to your library and queued for processing.`,
+        type: isFullPdf ? "success" : "info",
+        title: isFullPdf ? "Full PDF Imported" : "Abstract Imported",
+        message: isFullPdf
+          ? `"${paper.title}" full PDF downloaded and queued for indexing.`
+          : `Full PDF unavailable for "${paper.title}" — imported abstract only.`,
       });
       await loadDocuments(selectedCollectionId);
       await loadCollections();
@@ -373,6 +376,32 @@ export const LibraryPage: React.FC = () => {
                         <span style={sourceTypeBadgeStyle}>
                           {getDocBadge(doc)}
                         </span>
+                        {doc.source_type === "arxiv" && (
+                          <span
+                            style={{
+                              padding: "2px 6px",
+                              borderRadius: "4px",
+                              fontSize: "0.66rem",
+                              fontWeight: 600,
+                              background:
+                                doc.content_scope === "abstract_only"
+                                  ? "rgba(245, 158, 11, 0.14)"
+                                  : "rgba(16, 185, 129, 0.14)",
+                              color: doc.content_scope === "abstract_only" ? "#fbbf24" : "#34d399",
+                              border:
+                                doc.content_scope === "abstract_only"
+                                  ? "1px solid rgba(245, 158, 11, 0.3)"
+                                  : "1px solid rgba(16, 185, 129, 0.3)",
+                            }}
+                            title={
+                              doc.content_scope === "abstract_only"
+                                ? "Only the paper abstract is indexed"
+                                : "Full PDF text is indexed"
+                            }
+                          >
+                            {doc.content_scope === "abstract_only" ? "Abstract only" : "Full PDF"}
+                          </span>
+                        )}
                         <h4 style={{ fontSize: "0.95rem", fontWeight: 600, color: "#f8fafc" }}>
                           {doc.title}
                         </h4>

@@ -215,6 +215,11 @@ async def list_documents(
                 publication_year=d.publication_year,
                 source_type=d.source_type,
                 source_identifier=d.source_identifier,
+                content_scope=(
+                    "abstract_only"
+                    if d.source_type == "arxiv" and not (d.original_file_path or "").lower().endswith(".pdf")
+                    else "full_text"
+                ),
                 chunk_count=d.chunk_count,
                 processing_status=d.processing_status,
                 error_message=d.error_message,
