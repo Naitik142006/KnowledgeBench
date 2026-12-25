@@ -61,7 +61,7 @@ async def execute_unified_research(
         query_vector=query_vector,
         allowed_doc_ids=allowed_doc_ids,
         db=db,
-        top_k=8,
+        top_k=10,
     )
 
     retrieved_items: List[Any] = [rc.chunk for rc in ranked_chunks]
@@ -128,13 +128,17 @@ async def execute_unified_research(
         passages_context.append(
             f'[{idx}] Source Paper: "{title}" (Authors: {authors}, Page {page})\n{text_snippet}\n'
         )
+        if len(text_snippet) > 900:
+            excerpt = text_snippet[:899].rsplit(" ", 1)[0].rstrip(" ,;:") + "…"
+        else:
+            excerpt = text_snippet.strip()
         citation_source_map[idx] = {
             "number": idx,
             "document_id": doc_id,
             "document_title": title,
             "authors": authors,
             "page_number": page,
-            "passage": text_snippet[:240].strip() + ("..." if len(text_snippet) > 240 else ""),
+            "passage": excerpt,
         }
 
     assembled_context = "\n".join(passages_context) if passages_context else "No document evidence found in the selected library scope."
@@ -165,16 +169,32 @@ async def execute_unified_research(
     base_url = settings.groq_base_url
     model_name = settings.llm_model
 
+    # Load recent conversation history for follow-up continuity inside the same session
+    history_messages: List[Dict[str, str]] = []
+    if session_id:
+        prior_rows = (
+            await db.execute(
+                select(ResearchMessage)
+                .where(ResearchMessage.session_id == session_id)
+                .order_by(ResearchMessage.created_at.desc())
+                .limit(6)
+            )
+        ).scalars().all()
+        for pm in reversed(prior_rows):
+            if pm.role in ("user", "assistant") and pm.content:
+                clipped = pm.content[:1200] + ("…" if len(pm.content) > 1200 else "")
+                history_messages.append({"role": pm.role, "content": clipped})
+
     client = openai.AsyncOpenAI(base_url=base_url, api_key=api_key)
     try:
+        llm_messages = [{"role": "system", "content": RESEARCH_SYSTEM_PROMPT}]
+        llm_messages.extend(history_messages)
+        llm_messages.append({"role": "user", "content": user_prompt})
         completion = await client.chat.completions.create(
             model=model_name,
-            messages=[
-                {"role": "system", "content": RESEARCH_SYSTEM_PROMPT},
-                {"role": "user", "content": user_prompt},
-            ],
+            messages=llm_messages,
             temperature=0.1,
-            max_tokens=850,
+            max_tokens=1400,
         )
         answer_text = completion.choices[0].message.content or ""
         usage = completion.usage

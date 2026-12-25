@@ -114,6 +114,9 @@ async def process_document_ingestion(
                     logger.warning(f"concept_embedding_failed doc_id={doc.id} error={emb_err}")
                     concept_embeddings = [None] * len(okf_bundle_result.concepts)
 
+                # Replace prior concepts for this document only now that new extraction succeeded
+                await db.execute(delete(OKFConcept).where(OKFConcept.document_id == doc.id))
+
                 bundle_db = OKFBundle(
                     name=okf_bundle_result.bundle_name,
                     summary=okf_bundle_result.summary,

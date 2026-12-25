@@ -59,46 +59,116 @@ def extract_text_from_pdf(file_bytes: bytes) -> List[Dict[str, Any]]:
 
 
 def extract_text_from_docx(file_bytes: bytes) -> List[Dict[str, Any]]:
-    """Extracts text from DOCX paragraphs and tables using python-docx."""
+    """Extracts text from DOCX paragraphs and tables in true reading order,
+    preserving page breaks when present and deduplicating merged table cells.
+    """
     import docx
+    from docx.oxml.ns import qn
+    from docx.table import Table
+    from docx.text.paragraph import Paragraph
 
     pages_data: List[Dict[str, Any]] = []
     try:
         doc = docx.Document(io.BytesIO(file_bytes))
-        blocks: List[str] = []
-        for para in doc.paragraphs:
-            if para.text and para.text.strip():
-                blocks.append(para.text.strip())
+        page_num = 1
+        current_blocks: List[str] = []
+        total_blocks = 0
+        table_count = 0
 
-        # Include table rows so experimental metrics/results aren't lost
-        for table in doc.tables:
-            for row in table.rows:
-                cells = [c.text.strip().replace("\n", " ") for c in row.cells]
-                if any(cells):
-                    blocks.append(" | ".join(cells))
+        def _flush_page():
+            nonlocal page_num, current_blocks
+            combined = clean_extracted_text("\n\n".join(current_blocks))
+            if combined:
+                pages_data.append({"page_number": page_num, "text": combined})
+                page_num += 1
+            current_blocks = []
 
-        combined = clean_extracted_text("\n\n".join(blocks))
-        if combined:
-            pages_data.append({
-                "page_number": 1,
-                "text": combined,
-            })
-        logger.info(f"docx_text_extracted blocks={len(blocks)} tables={len(doc.tables)}")
+        for child in doc.element.body.iterchildren():
+            tag = child.tag
+            if tag == qn("w:p"):
+                para = Paragraph(child, doc)
+                text = (para.text or "").strip()
+                has_page_break = bool(
+                    child.xpath('.//w:br[@w:type="page"] | .//w:lastRenderedPageBreak')
+                )
+                if has_page_break and current_blocks:
+                    _flush_page()
+                if text:
+                    current_blocks.append(text)
+                    total_blocks += 1
+            elif tag == qn("w:tbl"):
+                table_count += 1
+                tbl = Table(child, doc)
+                for row in tbl.rows:
+                    seen_tc = set()
+                    cells: List[str] = []
+                    for c in row.cells:
+                        if id(c._tc) in seen_tc:
+                            continue
+                        seen_tc.add(id(c._tc))
+                        cell_text = c.text.strip().replace("\n", " ")
+                        if cell_text:
+                            cells.append(cell_text)
+                    if cells:
+                        current_blocks.append(" | ".join(cells))
+                        total_blocks += 1
+
+        if current_blocks:
+            _flush_page()
+
+        logger.info(
+            f"docx_text_extracted pages={len(pages_data)} blocks={total_blocks} tables={table_count}"
+        )
     except Exception as e:
         logger.error(f"docx_extraction_failed error={e}")
         raise ValueError(f"Failed to extract text from DOCX: {str(e)}")
     return pages_data
 
 
-def extract_text_from_txt(file_bytes: bytes) -> List[Dict[str, Any]]:
-    """Extracts text from plain text file with UTF-8/latin-1 fallback."""
+def extract_text_from_txt(file_bytes: bytes, section_chars: int = 3000) -> List[Dict[str, Any]]:
+    """Extracts text from plain text file with UTF-8/latin-1 fallback.
+    Splits multi-page form-feed files or long documents into logical sections
+    so citations reference meaningful locations instead of always Page 1.
+    """
     try:
         try:
             raw_text = file_bytes.decode("utf-8")
         except UnicodeDecodeError:
             raw_text = file_bytes.decode("latin-1", errors="replace")
-        clean_text = clean_extracted_text(raw_text)
-        return [{"page_number": 1, "text": clean_text}] if clean_text else []
+
+        if not raw_text or not raw_text.strip():
+            return []
+
+        if "\f" in raw_text:
+            pages = []
+            for idx, part in enumerate(raw_text.split("\f"), start=1):
+                cleaned = clean_extracted_text(part)
+                if cleaned:
+                    pages.append({"page_number": idx, "text": cleaned})
+            return pages
+
+        cleaned_all = clean_extracted_text(raw_text)
+        if not cleaned_all:
+            return []
+        if len(cleaned_all) <= section_chars:
+            return [{"page_number": 1, "text": cleaned_all}]
+
+        paragraphs = [p.strip() for p in cleaned_all.split("\n\n") if p.strip()]
+        pages: List[Dict[str, Any]] = []
+        buf: List[str] = []
+        buf_len = 0
+        page_num = 1
+        for para in paragraphs:
+            if buf and buf_len + len(para) > section_chars:
+                pages.append({"page_number": page_num, "text": "\n\n".join(buf)})
+                page_num += 1
+                buf = []
+                buf_len = 0
+            buf.append(para)
+            buf_len += len(para)
+        if buf:
+            pages.append({"page_number": page_num, "text": "\n\n".join(buf)})
+        return pages
     except Exception as e:
         logger.error(f"txt_extraction_failed error={e}")
         raise ValueError(f"Failed to read TXT file: {str(e)}")

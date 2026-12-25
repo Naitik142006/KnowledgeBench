@@ -87,7 +87,7 @@ def split_corpus_into_sections(
     corpus_text: str,
     section_chars: int = 6000,
     overlap_chars: int = 400,
-    max_sections: int = 6,
+    max_sections: int = 10,
 ) -> List[str]:
     """Splits a full document into overlapping sections covering start, middle, results, and conclusion.
     Avoids truncating papers to only the first ~8,000 characters.
