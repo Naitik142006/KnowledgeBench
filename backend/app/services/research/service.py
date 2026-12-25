@@ -194,7 +194,7 @@ async def execute_unified_research(
             model=model_name,
             messages=llm_messages,
             temperature=0.1,
-            max_tokens=1400,
+            max_tokens=max(256, settings.llm_max_tokens),
         )
         answer_text = completion.choices[0].message.content or ""
         usage = completion.usage

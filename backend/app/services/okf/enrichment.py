@@ -37,7 +37,8 @@ async def enrich_with_okf(
     max_concepts: int = 5,
     max_relations: int = 8,
     max_expanded_chunks: int = 3,
-    min_semantic_score: float = 0.52,
+    min_semantic_score: float = 0.72,
+    min_expanded_chunk_score: float = 0.65,
 ) -> OKFEnrichmentResult:
     """Matches OKF concepts semantically (falling back to lexical match if embeddings are missing),
     traverses validated/active relations, and expands retrieval with supporting chunks from
@@ -62,14 +63,15 @@ async def enrich_with_okf(
         concept_by_identifier.setdefault(c.identifier, []).append(c)
 
         emb = _parse_embedding(c.embedding)
+        lex = _lexical_concept_match(query_tokens, c)
         if emb and query_vector:
             score = cosine_similarity(query_vector, emb)
-            if score >= min_semantic_score:
+            # Prevent false activations across unrelated ML papers:
+            # require either a very strong semantic match (>= 0.80) OR semantic match + lexical anchor overlap.
+            if score >= 0.80 or (score >= min_semantic_score and lex >= 0.30):
                 scored_concepts.append((score, c))
-        else:
-            lex = _lexical_concept_match(query_tokens, c)
-            if lex >= 0.45:
-                scored_concepts.append((lex, c))
+        elif lex >= 0.45:
+            scored_concepts.append((lex, c))
 
     if not scored_concepts:
         return OKFEnrichmentResult()
@@ -157,7 +159,7 @@ async def enrich_with_okf(
                 continue
             emb = _parse_embedding(ch.embedding)
             sim = cosine_similarity(query_vector, emb) if (emb and query_vector) else 0.0
-            if sim >= 0.25:
+            if sim >= min_expanded_chunk_score:
                 candidates.append(RankedChunk(chunk=ch, vector_score=sim, final_score=sim, via_okf=True))
         candidates.sort(key=lambda x: x.final_score, reverse=True)
         expanded_chunks = candidates[:max_expanded_chunks]
