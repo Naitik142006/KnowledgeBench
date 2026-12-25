@@ -119,20 +119,60 @@ def upgrade() -> None:
     )
     op.create_index('ix_evaluation_records_session_id', 'evaluation_records', ['session_id'])
 
-    # 8. Alter okf_concepts to link document_id & allow nullable confidence_score
-    try:
-        op.add_column('okf_concepts', sa.Column('document_id', postgresql.UUID(as_uuid=True), sa.ForeignKey('documents.id', ondelete='CASCADE'), nullable=True))
+    # 8. Align legacy OKF tables with current SQLAlchemy models (idempotent inspection checks)
+    bind = op.get_bind()
+    inspector = sa.inspect(bind)
+
+    bundle_cols = {c['name'] for c in inspector.get_columns('okf_bundles')}
+    if 'research_request_id' in bundle_cols:
+        op.alter_column('okf_bundles', 'research_request_id', nullable=True)
+
+    concept_cols = {c['name'] for c in inspector.get_columns('okf_concepts')}
+    if 'document_id' not in concept_cols:
+        op.add_column(
+            'okf_concepts',
+            sa.Column('document_id', postgresql.UUID(as_uuid=True), sa.ForeignKey('documents.id', ondelete='CASCADE'), nullable=True),
+        )
         op.create_index('ix_okf_concepts_document_id', 'okf_concepts', ['document_id'])
-    except Exception:
-        pass
-    try:
+    if 'key_facts' not in concept_cols:
+        op.add_column(
+            'okf_concepts',
+            sa.Column('key_facts', postgresql.JSONB(), server_default='[]', nullable=False),
+        )
+    if 'limitations' not in concept_cols:
+        op.add_column(
+            'okf_concepts',
+            sa.Column('limitations', postgresql.JSONB(), server_default='[]', nullable=False),
+        )
+    if 'bundle_id' in concept_cols:
+        op.alter_column('okf_concepts', 'bundle_id', nullable=True)
+    if 'confidence_score' in concept_cols:
         op.alter_column('okf_concepts', 'confidence_score', nullable=True)
-    except Exception:
-        pass
-    try:
+
+    rel_cols = {c['name'] for c in inspector.get_columns('okf_relations')}
+    if 'bundle_id' in rel_cols:
+        op.alter_column('okf_relations', 'bundle_id', nullable=True)
+    if 'source_concept_id' not in rel_cols:
+        op.add_column(
+            'okf_relations',
+            sa.Column('source_concept_id', postgresql.UUID(as_uuid=True), sa.ForeignKey('okf_concepts.id', ondelete='CASCADE'), nullable=True),
+        )
+        op.create_index('ix_okf_relations_source_concept_id', 'okf_relations', ['source_concept_id'])
+    if 'target_concept_id' not in rel_cols:
+        op.add_column(
+            'okf_relations',
+            sa.Column('target_concept_id', postgresql.UUID(as_uuid=True), sa.ForeignKey('okf_concepts.id', ondelete='CASCADE'), nullable=True),
+        )
+        op.create_index('ix_okf_relations_target_concept_id', 'okf_relations', ['target_concept_id'])
+    if 'evidence_reference' not in rel_cols:
+        op.add_column('okf_relations', sa.Column('evidence_reference', sa.Text(), nullable=True))
+    if 'validation_status' not in rel_cols:
+        op.add_column(
+            'okf_relations',
+            sa.Column('validation_status', sa.String(length=32), server_default='unvalidated', nullable=False),
+        )
+    else:
         op.alter_column('okf_relations', 'validation_status', server_default='unvalidated')
-    except Exception:
-        pass
 
 def downgrade() -> None:
     op.drop_table('evaluation_records')
