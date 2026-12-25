@@ -1,65 +1,50 @@
 import uuid
 from datetime import datetime
-from sqlalchemy import String, Text, DateTime, Integer, ForeignKey, func
+from sqlalchemy import String, Text, DateTime, Integer, Float, Boolean, ForeignKey, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.dialects.postgresql import UUID, JSONB
-from pgvector.sqlalchemy import Vector
 
 from app.db.database import Base
+from app.db.compat import UniversalUUID, UniversalJSON
 
-class ResearchRequest(Base):
-    __tablename__ = "research_requests"
+class ResearchSession(Base):
+    __tablename__ = "research_sessions"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    workspace_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("workspaces.id", ondelete="CASCADE"), nullable=False)
-    question: Mapped[str] = mapped_column(Text, nullable=False)
-    status: Mapped[str] = mapped_column(String(50), default="pending", index=True) # pending, running, completed, failed
+    id: Mapped[uuid.UUID] = mapped_column(UniversalUUID(), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(UniversalUUID(), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    collection_id: Mapped[uuid.UUID | None] = mapped_column(UniversalUUID(), ForeignKey("collections.id", ondelete="SET NULL"), nullable=True, index=True)
+    title: Mapped[str] = mapped_column(String(512), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
-    sources: Mapped[list["Source"]] = relationship(back_populates="request", cascade="all, delete-orphan")
-    chunks: Mapped[list["Chunk"]] = relationship(back_populates="request", cascade="all, delete-orphan")
+    collection = relationship("Collection", back_populates="sessions")
+    messages: Mapped[list["ResearchMessage"]] = relationship(back_populates="session", cascade="all, delete-orphan", order_by="ResearchMessage.created_at")
+    evaluations: Mapped[list["EvaluationRecord"]] = relationship(back_populates="session", cascade="all, delete-orphan")
 
-class Source(Base):
-    __tablename__ = "sources"
+class ResearchMessage(Base):
+    __tablename__ = "research_messages"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    research_request_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("research_requests.id", ondelete="CASCADE"), nullable=False, index=True)
-    connector: Mapped[str] = mapped_column(String(50), nullable=False)
-    source_id: Mapped[str] = mapped_column(String(512), nullable=False)
-    title: Mapped[str] = mapped_column(String(1024), nullable=False)
-    url: Mapped[str] = mapped_column(Text, nullable=False)
-    snippet: Mapped[str] = mapped_column(Text, default="")
-    content_hash: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
-    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    retrieved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
-    metadata_: Mapped[dict] = mapped_column("metadata", JSONB, default=dict)
-
-    request: Mapped["ResearchRequest"] = relationship(back_populates="sources")
-    content: Mapped["SourceContent"] = relationship(back_populates="source", uselist=False, cascade="all, delete-orphan")
-    chunks: Mapped[list["Chunk"]] = relationship(back_populates="source", cascade="all, delete-orphan")
-
-class SourceContent(Base):
-    __tablename__ = "source_contents"
-
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    source_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("sources.id", ondelete="CASCADE"), nullable=False, unique=True)
+    id: Mapped[uuid.UUID] = mapped_column(UniversalUUID(), primary_key=True, default=uuid.uuid4)
+    session_id: Mapped[uuid.UUID] = mapped_column(UniversalUUID(), ForeignKey("research_sessions.id", ondelete="CASCADE"), nullable=False, index=True)
+    role: Mapped[str] = mapped_column(String(20), nullable=False) # 'user' or 'assistant'
     content: Mapped[str] = mapped_column(Text, nullable=False)
-    char_count: Mapped[int] = mapped_column(Integer, default=0)
+    citations: Mapped[list] = mapped_column(UniversalJSON(), default=list, nullable=False)
+    retrieval_metadata: Mapped[dict] = mapped_column(UniversalJSON(), default=dict, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
-    source: Mapped["Source"] = relationship(back_populates="content")
+    session: Mapped["ResearchSession"] = relationship(back_populates="messages")
 
-class Chunk(Base):
-    __tablename__ = "chunks"
+class EvaluationRecord(Base):
+    __tablename__ = "evaluation_records"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    source_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("sources.id", ondelete="CASCADE"), nullable=False, index=True)
-    research_request_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("research_requests.id", ondelete="CASCADE"), nullable=False, index=True)
-    chunk_index: Mapped[int] = mapped_column(Integer, nullable=False)
-    text: Mapped[str] = mapped_column(Text, nullable=False)
-    token_count: Mapped[int] = mapped_column(Integer, default=0)
-    embedding: Mapped[list[float]] = mapped_column(Vector(384), nullable=True) # 384 dimensions for bge-small
-    metadata_: Mapped[dict] = mapped_column("metadata", JSONB, default=dict)
+    id: Mapped[uuid.UUID] = mapped_column(UniversalUUID(), primary_key=True, default=uuid.uuid4)
+    session_id: Mapped[uuid.UUID | None] = mapped_column(UniversalUUID(), ForeignKey("research_sessions.id", ondelete="CASCADE"), nullable=True, index=True)
+    question: Mapped[str] = mapped_column(Text, nullable=False)
+    factual_score: Mapped[float | None] = mapped_column(Float, default=None, nullable=True)
+    completeness_score: Mapped[float | None] = mapped_column(Float, default=None, nullable=True)
+    citation_precision: Mapped[float | None] = mapped_column(Float, default=None, nullable=True)
+    hallucination_rate: Mapped[float | None] = mapped_column(Float, default=None, nullable=True)
+    okf_enriched: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    latency_ms: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
-    source: Mapped["Source"] = relationship(back_populates="chunks")
-    request: Mapped["ResearchRequest"] = relationship(back_populates="chunks")
+    session: Mapped["ResearchSession"] = relationship(back_populates="evaluations")

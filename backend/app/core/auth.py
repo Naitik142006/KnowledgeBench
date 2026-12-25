@@ -43,43 +43,13 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
     encoded_jwt = jwt.encode(to_encode, settings.secret_key, algorithm=settings.jwt_algorithm)
     return encoded_jwt
 
-async def get_or_create_demo_user(db: AsyncSession) -> Tuple[User, Workspace]:
-    """Ensures a default developer/demo user exists for local dev and 1-click login."""
-    stmt = select(User).where(User.email == "naitik@example.com")
-    res = await db.execute(stmt)
-    user = res.scalar_one_or_none()
-
-    if not user:
-        user = User(
-            email="naitik@example.com",
-            hashed_password=get_password_hash("knowledgebench2024"),
-            is_active=True,
-        )
-        db.add(user)
-        await db.flush()
-
-    ws_stmt = select(Workspace).where(Workspace.owner_id == user.id)
-    ws_res = await db.execute(ws_stmt)
-    workspace = ws_res.scalar_one_or_none()
-
-    if not workspace:
-        workspace = Workspace(name="Default Workspace", owner_id=user.id)
-        db.add(workspace)
-        await db.commit()
-        await db.refresh(workspace)
-    else:
-        await db.commit()
-
-    return user, workspace
-
 async def get_current_user_and_workspace(
     token: Optional[str] = Depends(oauth2_scheme),
     db: AsyncSession = Depends(get_db)
 ) -> Tuple[User, Workspace]:
     """
     Validates JWT token and resolves the tenant user + active workspace.
-    In production: strictly enforces valid token.
-    In development: if no token provided, gracefully falls back to default demo user.
+    Strictly enforces valid token across all environments.
     """
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -87,37 +57,79 @@ async def get_current_user_and_workspace(
         headers={"WWW-Authenticate": "Bearer"},
     )
 
-    if token:
-        try:
-            payload = jwt.decode(token, settings.secret_key, algorithms=[settings.jwt_algorithm])
-            user_id_str: str = payload.get("sub")
-            if not user_id_str:
-                raise credentials_exception
-            user_id = uuid.UUID(user_id_str)
-        except (JWTError, ValueError):
-            raise credentials_exception
-
-        stmt = select(User).where(User.id == user_id)
-        res = await db.execute(stmt)
-        user = res.scalar_one_or_none()
-        if not user or not user.is_active:
-            raise credentials_exception
-
-        # Resolve primary workspace
-        ws_stmt = select(Workspace).where(Workspace.owner_id == user.id).order_by(Workspace.created_at)
-        ws_res = await db.execute(ws_stmt)
-        workspace = ws_res.scalar_one_or_none()
-        if not workspace:
-            workspace = Workspace(name="Personal Workspace", owner_id=user.id)
-            db.add(workspace)
-            await db.commit()
-            await db.refresh(workspace)
-
-        return user, workspace
-
-    # No token provided
-    if settings.environment.lower() == "production":
+    if not token:
         raise credentials_exception
 
-    # Development fallback
-    return await get_or_create_demo_user(db)
+    try:
+        payload = jwt.decode(token, settings.secret_key, algorithms=[settings.jwt_algorithm])
+        user_id_str: str = payload.get("sub")
+        if not user_id_str:
+            raise credentials_exception
+        user_id = uuid.UUID(user_id_str)
+    except (JWTError, ValueError):
+        raise credentials_exception
+
+    stmt = select(User).where(User.id == user_id)
+    res = await db.execute(stmt)
+    user = res.scalar_one_or_none()
+    if not user or not user.is_active:
+        raise credentials_exception
+
+    # Resolve primary workspace (limit(1) prevents MultipleResultsFound if owner has >1 workspace)
+    ws_stmt = (
+        select(Workspace)
+        .where(Workspace.owner_id == user.id)
+        .order_by(Workspace.created_at)
+        .limit(1)
+    )
+    ws_res = await db.execute(ws_stmt)
+    workspace = ws_res.scalar_one_or_none()
+    if not workspace:
+        workspace = Workspace(name="Personal Workspace", owner_id=user.id)
+        db.add(workspace)
+        await db.commit()
+        await db.refresh(workspace)
+
+    return user, workspace
+
+async def get_optional_user_and_workspace(
+    token: Optional[str] = Depends(oauth2_scheme),
+    db: AsyncSession = Depends(get_db)
+) -> Optional[Tuple[User, Workspace]]:
+    """
+    Returns (User, Workspace) if a valid bearer token is provided.
+    Returns None if the user is unauthenticated (Guest mode).
+    """
+    if not token:
+        return None
+    try:
+        payload = jwt.decode(token, settings.secret_key, algorithms=[settings.jwt_algorithm])
+        user_id_str: str = payload.get("sub")
+        if not user_id_str:
+            return None
+        user_id = uuid.UUID(user_id_str)
+    except (JWTError, ValueError):
+        return None
+
+    stmt = select(User).where(User.id == user_id)
+    res = await db.execute(stmt)
+    user = res.scalar_one_or_none()
+    if not user or not user.is_active:
+        return None
+
+    ws_stmt = (
+        select(Workspace)
+        .where(Workspace.owner_id == user.id)
+        .order_by(Workspace.created_at)
+        .limit(1)
+    )
+    ws_res = await db.execute(ws_stmt)
+    workspace = ws_res.scalar_one_or_none()
+    if not workspace:
+        workspace = Workspace(name="Personal Workspace", owner_id=user.id)
+        db.add(workspace)
+        await db.commit()
+        await db.refresh(workspace)
+
+    return user, workspace
+

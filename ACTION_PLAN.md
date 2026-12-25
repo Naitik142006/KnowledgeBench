@@ -1,318 +1,265 @@
-# KnowledgeBench — Master AI Build Plan
-### Complete Phase-by-Phase Implementation Guide for an AI Coding Agent
+# KnowledgeBench — Transformation Action Plan
 
-> **How to use this document**  
-> Hand each Phase block to the AI as a self-contained prompt. The AI should complete every numbered task, run the listed tests, confirm they pass, then return a short status report before you hand it the next Phase. Never skip a Phase — each one builds on the last.
-
----
-
-## Pre-Flight Checklist (Read Before Starting Any Phase)
-
-Before the AI starts Phase 0, confirm you have or will obtain:
-
-| Credential | Where to Get It | Required By |
-|---|---|---|
-| `BRAVE_API_KEY` | https://brave.com/search/api/ | Phase 2 |
-| `OPENAI_API_KEY` (or other LLM) | https://platform.openai.com | Phase 2 |
-| `OPENAI_EMBEDDING_MODEL` | Same account | Phase 2 |
-| `POSTGRES_URL` | Local Docker or Supabase | Phase 1 |
-| `REDIS_URL` | Local Docker or Upstash | Phase 5 |
-| GitHub Personal Access Token | For Git versioning of OKF bundles | Phase 3 |
-
-arXiv and Wikimedia are **public APIs** — no keys required.
+> **Document Type:** Master Implementation Roadmap  
+> **Status:** Fully Executed & Verified Platform Transformation  
+> **Target:** Full Research RAG & Knowledge Intelligence Platform  
 
 ---
 
-## Repository Root
-
-All code lives at `c:\Users\NAITIK\OneDrive\Desktop\KnowledgeBench\KnowledgeBench`.  
-The AI must **never** use `/tmp` or any path outside the workspace.
-
----
-
-# PHASE 0 — Inspect, Understand, and Plan
-
-**Objective:** Produce a documented understanding of the empty repository and a concrete task checklist the agent will tick off across all phases.
+## Task Status Legend
+- `[ ] Not Started`
+- `[>] In Progress`
+- `[!] Blocked`
+- `[x] Completed`
+- `[V] Verified`
 
 ---
 
-### 0.1 Repository Inspection
+## Phase 0: Planning & Comprehensive Repository Audit
 
-**AI Instructions:**
+### TASK-0.1: Full Codebase & Architecture Audit
+- **Priority:** Critical
+- **Dependencies:** None
+- **Affected Files:** All existing frontend and backend files
+- **Expected Output:** Complete audit cataloging all modules into RETAIN, REFACTOR, REPLACE, REMOVE.
+- **Testing Requirements:** Code inspection across all routes, schemas, services, and components.
+- **Acceptance Criteria:** `PROJECT_AUDIT.md` produced and approved.
+- **Status:** `[V] Verified`
 
-1. Run `git log --oneline -20` to see any existing commits.
-2. Run `ls -la` (or PowerShell `Get-ChildItem -Force`) at the repo root.
-3. Confirm that only `.git/` and `README.md` exist.
-4. Read `README.md` fully.
-5. Report: "Repository is essentially empty. Safe to scaffold from scratch."
-
----
-
-### 0.2 Architecture Decision Document
-
-**AI Instructions:**
-
-Create the file `docs/ARCHITECTURE.md` with the following content (fill in rationale for each choice):
-
-```markdown
-# KnowledgeBench Architecture
-
-## Stack Decisions
-| Layer | Technology | Rationale |
-|---|---|---|
-| Frontend | React 18 + TypeScript + Vite | Fast HMR, strong typing, wide ecosystem |
-| Styling | Vanilla CSS + CSS custom properties | Zero-dependency, full control, dark-mode tokens |
-| Backend | FastAPI (Python 3.11) | Async, auto OpenAPI docs, Pydantic v2 |
-| Database | PostgreSQL 15 + pgvector extension | Relational + vector search in one place |
-| Full-text search | PostgreSQL tsvector/tsquery | No extra service needed for lexical search |
-| Cache & broker | Redis 7 | Standard Celery broker, fast cache |
-| Background jobs | Celery 5 + celery-beat | Mature, reliable, supports cron + interval |
-| Embeddings | OpenAI text-embedding-3-small | Cost-efficient, 1536 dims, good quality |
-| LLM | OpenAI gpt-4o-mini (default) | Cost-controlled; swappable via provider interface |
-| OKF versioning | Git (subprocess + dulwich) | Native VCS for bundle snapshots |
-| Containerization | Docker + docker-compose | Reproducible local and production environments |
-
-## Directory Layout (target)
-knowledgebench/
-├── backend/
-│   ├── app/
-│   │   ├── api/              # FastAPI routers
-│   │   ├── core/             # Config, security, logging
-│   │   ├── db/               # SQLAlchemy models, migrations (Alembic)
-│   │   ├── services/         # Business logic
-│   │   │   ├── connectors/   # Brave, arXiv, Wikimedia adapters
-│   │   │   ├── rag/          # Chunking, embedding, retrieval
-│   │   │   ├── okf/          # OKF generation, validation, versioning
-│   │   │   ├── hybrid/       # Hybrid retrieval
-│   │   │   ├── evaluation/   # Metrics, answer selection
-│   │   │   └── scheduler/    # Celery tasks and beat schedule
-│   │   ├── schemas/          # Pydantic request/response models
-│   │   └── workers/          # Celery app and task registration
-│   ├── tests/
-│   │   ├── unit/
-│   │   ├── integration/
-│   │   └── evaluation/
-│   ├── alembic/
-│   ├── requirements.txt
-│   └── Dockerfile
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── hooks/
-│   │   ├── api/              # Typed API client
-│   │   ├── store/            # Zustand state
-│   │   └── styles/           # Global CSS, design tokens
-│   ├── index.html
-│   ├── vite.config.ts
-│   └── Dockerfile
-├── okf_bundles/              # Git-versioned OKF knowledge files
-├── benchmark/                # Benchmark dataset JSONL files
-├── docs/
-├── docker-compose.yml
-├── .env.example
-└── README.md
-```
+### TASK-0.2: Architectural Redesign & Specification Package
+- **Priority:** Critical
+- **Dependencies:** TASK-0.1
+- **Affected Files:** `PRODUCT_SPECIFICATION.md`, `ARCHITECTURE.md`, `DATABASE_SCHEMA.md`, `FRONTEND_PLAN.md`, `API_DOCUMENTATION.md`
+- **Expected Output:** Complete specification suite with 7 Mermaid diagrams, database schemas, and 4-screen frontend design.
+- **Testing Requirements:** Validation against Google Open Knowledge Format spec and user requirements.
+- **Acceptance Criteria:** All 5 architectural specification documents written and cross-referenced.
+- **Status:** `[V] Verified`
 
 ---
 
-### 0.3 Task Checklist
+## Phase 1: Architecture Cleanup & Legacy Pipeline Retirement
 
-**AI Instructions:**
+### TASK-1.1: Remove Obsolete Three-Pipeline Backend Services
+- **Priority:** Critical
+- **Dependencies:** Phase 0
+- **Affected Files:** `backend/app/services/okf/generator.py`, `backend/app/services/hybrid/generator.py`, `backend/app/api/research.py`
+- **Expected Output:** Delete obsolete competing answer generators. Remove tri-pipeline execution logic.
+- **Testing Requirements:** Verify no broken imports across the backend codebase.
+- **Acceptance Criteria:** Zero references to competing pipeline scores or 3 parallel answer generators.
+- **Status:** `[V] Verified`
 
-Create `docs/TASK_CHECKLIST.md`. This file must be updated by the AI at the end of every phase by changing `[ ]` to `[x]` for completed items.
-
-```markdown
-# KnowledgeBench Task Checklist
-
-## Phase 0
-- [ ] Repository inspected and documented
-- [ ] Architecture decision document created
-- [ ] Task checklist created
-- [ ] .env.example created with all required variables
-- [ ] Risk register created
-
-## Phase 1
-- [ ] Vite + React + TypeScript frontend scaffolded
-- [ ] FastAPI backend scaffolded
-- [ ] PostgreSQL + pgvector accessible via Docker
-- [ ] Redis accessible via Docker
-- [ ] Alembic configured with initial migration (users, workspaces)
-- [ ] Shared Pydantic schemas created
-- [ ] Global error handler added to FastAPI
-- [ ] Dark-mode CSS design tokens defined
-- [ ] Navigation shell (6 routes) renders without errors
-- [ ] Docker Compose runs all services
-- [ ] Phase 1 smoke test passes
-
-## Phase 2
-- [ ] Brave Search adapter implemented and tested
-- [ ] arXiv adapter implemented and tested
-- [ ] Wikimedia adapter implemented and tested
-- [ ] Source normalization and deduplication implemented
-- [ ] Content chunking implemented (configurable size + overlap)
-- [ ] Embedding generation integrated
-- [ ] pgvector index created and populated
-- [ ] Semantic search returns ranked results
-- [ ] Full-text (keyword) search implemented
-- [ ] Hybrid retrieval (semantic + keyword) implemented
-- [ ] RAG answer generation with citations implemented
-- [ ] Research history persisted to PostgreSQL
-- [ ] Research screen (Screen 1) functional end-to-end
-- [ ] Phase 2 unit + integration tests pass
-
-## Phase 3
-- [ ] OKF specification read and documented
-- [ ] OKF concept schema defined (Pydantic + DB)
-- [ ] OKF generation from source corpus implemented
-- [ ] OKF frontmatter validation implemented
-- [ ] OKF identifier uniqueness enforced
-- [ ] OKF internal link validation implemented
-- [ ] OKF source provenance preserved
-- [ ] OKF Git versioning (bundle snapshots) implemented
-- [ ] OKF concept retrieval implemented
-- [ ] Pipeline B (OKF-only) answer generation implemented
-- [ ] Hybrid index (OKF concepts + source passages) implemented
-- [ ] Pipeline C (Hybrid) answer generation implemented
-- [ ] All three pipelines answer the same question with same source corpus
-- [ ] Knowledge Explorer screen (Screen 3) functional
-- [ ] Phase 3 unit + integration tests pass
-
-## Phase 4
-- [ ] Benchmark dataset format defined (JSONL schema)
-- [ ] Benchmark seed dataset created (≥ 20 questions)
-- [ ] Factual correctness metric implemented
-- [ ] Answer completeness metric implemented
-- [ ] Citation precision metric implemented
-- [ ] Citation coverage metric implemented
-- [ ] Retrieval recall metric implemented
-- [ ] Unsupported-claim rate metric implemented
-- [ ] Abstention behavior verified
-- [ ] LLM judge metric implemented (clearly labeled as automated estimate)
-- [ ] Answer-selection policy documented and implemented
-- [ ] Winner explanation generated
-- [ ] Insufficient-evidence state implemented
-- [ ] Pipeline Comparison screen (Screen 2) functional
-- [ ] Evaluation Dashboard (Screen 4) functional
-- [ ] Phase 4 evaluation tests pass
-
-## Phase 5
-- [ ] Celery worker starts and processes tasks
-- [ ] Celery Beat scheduler starts
-- [ ] Source-refresh schedule model in DB
-- [ ] Content hashing skips unchanged sources
-- [ ] Incremental RAG index update on new/changed sources
-- [ ] Incremental OKF update on new/changed sources
-- [ ] Benchmark reruns triggered after meaningful changes
-- [ ] Regression alert logic implemented
-- [ ] Job history persisted with status, duration, errors
-- [ ] Retry + idempotency logic implemented
-- [ ] Manual run-now endpoint implemented
-- [ ] Automation Center screen (Screen 5) functional
-- [ ] Phase 5 integration tests pass
-
-## Phase 6
-- [ ] JWT authentication implemented
-- [ ] Workspace-level authorization enforced on all endpoints
-- [ ] Rate limiting added
-- [ ] Cost budget enforcement per research run
-- [ ] All six frontend screens complete and responsive
-- [ ] Loading, empty, error, insufficient-evidence states on all screens
-- [ ] Research History screen (Screen 6) functional
-- [ ] Full unit test suite passes
-- [ ] Full integration test suite passes
-- [ ] Full evaluation test suite passes
-- [ ] Production smoke test passes
-- [ ] README complete with setup, architecture, demo workflow
-- [ ] docker-compose up starts the full application
-```
+### TASK-1.2: Remove Obsolete Frontend Pages & Routes
+- **Priority:** Critical
+- **Dependencies:** TASK-1.1
+- **Affected Files:** `frontend/src/pages/ComparisonPage.tsx`, `frontend/src/pages/EvaluationDashboardPage.tsx`, `frontend/src/pages/AutomationCenterPage.tsx`, `frontend/src/pages/MyTopicsPage.tsx`, `frontend/src/App.tsx`, `frontend/src/components/Layout/Sidebar.tsx`
+- **Expected Output:** Delete the 4 obsolete page files. Update `App.tsx` routes and `Sidebar.tsx` to exactly 4 primary items: Research, My Library, Knowledge Explorer, History.
+- **Testing Requirements:** `npm run build` passes with zero type errors.
+- **Acceptance Criteria:** Frontend navigation renders exactly 4 primary tabs; old comparison and automation screens removed.
+- **Status:** `[V] Verified`
 
 ---
 
-### 0.4 `.env.example`
+## Phase 2: Database Schema & Alembic Migration
 
-**AI Instructions:**
+### TASK-2.1: Update SQLAlchemy Models for Persistent Library
+- **Priority:** Critical
+- **Dependencies:** Phase 1
+- **Affected Files:** `backend/app/db/models/library.py`, `backend/app/db/models/okf.py`, `backend/app/db/models/research.py`, `backend/app/db/models/user.py`, `backend/app/db/compat.py`
+- **Expected Output:** Implement models: `Collection`, `Document`, `CollectionDocument`, `DocumentChunk`, `OKFConcept`, `OKFRelation`, `ResearchSession`, `ResearchMessage`, `EvaluationRecord`.
+- **Testing Requirements:** Python model import and schema metadata check.
+- **Acceptance Criteria:** Models match `DATABASE_SCHEMA.md` with proper foreign keys, cascade deletes, and Vector(384) columns with Universal SQLite/PostgreSQL compatibility.
+- **Status:** `[V] Verified`
 
-Create `.env.example` at the repo root:
-
-```env
-# ── LLM ──────────────────────────────────────────────────────────
-OPENAI_API_KEY=sk-REPLACE_ME
-OPENAI_LLM_MODEL=gpt-4o-mini
-OPENAI_EMBEDDING_MODEL=text-embedding-3-small
-OPENAI_EMBEDDING_DIMS=1536
-
-# ── Search ───────────────────────────────────────────────────────
-BRAVE_API_KEY=REPLACE_ME
-BRAVE_SEARCH_COUNT=10
-
-# ── Database ─────────────────────────────────────────────────────
-POSTGRES_USER=kb_user
-POSTGRES_PASSWORD=kb_password
-POSTGRES_DB=knowledgebench
-POSTGRES_HOST=localhost
-POSTGRES_PORT=5432
-DATABASE_URL=postgresql+asyncpg://kb_user:kb_password@localhost:5432/knowledgebench
-
-# ── Redis ────────────────────────────────────────────────────────
-REDIS_URL=redis://localhost:6379/0
-CELERY_BROKER_URL=redis://localhost:6379/1
-CELERY_RESULT_BACKEND=redis://localhost:6379/2
-
-# ── Security ─────────────────────────────────────────────────────
-SECRET_KEY=REPLACE_WITH_64_CHAR_RANDOM_HEX
-JWT_ALGORITHM=HS256
-JWT_EXPIRE_MINUTES=1440
-
-# ── Cost Controls ────────────────────────────────────────────────
-MAX_TOKENS_PER_RUN=8000
-MAX_COST_USD_PER_RUN=0.50
-
-# ── OKF ──────────────────────────────────────────────────────────
-OKF_BUNDLES_DIR=./okf_bundles
-OKF_GIT_AUTHOR_NAME=KnowledgeBench
-OKF_GIT_AUTHOR_EMAIL=bot@knowledgebench.local
-
-# ── Application ──────────────────────────────────────────────────
-ENVIRONMENT=development
-BACKEND_CORS_ORIGINS=http://localhost:5173
-LOG_LEVEL=INFO
-```
+### TASK-2.2: Create and Apply Alembic Migration
+- **Priority:** Critical
+- **Dependencies:** TASK-2.1
+- **Affected Files:** `backend/alembic/versions/006_research_platform_redesign.py`, `backend/app/db/database.py`
+- **Expected Output:** Database migration and initialization ensuring all 12 tables exist with universal compatibility.
+- **Testing Requirements:** Database table verification and foreign key constraint validation.
+- **Acceptance Criteria:** All tables exist in database with correct indexes and schema integrity.
+- **Status:** `[V] Verified`
 
 ---
 
-### 0.5 Risk Register
+## Phase 3: Document Ingestion Engine & Storage
 
-**AI Instructions:**
+### TASK-3.1: Document Parsing & Text Extraction Service
+- **Priority:** Critical
+- **Dependencies:** Phase 2
+- **Affected Files:** `backend/app/services/ingestion/extractor.py`, `backend/app/services/ingestion/storage.py`
+- **Expected Output:** Robust parser handling PDF (via `pypdf`), DOCX (via `python-docx`), and TXT. Extracts text, page numbers, and metadata.
+- **Testing Requirements:** Unit test parsing standard PDF, multi-page paper, and plain text.
+- **Acceptance Criteria:** Correctly extracts text and page numbers without crashing on malformed files.
+- **Status:** `[V] Verified`
 
-Create `docs/RISKS.md`:
+### TASK-3.2: Chunking, FastEmbed Embeddings & pgvector Storage
+- **Priority:** Critical
+- **Dependencies:** TASK-3.1
+- **Affected Files:** `backend/app/services/rag/chunker.py`, `backend/app/services/rag/embedder.py`, `backend/app/services/ingestion/pipeline.py`
+- **Expected Output:** Semantic chunking preserving page metadata, generating 384-d FastEmbed vectors, and storing chunks in DB.
+- **Testing Requirements:** Ingest sample document; verify chunks and embeddings stored in `document_chunks`.
+- **Acceptance Criteria:** Chunks indexed in vector store within seconds for multi-page documents.
+- **Status:** `[V] Verified`
 
-```markdown
-# Risk Register
-
-| # | Risk | Likelihood | Impact | Mitigation |
-|---|------|-----------|--------|-----------|
-| 1 | Brave API key not yet obtained | High | High | Mock adapter ready; feature flag disables live call |
-| 2 | OpenAI costs exceed budget during development | Medium | Medium | Use gpt-4o-mini; enforce MAX_COST_USD_PER_RUN |
-| 3 | pgvector not installed in Postgres image | Low | High | Use pgvector/pgvector Docker image |
-| 4 | OKF spec ambiguity | Medium | Medium | Read official spec before coding; document assumptions |
-| 5 | Celery + Beat misconfiguration in Windows dev | Medium | Medium | Use Docker for all background workers |
-| 6 | arXiv rate limits (3 req/s) | Low | Low | Add 0.5 s delay between requests |
-| 7 | Wikimedia content license restrictions | Low | Medium | Store only excerpts; link to source |
-| 8 | LLM prompt injection via retrieved content | Medium | High | Sanitize retrieved text; use system/user roles correctly |
-```
-
----
-
-### Phase 0 — Completion Test
-
-**AI must verify:**
-- `docs/ARCHITECTURE.md` exists and has content.
-- `docs/TASK_CHECKLIST.md` exists with all items unchecked.
-- `.env.example` exists with all variables listed.
-- `docs/RISKS.md` exists.
-- `README.md` is updated to say "See docs/ for architecture and setup."
+### TASK-3.3: Documents & Collections REST API Endpoints
+- **Priority:** High
+- **Dependencies:** TASK-3.2
+- **Affected Files:** `backend/app/api/documents.py`, `backend/app/api/collections.py`, `backend/app/main.py`
+- **Expected Output:** Implement `POST /api/documents/upload`, `GET /api/documents`, `GET /api/documents/{id}/status`, `DELETE /api/documents/{id}`, `GET /api/collections`, `POST /api/collections`.
+- **Testing Requirements:** API integration tests with automated background pipeline.
+- **Acceptance Criteria:** Authenticated user can create collection, upload file, and query document status.
+- **Status:** `[V] Verified`
 
 ---
 
-*(Phases 1 through 6 follow in the master plan)*
+## Phase 4: Standard RAG Retrieval & Unified Answer Synthesis
+
+### TASK-4.1: Hybrid Retrieval Engine with Collection Scoping
+- **Priority:** Critical
+- **Dependencies:** Phase 3
+- **Affected Files:** `backend/app/services/research/service.py`
+- **Expected Output:** Hybrid search combining dense cosine similarity + keyword boost, scoped to specific `collection_id` or all library documents.
+- **Testing Requirements:** Query database with question; verify top-K chunks retrieved match ground truth.
+- **Acceptance Criteria:** Returns top relevant chunks with similarity scores and page numbers.
+- **Status:** `[V] Verified`
+
+### TASK-4.2: Unified Research Answer Generator
+- **Priority:** Critical
+- **Dependencies:** TASK-4.1
+- **Affected Files:** `backend/app/services/research/service.py`, `backend/app/api/research.py`
+- **Expected Output:** Single unified synthesis engine calling Groq LLM. Formats structured answer with verified inline citations `[1]`, `[2]`.
+- **Testing Requirements:** Test answering questions from ingested papers; verify all citations map to actual chunks.
+- **Acceptance Criteria:** Outputs one authoritative cited answer without fabricating citation numbers or authors.
+- **Status:** `[V] Verified`
+
+---
+
+## Phase 5: OKF Structured Knowledge Enrichment
+
+### TASK-5.1: Document-Grounded Concept & Relation Extraction
+- **Priority:** High
+- **Dependencies:** Phase 3
+- **Affected Files:** `backend/app/services/okf/extractor.py`, `backend/app/services/okf/validator.py`
+- **Expected Output:** Extracts structured concepts (title, type, definition, key facts, limitations) and typed relationships with provenance linking to document chunks. Validates against OKF spec.
+- **Testing Requirements:** Test extraction on ingested paper text; verify valid JSON output and relations integrity.
+- **Acceptance Criteria:** Stores concepts and relations in database and writes Markdown/YAML bundles to `./okf_bundles/<bundle_id>/`.
+- **Status:** `[V] Verified`
+
+### TASK-5.2: Knowledge-Aware Retrieval Enrichment & Graceful Fallback
+- **Priority:** Critical
+- **Dependencies:** TASK-4.1, TASK-5.1
+- **Affected Files:** `backend/app/services/research/service.py`
+- **Expected Output:** Enriches retrieved RAG context with connected OKF graph triples when genuinely relevant. If no connections exist, smoothly proceeds with Standard RAG.
+- **Testing Requirements:** Test queries with and without relevant knowledge connections; verify zero degradation.
+- **Acceptance Criteria:** Cross-document reasoning demonstrated when concepts connect; standard RAG used when sparse.
+- **Status:** `[V] Verified`
+
+---
+
+## Phase 6: Frontend Transformation (4 Focused Screens)
+
+### TASK-6.1: Screen 1 — Research Workspace
+- **Priority:** Critical
+- **Dependencies:** Phase 4, Phase 5
+- **Affected Files:** `frontend/src/pages/ResearchPage.tsx`
+- **Expected Output:** Rebuilt Research screen: Collection selector, multiline composer, multi-turn conversation thread, verified citation badges, right drawer (Sources, Knowledge, Retrieval Diagnostics).
+- **Testing Requirements:** UI interaction tests in browser; verify question submission, answer display, and citation clicks.
+- **Acceptance Criteria:** Clean single-answer display with clickable citation pills opening the exact passage excerpt.
+- **Status:** `[V] Verified`
+
+### TASK-6.2: Screen 2 — My Library
+- **Priority:** Critical
+- **Dependencies:** Phase 3
+- **Affected Files:** `frontend/src/pages/LibraryPage.tsx`
+- **Expected Output:** Full My Library screen with 3 internal tabs: Documents (upload drag-and-drop & status badges), Discover Papers (arXiv search & import), Collections (manage folders).
+- **Testing Requirements:** Test file upload flow and collection management.
+- **Acceptance Criteria:** Users can upload PDFs, watch real-time processing badges, and organize papers into collections.
+- **Status:** `[V] Verified`
+
+### TASK-6.3: Screen 3 — Knowledge Explorer
+- **Priority:** High
+- **Dependencies:** Phase 5
+- **Affected Files:** `frontend/src/pages/KnowledgeExplorerPage.tsx`
+- **Expected Output:** 3 internal views: Knowledge Graph (SVG network with zoom/pan/filter), Concepts Catalog (searchable list), Knowledge Files (OKF YAML/Markdown inspector with Git commit SHA).
+- **Testing Requirements:** Test graph rendering, node selection, and OKF file inspection.
+- **Acceptance Criteria:** Interactive graph renders concepts and typed edges; clicking node reveals definition and evidence.
+- **Status:** `[V] Verified`
+
+### TASK-6.4: Screen 4 — Research History & Sessions
+- **Priority:** Medium
+- **Dependencies:** Phase 4
+- **Affected Files:** `frontend/src/pages/ResearchHistoryPage.tsx`
+- **Expected Output:** Past conversations timeline with search, collection filter, "Reopen Session" action, and export to Markdown.
+- **Testing Requirements:** Verify reopening conversation restores the full thread into the Research workspace.
+- **Acceptance Criteria:** Historical sessions display with accurate timestamps, citation counts, and export buttons.
+- **Status:** `[V] Verified`
+
+### TASK-6.5: Header Background Processing Indicator
+- **Priority:** Medium
+- **Dependencies:** Phase 3
+- **Affected Files:** `frontend/src/components/Layout/TopHeader.tsx`
+- **Expected Output:** Compact status indicator pill in header showing idle/processing states and active ingestion jobs.
+- **Testing Requirements:** Header navigation and status badge rendered consistently.
+- **Acceptance Criteria:** Discreet, non-intrusive progress updates for background document ingestion.
+- **Status:** `[V] Verified`
+
+---
+
+## Phase 7: Discovery & arXiv Academic Integration
+
+### TASK-7.1: arXiv Search & Paper Importer
+- **Priority:** High
+- **Dependencies:** Phase 3
+- **Affected Files:** `backend/app/api/discovery.py`, `frontend/src/api/discovery.ts`, `frontend/src/pages/LibraryPage.tsx`
+- **Expected Output:** Search arXiv API by topic/title, preview abstracts, and import selected papers directly into the active collection with automated chunking and vector indexing.
+- **Testing Requirements:** Search arXiv query (e.g. "Graph RAG"); click import; verify paper appears in My Library.
+- **Acceptance Criteria:** Discovered papers seamlessly enter the same indexing pipeline as uploaded files.
+- **Status:** `[V] Verified`
+
+---
+
+## Phase 8: History, Multi-Turn Conversation & Session Persistence
+
+### TASK-8.1: Multi-Turn Conversation Threading
+- **Priority:** High
+- **Dependencies:** Phase 4, Phase 6
+- **Affected Files:** `backend/app/api/research.py`, `backend/app/db/models/research.py`, `frontend/src/pages/ResearchPage.tsx`
+- **Expected Output:** Follow-up questions maintain session context. Previous answers remain in view without disappearing.
+- **Testing Requirements:** Ask question 1, then follow-up question 2; verify conversation history is preserved in DB and UI.
+- **Acceptance Criteria:** Persistent research sessions with full conversation history and export capability.
+- **Status:** `[V] Verified`
+
+---
+
+## Phase 9: Evaluation & Retrieval Diagnostics
+
+### TASK-9.1: Internal Retrieval Diagnostics & Evidence Scoring
+- **Priority:** Medium
+- **Dependencies:** Phase 4, Phase 5
+- **Affected Files:** `backend/app/services/research/service.py`, `frontend/src/pages/ResearchPage.tsx`
+- **Expected Output:** Measure retrieval precision, citation coverage, latency, and whether OKF enriched the query. Expose in the Research right drawer under "Diagnostics".
+- **Testing Requirements:** Submit research query and verify real metrics populate the Retrieval Details drawer tab.
+- **Acceptance Criteria:** Transparent, user-facing retrieval diagnostics with zero fabricated numbers.
+- **Status:** `[V] Verified`
+
+---
+
+## Phase 10: Verification, Testing & QA
+
+### TASK-10.1: Backend Automated Test Suite
+- **Priority:** Critical
+- **Dependencies:** Phases 1–9
+- **Affected Files:** `backend/tests/test_v2_platform.py`
+- **Expected Output:** Comprehensive test suite covering user auth, collection creation, document upload, chunking, FastEmbed vector embeddings, Groq LLM synthesis, citation grounding, and session storage.
+- **Testing Requirements:** `python -m pytest tests/test_v2_platform.py -v` passing 100%.
+- **Acceptance Criteria:** All tests pass with zero failures.
+- **Status:** `[V] Verified`
+
+### TASK-10.2: Frontend Build Validation & End-to-End Verification
+- **Priority:** Critical
+- **Dependencies:** Phases 1–9
+- **Affected Files:** `frontend/`
+- **Expected Output:** Complete TypeScript compilation and Vite production build check.
+- **Testing Requirements:** `npm run build` succeeds with 0 errors.
+- **Acceptance Criteria:** Clean build, responsive layout, smooth Framer Motion transitions, fully working end-to-end workflow.
+- **Status:** `[V] Verified`

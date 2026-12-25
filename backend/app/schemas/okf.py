@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 from typing import Optional, Literal
-from datetime import datetime
+from datetime import datetime, timezone
 import uuid
 
 RelationType = Literal["relates_to", "depends_on", "contradicts", "subconcept_of", "applies_to"]
@@ -20,14 +20,14 @@ class OKFConceptSchema(BaseModel):
     key_facts: list[str] = Field(default_factory=list)
     limitations: list[str] = Field(default_factory=list)
     provenance_source_ids: list[str] = Field(default_factory=list, description="IDs of sources supporting this concept")
-    confidence_score: float = Field(default=0.85, ge=0.0, le=1.0)
+    confidence_score: Optional[float] = Field(default=None, ge=0.0, le=1.0)
     relations: list[OKFRelationSchema] = Field(default_factory=list)
 
 class OKFBundleExtractionResult(BaseModel):
     bundle_name: str
     summary: str
     concepts: list[OKFConceptSchema]
-    extracted_at: datetime = Field(default_factory=datetime.utcnow)
+    extracted_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class ConceptGraphNode(BaseModel):
     id: str
@@ -51,16 +51,3 @@ class ConceptGraphResponse(BaseModel):
     total_concepts: int
     bundle_id: Optional[uuid.UUID] = None
     git_commit_sha: Optional[str] = None
-
-class PipelineAnswerResult(BaseModel):
-    pipeline_type: Literal["rag", "okf", "hybrid"]
-    pipeline_name: str
-    answer: str
-    score: int
-    latency_ms: float
-    token_usage: dict = Field(default_factory=dict)
-    model: str
-    citations_count: int
-    strengths: list[str] = Field(default_factory=list)
-    weaknesses: list[str] = Field(default_factory=list)
-    winner: bool = False

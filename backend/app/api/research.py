@@ -1,330 +1,465 @@
+import random
+import re
 import uuid
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select, func
+from typing import List, Literal, Optional, Tuple
+from pydantic import BaseModel, Field
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-
 from app.db.database import get_db
-from app.db.models.research import ResearchRequest, Source, Chunk
-from app.db.models.okf import OKFBundle, OKFConcept, OKFRelation, PipelineRun
-from app.services.research.orchestrator import run_research_pipeline
-from app.schemas.research import (
-    CreateResearchRequest,
-    ResearchStatusResponse,
-    SourceResponse,
-    RAGAnswer,
-)
-from app.schemas.okf import (
-    ConceptGraphResponse,
-    ConceptGraphNode,
-    ConceptGraphEdge,
-    PipelineAnswerResult,
-)
+from app.db.models.user import User, Workspace
+from app.db.models.library import Collection, CollectionDocument, Document
+from app.db.models.okf import OKFConcept, OKFRelation
+from app.db.models.research import ResearchSession, ResearchMessage
+from app.services.connectors.arxiv import ArxivConnector
+from app.services.research.service import execute_unified_research
+from app.core.auth import get_current_user_and_workspace, get_optional_user_and_workspace
 
 router = APIRouter(prefix="/research", tags=["Research"])
 
-@router.post("/", response_model=ResearchStatusResponse)
-async def create_research(
-    payload: CreateResearchRequest,
+
+class SuggestionItem(BaseModel):
+    question: str
+    tag: str
+    source: Literal["library", "trending_arxiv"]
+    arxiv_id: Optional[str] = None
+    paper_title: Optional[str] = None
+    published_at: Optional[str] = None
+
+
+class SuggestionsResponse(BaseModel):
+    mode: Literal["library", "trending", "unavailable"]
+    has_library_suggestions: bool = False
+    items: List[SuggestionItem] = []
+
+
+def _truncate_words(text: str, max_len: int = 88) -> str:
+    clean = re.sub(r"\s+", " ", (text or "")).strip()
+    if len(clean) <= max_len:
+        return clean
+    cut = clean[: max_len - 1].rsplit(" ", 1)[0].rstrip(" ,;:-")
+    return (cut or clean[: max_len - 1]) + "…"
+
+
+def _format_relation_phrase(relation_type: str) -> str:
+    """Base-form verb phrase safe after 'How does X ... Y?'."""
+    mapping = {
+        "depends_on": "depend on",
+        "supports": "support",
+        "contradicts": "contradict",
+        "extends": "extend",
+        "improves": "improve",
+        "uses": "use",
+        "applies_to": "apply to",
+        "evaluates": "evaluate",
+        "compares_with": "compare with",
+    }
+    return mapping.get((relation_type or "").lower(), "relate to")
+
+
+async def _build_library_suggestions(
+    db: AsyncSession,
+    user_id: uuid.UUID,
+    collection_id: Optional[uuid.UUID],
+) -> list[SuggestionItem]:
+    if collection_id is not None:
+        col = (
+            await db.execute(
+                select(Collection).where(Collection.id == collection_id, Collection.user_id == user_id)
+            )
+        ).scalar_one_or_none()
+        if not col:
+            raise HTTPException(status_code=404, detail="Collection not found")
+        doc_stmt = (
+            select(Document)
+            .join(CollectionDocument, CollectionDocument.document_id == Document.id)
+            .where(
+                CollectionDocument.collection_id == collection_id,
+                Document.owner_id == user_id,
+                Document.processing_status == "ready",
+            )
+            .order_by(Document.created_at.desc())
+            .limit(20)
+        )
+    else:
+        doc_stmt = (
+            select(Document)
+            .where(Document.owner_id == user_id, Document.processing_status == "ready")
+            .order_by(Document.created_at.desc())
+            .limit(20)
+        )
+
+    docs = (await db.execute(doc_stmt)).scalars().all()
+    if not docs:
+        return []
+
+    doc_ids = [d.id for d in docs]
+    concepts = (
+        await db.execute(
+            select(OKFConcept)
+            .where(OKFConcept.document_id.in_(doc_ids))
+            .order_by(OKFConcept.created_at.desc())
+            .limit(40)
+        )
+    ).scalars().all()
+
+    concept_by_id = {c.id: c for c in concepts}
+    candidates: list[SuggestionItem] = []
+    seen_questions: set[str] = set()
+
+    def _add(item: SuggestionItem) -> None:
+        key = item.question.lower().strip()
+        if key not in seen_questions:
+            seen_questions.add(key)
+            candidates.append(item)
+
+    # 1. Cross-concept relationship questions strictly inside user's allowed concepts
+    if concept_by_id:
+        concept_ids = list(concept_by_id.keys())
+        relations = (
+            await db.execute(
+                select(OKFRelation)
+                .where(
+                    OKFRelation.source_concept_id.in_(concept_ids),
+                    OKFRelation.target_concept_id.in_(concept_ids),
+                    OKFRelation.validation_status != "rejected",
+                )
+                .limit(30)
+            )
+        ).scalars().all()
+
+        # Prioritize validated relations first
+        relations.sort(key=lambda r: (0 if r.validation_status == "validated" else 1))
+        for rel in relations:
+            src = concept_by_id.get(rel.source_concept_id)
+            tgt = concept_by_id.get(rel.target_concept_id)
+            if not src or not tgt or src.id == tgt.id:
+                continue
+            phrase = _format_relation_phrase(rel.relation_type)
+            _add(
+                SuggestionItem(
+                    question=f"How does {src.title} {phrase} {tgt.title} according to your papers?",
+                    tag="Connected Concepts",
+                    source="library",
+                )
+            )
+
+    # 2. Concept deep-dive questions
+    for idx, c in enumerate(concepts):
+        if idx % 2 == 0:
+            q = f"What key findings and evidence do your papers report about {c.title}?"
+        else:
+            q = f"What are the main limitations or trade-offs of {c.title}?"
+        label = (c.concept_type or "Concept").replace("_", " ").title()
+        _add(SuggestionItem(question=q, tag=label, source="library"))
+
+    # 3. Document-level summary questions
+    for doc in docs:
+        short_title = _truncate_words(doc.title, 74)
+        _add(
+            SuggestionItem(
+                question=f'What are the main contributions and methodology in "{short_title}"?',
+                tag="Your Paper",
+                source="library",
+                paper_title=doc.title,
+            )
+        )
+
+    return candidates
+
+
+def _build_trending_suggestions(recent_docs: list) -> list[SuggestionItem]:
+    templates = [
+        'What are the key ideas and findings in "{title}"?',
+        'How does "{title}" advance recent research?',
+        'Summarize the methodology and limitations of "{title}".',
+        'What core problem does "{title}" address?',
+    ]
+    items: list[SuggestionItem] = []
+    seen_titles: set[str] = set()
+    for idx, doc in enumerate(recent_docs):
+        raw_title = re.sub(r"\s+", " ", (doc.title or "")).strip()
+        if not raw_title or raw_title.lower() in seen_titles:
+            continue
+        seen_titles.add(raw_title.lower())
+        short_title = _truncate_words(raw_title, 82)
+        tpl = templates[idx % len(templates)]
+        pub_iso = doc.published_at.isoformat() if doc.published_at else None
+        if doc.published_at:
+            tag = f"arXiv · {doc.published_at.strftime('%b %Y')}"
+        else:
+            tag = "Trending · arXiv"
+        arxiv_id = (doc.metadata or {}).get("arxiv_id") if isinstance(doc.metadata, dict) else None
+        items.append(
+            SuggestionItem(
+                question=tpl.format(title=short_title),
+                tag=tag,
+                source="trending_arxiv",
+                arxiv_id=arxiv_id,
+                paper_title=raw_title,
+                published_at=pub_iso,
+            )
+        )
+    return items
+
+
+@router.get("/suggestions", response_model=SuggestionsResponse)
+async def get_research_suggestions(
+    collection_id: Optional[uuid.UUID] = Query(default=None),
+    mode: Literal["auto", "library", "trending"] = Query(default="auto"),
+    refresh: bool = Query(default=False),
     db: AsyncSession = Depends(get_db),
+    user_ws: Optional[Tuple[User, Workspace]] = Depends(get_optional_user_and_workspace),
 ):
+    """
+    Returns dynamic suggested research questions.
+    - Unauthenticated users receive only public trending arXiv topics (never private library data).
+    - Authenticated users default to questions grounded in their own library/collection
+      and can switch to live trending arXiv topics.
+    """
+    library_items: list[SuggestionItem] = []
+    if user_ws is not None:
+        library_items = await _build_library_suggestions(
+            db=db,
+            user_id=user_ws[0].id,
+            collection_id=collection_id,
+        )
+
+    has_library = len(library_items) > 0
+
+    if mode == "library" or (mode == "auto" and has_library):
+        pool = list(library_items)
+        if refresh and len(pool) > 1:
+            random.shuffle(pool)
+        elif not refresh and len(pool) > 4:
+            # Ensure a diverse mix across tags (connected concepts, paper summary, concept deep-dives)
+            picked: list[SuggestionItem] = []
+            seen_tags: set[str] = set()
+            for tag_pref in ("Connected Concepts", "Your Paper"):
+                match = next((it for it in pool if it.tag == tag_pref and it not in picked), None)
+                if match:
+                    picked.append(match)
+                    seen_tags.add(match.tag)
+            for it in pool:
+                if len(picked) >= 4:
+                    break
+                if it not in picked and it.tag not in seen_tags:
+                    picked.append(it)
+                    seen_tags.add(it.tag)
+            for it in pool:
+                if len(picked) >= 4:
+                    break
+                if it not in picked:
+                    picked.append(it)
+            pool = picked
+        return SuggestionsResponse(
+            mode="library",
+            has_library_suggestions=has_library,
+            items=pool[:4],
+        )
+
+    recent_docs = await ArxivConnector().fetch_recent(max_results=16)
+    trending_pool = _build_trending_suggestions(recent_docs)
+    if not trending_pool:
+        return SuggestionsResponse(
+            mode="unavailable",
+            has_library_suggestions=has_library,
+            items=[],
+        )
+
+    if refresh and len(trending_pool) > 1:
+        random.shuffle(trending_pool)
+
+    return SuggestionsResponse(
+        mode="trending",
+        has_library_suggestions=has_library,
+        items=trending_pool[:4],
+    )
+
+
+class ResearchAskRequest(BaseModel):
+    question: str = Field(..., min_length=1, max_length=4000)
+    collection_id: Optional[uuid.UUID] = None
+    session_id: Optional[uuid.UUID] = None
+    enable_web_discovery: bool = False
+
+
+class CitationItem(BaseModel):
+    number: int
+    document_id: Optional[str] = None
+    document_title: str
+    authors: str = ""
+    page_number: int = 1
+    passage: str
+
+
+class KnowledgeEnrichmentInfo(BaseModel):
+    is_enriched: bool = False
+    activated_concepts: List[dict] = []
+    relations: List[dict] = []
+
+
+class DiagnosticsInfo(BaseModel):
+    chunks_retrieved: int = 0
+    okf_expanded_chunks: int = 0
+    retrieval_mode: str = "sqlite_hybrid_rrf"
+    retrieval_latency_ms: float = 0.0
+    synthesis_latency_ms: float = 0.0
+    total_latency_ms: float = 0.0
+    total_tokens: int = 0
+    web_fallback_used: bool = False
+
+
+class ResearchAskResponse(BaseModel):
+    session_id: uuid.UUID
+    message_id: uuid.UUID
+    answer: str
+    citations: List[CitationItem] = []
+    knowledge_enrichment: KnowledgeEnrichmentInfo = KnowledgeEnrichmentInfo()
+    diagnostics: DiagnosticsInfo = DiagnosticsInfo()
+
+
+@router.post("/ask", response_model=ResearchAskResponse)
+async def ask_research(
+    payload: ResearchAskRequest,
+    db: AsyncSession = Depends(get_db),
+    user_ws: Tuple[User, Workspace] = Depends(get_current_user_and_workspace),
+):
+    if not payload.question or not payload.question.strip():
+        raise HTTPException(status_code=400, detail="Research question cannot be empty.")
+
+    user_id = user_ws[0].id
+
+    # Verify ownership of optional collection_id and session_id
+    if payload.collection_id:
+        col = (
+            await db.execute(
+                select(Collection).where(Collection.id == payload.collection_id, Collection.user_id == user_id)
+            )
+        ).scalar_one_or_none()
+        if not col:
+            raise HTTPException(status_code=404, detail="Collection not found")
+
+    if payload.session_id:
+        sess = (
+            await db.execute(
+                select(ResearchSession).where(
+                    ResearchSession.id == payload.session_id,
+                    ResearchSession.user_id == user_id,
+                )
+            )
+        ).scalar_one_or_none()
+        if not sess:
+            raise HTTPException(status_code=404, detail="Research session not found")
+
     try:
-        req, rag_answer, okf_answer, hybrid_answer, sources, okf_bundle = await run_research_pipeline(
-            question=payload.question,
-            source_names=payload.sources,
+        result = await execute_unified_research(
+            question=payload.question.strip(),
+            user_id=user_id,
+            collection_id=payload.collection_id,
+            session_id=payload.session_id,
+            enable_web_discovery=payload.enable_web_discovery,
             db=db,
         )
-
-        source_responses = [
-            SourceResponse(
-                id=s.id,
-                connector=s.connector,
-                source_id=s.source_id,
-                title=s.title,
-                url=s.url,
-                snippet=s.snippet,
-                published_at=s.published_at,
-            )
-            for s in sources
-        ]
-
-        # Build concept graph response
-        nodes = [
-            ConceptGraphNode(
-                id=c.identifier,
-                label=c.title,
-                type=c.concept_type,
-                description=c.description,
-                confidence=c.confidence_score,
-                citations_count=len(c.provenance_source_ids) or 1,
-                tags=c.key_facts[:2],
-            )
-            for c in okf_bundle.concepts
-        ]
-
-        edges = []
-        for c in okf_bundle.concepts:
-            for r in c.relations:
-                edges.append(
-                    ConceptGraphEdge(
-                        source=r.source_identifier,
-                        target=r.target_identifier,
-                        label=r.relation_type.replace("_", " "),
-                        relation_type=r.relation_type,
-                        weight=r.weight,
-                    )
-                )
-
-        graph_response = ConceptGraphResponse(
-            nodes=nodes,
-            edges=edges,
-            total_concepts=len(nodes),
-            bundle_id=None,
-            git_commit_sha="git-snapshot",
-        )
-
-        return ResearchStatusResponse(
-            request_id=req.id,
-            status=req.status,
-            step=4,
-            step_label="Complete",
-            sources_count=len(source_responses),
-            rag_answer=rag_answer,
-            okf_answer=okf_answer,
-            hybrid_answer=hybrid_answer,
-            winner_pipeline="hybrid",
-            sources=source_responses,
-            concept_graph=graph_response,
-            git_commit_sha="git-snapshot",
-        )
+        return ResearchAskResponse(**result)
+    except HTTPException:
+        raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=f"Research query failed: {e}")
 
-@router.get("/{request_id}/status", response_model=ResearchStatusResponse)
-async def get_research_status(
-    request_id: uuid.UUID,
+
+@router.get("/sessions")
+async def list_research_sessions(
     db: AsyncSession = Depends(get_db),
+    user_ws: Tuple[User, Workspace] = Depends(get_current_user_and_workspace),
 ):
-    stmt = select(ResearchRequest).where(ResearchRequest.id == request_id)
-    res = await db.execute(stmt)
-    req = res.scalar_one_or_none()
-    if not req:
-        raise HTTPException(status_code=404, detail="Research request not found")
-
-    sources_stmt = select(Source).where(Source.research_request_id == request_id)
-    s_res = await db.execute(sources_stmt)
-    sources = s_res.scalars().all()
-
-    source_responses = [
-        SourceResponse(
-            id=s.id,
-            connector=s.connector,
-            source_id=s.source_id,
-            title=s.title,
-            url=s.url,
-            snippet=s.snippet,
-            published_at=s.published_at,
-        )
-        for s in sources
-    ]
-
-    # Fetch pipeline runs
-    p_stmt = select(PipelineRun).where(PipelineRun.research_request_id == request_id)
-    p_res = await db.execute(p_stmt)
-    runs = p_res.scalars().all()
-
-    rag_answer = None
-    okf_answer = None
-    hybrid_answer = None
-
-    for run in runs:
-        ans = PipelineAnswerResult(
-            pipeline_type=run.pipeline_type, # type: ignore
-            pipeline_name=run.pipeline_name,
-            answer=run.answer,
-            score=run.score,
-            latency_ms=run.latency_ms,
-            token_usage=run.token_usage,
-            model="qwen/qwen3.8-27b",
-            citations_count=len(run.citations),
-            strengths=run.strengths,
-            weaknesses=run.weaknesses,
-            winner=run.winner,
-        )
-        if run.pipeline_type == "rag":
-            rag_answer = RAGAnswer(
-                answer=run.answer,
-                score=run.score,
-                latency_ms=run.latency_ms,
-                token_usage=run.token_usage, # type: ignore
-                citations=run.citations, # type: ignore
+    user_id = user_ws[0].id
+    stmt = (
+        select(ResearchSession)
+        .where(ResearchSession.user_id == user_id)
+        .order_by(ResearchSession.updated_at.desc())
+    )
+    sessions = (await db.execute(stmt)).scalars().all()
+    output = []
+    for s in sessions:
+        last_msg = (
+            await db.execute(
+                select(ResearchMessage)
+                .where(ResearchMessage.session_id == s.id, ResearchMessage.role == "assistant")
+                .order_by(ResearchMessage.created_at.desc())
+                .limit(1)
             )
-        elif run.pipeline_type == "okf":
-            okf_answer = ans
-        elif run.pipeline_type == "hybrid":
-            hybrid_answer = ans
+        ).scalar_one_or_none()
 
-    return ResearchStatusResponse(
-        request_id=req.id,
-        status=req.status,
-        step=4 if req.status == "completed" else 2,
-        step_label="Complete" if req.status == "completed" else "Processing",
-        sources_count=len(source_responses),
-        rag_answer=rag_answer,
-        okf_answer=okf_answer,
-        hybrid_answer=hybrid_answer,
-        winner_pipeline="hybrid",
-        sources=source_responses,
-    )
+        output.append({
+            "id": str(s.id),
+            "title": s.title,
+            "collection_id": str(s.collection_id) if s.collection_id else None,
+            "created_at": s.created_at.isoformat(),
+            "updated_at": s.updated_at.isoformat(),
+            "answer_preview": last_msg.content[:160] + "..." if last_msg else "",
+            "citations_count": len(last_msg.citations) if last_msg and last_msg.citations else 0,
+        })
+    return output
 
-@router.get("/latest/graph", response_model=ConceptGraphResponse)
-async def get_latest_graph(
+
+@router.get("/sessions/{session_id}")
+async def get_research_session(
+    session_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
+    user_ws: Tuple[User, Workspace] = Depends(get_current_user_and_workspace),
 ):
-    """Returns the concept graph for the most recent research run with an OKF bundle."""
-    bundle_stmt = select(OKFBundle).order_by(OKFBundle.created_at.desc()).limit(1)
-    b_res = await db.execute(bundle_stmt)
-    bundle = b_res.scalar_one_or_none()
+    user_id = user_ws[0].id
+    stmt = select(ResearchSession).where(ResearchSession.id == session_id, ResearchSession.user_id == user_id)
+    session = (await db.execute(stmt)).scalar_one_or_none()
+    if not session:
+        raise HTTPException(status_code=404, detail="Research session not found")
 
-    if not bundle:
-        return ConceptGraphResponse(
-            nodes=[],
-            edges=[],
-            total_concepts=0,
-            bundle_id=None,
-            git_commit_sha=None,
-        )
-
-    # Fetch concepts and relations for this bundle
-    c_stmt = select(OKFConcept).where(OKFConcept.bundle_id == bundle.id)
-    c_res = await db.execute(c_stmt)
-    concepts = c_res.scalars().all()
-
-    r_stmt = select(OKFRelation).where(OKFRelation.bundle_id == bundle.id)
-    r_res = await db.execute(r_stmt)
-    relations = r_res.scalars().all()
-
-    nodes = [
-        ConceptGraphNode(
-            id=c.identifier,
-            label=c.title,
-            type=c.concept_type,
-            description=c.description,
-            confidence=c.confidence_score,
-            citations_count=len(c.provenance_sources) or 1,
-            tags=[],
-        )
-        for c in concepts
-    ]
-
-    edges = [
-        ConceptGraphEdge(
-            source=r.source_identifier,
-            target=r.target_identifier,
-            label=r.relation_type.replace("_", " "),
-            relation_type=r.relation_type,
-            weight=r.weight,
-        )
-        for r in relations
-    ]
-
-    return ConceptGraphResponse(
-        nodes=nodes,
-        edges=edges,
-        total_concepts=len(nodes),
-        bundle_id=bundle.id,
-        git_commit_sha=bundle.git_commit_sha,
+    msg_stmt = (
+        select(ResearchMessage)
+        .where(ResearchMessage.session_id == session_id)
+        .order_by(ResearchMessage.created_at.asc())
     )
-
-@router.get("/latest/compare")
-async def get_latest_comparison(
-    db: AsyncSession = Depends(get_db),
-):
-    """Returns side-by-side pipeline results for the most recent research run."""
-    req_stmt = select(ResearchRequest).where(ResearchRequest.status == "completed").order_by(ResearchRequest.created_at.desc()).limit(1)
-    r_res = await db.execute(req_stmt)
-    req = r_res.scalar_one_or_none()
-
-    if not req:
-        return {"question": "No completed research run yet", "runs": []}
-
-    runs_stmt = select(PipelineRun).where(PipelineRun.research_request_id == req.id)
-    runs_res = await db.execute(runs_stmt)
-    runs = runs_res.scalars().all()
+    messages = (await db.execute(msg_stmt)).scalars().all()
 
     return {
-        "request_id": str(req.id),
-        "question": req.question,
-        "runs": [
+        "id": str(session.id),
+        "title": session.title,
+        "collection_id": str(session.collection_id) if session.collection_id else None,
+        "created_at": session.created_at.isoformat(),
+        "messages": [
             {
-                "id": str(r.id),
-                "pipeline_type": r.pipeline_type,
-                "pipeline_name": r.pipeline_name,
-                "answer": r.answer,
-                "score": r.score,
-                "latency_ms": r.latency_ms,
-                "token_usage": r.token_usage,
-                "citations": r.citations,
-                "strengths": r.strengths,
-                "weaknesses": r.weaknesses,
-                "winner": r.winner,
+                "id": str(m.id),
+                "role": m.role,
+                "content": m.content,
+                "citations": m.citations,
+                "retrieval_metadata": m.retrieval_metadata,
+                "created_at": m.created_at.isoformat(),
             }
-            for r in runs
+            for m in messages
         ],
     }
 
-@router.get("/history")
-async def get_research_history(
-    limit: int = 25,
+
+@router.delete("/sessions/{session_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_research_session(
+    session_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
+    user_ws: Tuple[User, Workspace] = Depends(get_current_user_and_workspace),
 ):
-    stmt = (
-        select(ResearchRequest)
-        .order_by(ResearchRequest.created_at.desc())
-        .limit(limit)
-    )
-    res = await db.execute(stmt)
-    records = res.scalars().all()
+    user_id = user_ws[0].id
+    stmt = select(ResearchSession).where(ResearchSession.id == session_id, ResearchSession.user_id == user_id)
+    session = (await db.execute(stmt)).scalar_one_or_none()
+    if not session:
+        raise HTTPException(status_code=404, detail="Research session not found")
+    await db.delete(session)
+    await db.commit()
 
-    results = []
-    for r in records:
-        # Count sources
-        src_cnt_stmt = select(func.count(Source.id)).where(Source.research_request_id == r.id)
-        src_cnt = (await db.execute(src_cnt_stmt)).scalar_one()
 
-        # Find winning pipeline run
-        p_stmt = (
-            select(PipelineRun)
-            .where(PipelineRun.research_request_id == r.id)
-            .order_by(PipelineRun.winner.desc(), PipelineRun.score.desc())
-            .limit(1)
-        )
-        p_res = await db.execute(p_stmt)
-        winner_run = p_res.scalar_one_or_none()
-
-        winner_name = "Hybrid"
-        winner_color = "#10b981"
-        score = 92.0
-        if winner_run:
-            if winner_run.pipeline_type == "rag":
-                winner_name = "RAG"
-                winner_color = "#38bdf8"
-            elif winner_run.pipeline_type == "okf":
-                winner_name = "OKF"
-                winner_color = "#a855f7"
-            score = winner_run.score or 88.0
-
-        results.append({
-            "id": str(r.id),
-            "question": r.question,
-            "status": r.status,
-            "date": r.created_at.strftime("%b %d, %Y, %I:%M %p") if r.created_at else "Recently",
-            "winner": winner_name,
-            "winnerColor": winner_color,
-            "score": round(score),
-            "sourcesCount": src_cnt or 6,
-            "created_at": r.created_at.isoformat() if r.created_at else None,
-        })
-
-    return results
-
+@router.get("/history")
+async def get_history_backward_compatible(
+    db: AsyncSession = Depends(get_db),
+    user_ws: Tuple[User, Workspace] = Depends(get_current_user_and_workspace),
+):
+    return await list_research_sessions(db=db, user_ws=user_ws)

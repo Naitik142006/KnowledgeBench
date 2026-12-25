@@ -11,7 +11,8 @@ _RATE_LIMIT_BUCKET: Dict[str, list[float]] = {}
 WINDOW_SECONDS = 60
 MAX_REQUESTS_PER_WINDOW = 60
 
-def check_rate_limit(client_id: str) -> bool:
+def check_rate_limit(client_id: str, max_requests: int | None = None) -> bool:
+    limit = max_requests if max_requests is not None else settings.rate_limit_per_minute
     now = time.time()
     if client_id not in _RATE_LIMIT_BUCKET:
         _RATE_LIMIT_BUCKET[client_id] = []
@@ -21,7 +22,7 @@ def check_rate_limit(client_id: str) -> bool:
         t for t in _RATE_LIMIT_BUCKET[client_id] if now - t < WINDOW_SECONDS
     ]
 
-    if len(_RATE_LIMIT_BUCKET[client_id]) >= MAX_REQUESTS_PER_WINDOW:
+    if len(_RATE_LIMIT_BUCKET[client_id]) >= limit:
         return False
 
     _RATE_LIMIT_BUCKET[client_id].append(now)

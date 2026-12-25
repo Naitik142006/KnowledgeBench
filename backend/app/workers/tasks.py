@@ -1,18 +1,19 @@
 import asyncio
 import uuid
-from datetime import datetime, timezone
-from sqlalchemy import select
+from celery.exceptions import SoftTimeLimitExceeded
 from celery.utils.log import get_task_logger
+from sqlalchemy import select
 
-from app.workers.celery_app import celery_app
 from app.db.database import AsyncSessionLocal
-from app.db.models.automation import Schedule
-from app.services.automation.orchestrator import AutomationOrchestrator
+from app.db.models.library import Document
+from app.services.ingestion.pipeline import process_document_ingestion
+from app.services.ingestion.storage import get_storage_backend
+from app.workers.celery_app import celery_app
 
 logger = get_task_logger(__name__)
 
-def run_async(coro):
-    """Utility to run an async coroutine inside a synchronous Celery worker."""
+
+def _run_async(coro):
     try:
         loop = asyncio.get_event_loop()
     except RuntimeError:
@@ -23,61 +24,59 @@ def run_async(coro):
         return new_loop.run_until_complete(coro)
     return loop.run_until_complete(coro)
 
-@celery_app.task(bind=True, max_retries=3, default_retry_delay=60)
-def run_schedule_refresh_task(self, schedule_id_str: str):
-    """
-    Celery task that executes an automated source refresh, incremental indexing,
-    and regression check for a single schedule.
-    """
-    logger.info(f"Starting Celery background refresh for schedule: {schedule_id_str}")
-    schedule_id = uuid.UUID(schedule_id_str)
 
-    async def _do_work():
-        async with AsyncSessionLocal() as session:
-            orchestrator = AutomationOrchestrator(session)
-            job_run = await orchestrator.execute_schedule(schedule_id)
+async def _mark_document_error(doc_id: uuid.UUID, message: str):
+    async with AsyncSessionLocal() as db:
+        doc = (await db.execute(select(Document).where(Document.id == doc_id))).scalar_one_or_none()
+        if doc:
+            doc.processing_status = "error"
+            doc.error_message = message
+            await db.commit()
+
+
+@celery_app.task(
+    bind=True,
+    autoretry_for=(ConnectionError, TimeoutError, OSError),
+    retry_backoff=True,
+    retry_backoff_max=120,
+    max_retries=3,
+)
+def ingest_document_task(
+    self,
+    document_id_str: str,
+    filename: str,
+    storage_path: str | None = None,
+    inline_text: str | None = None,
+):
+    """Durable Celery task for document ingestion (extraction, chunking, embeddings, OKF)."""
+    doc_id = uuid.UUID(document_id_str)
+    if inline_text is not None:
+        file_bytes = inline_text.encode("utf-8")
+    elif storage_path:
+        storage = get_storage_backend()
+        file_bytes = storage.read_bytes(storage_path)
+    else:
+        raise ValueError("Either storage_path or inline_text must be provided.")
+
+    logger.info(f"celery_ingest_start doc_id={document_id_str} filename={filename}")
+
+    async def _execute():
+        async with AsyncSessionLocal() as db:
+            doc = await process_document_ingestion(
+                document_id=doc_id,
+                file_bytes=file_bytes,
+                filename=filename,
+                db=db,
+            )
             return {
-                "job_run_id": str(job_run.id),
-                "status": job_run.status,
-                "sources_checked": job_run.sources_checked,
-                "sources_updated": job_run.sources_updated,
-                "sources_skipped": job_run.sources_skipped,
-                "concepts_extracted": job_run.concepts_extracted,
-                "duration_ms": job_run.duration_ms,
+                "document_id": document_id_str,
+                "status": doc.processing_status if doc else "missing",
+                "chunk_count": doc.chunk_count if doc else 0,
             }
 
     try:
-        result = run_async(_do_work())
-        logger.info(f"Successfully completed schedule refresh: {result}")
-        return result
-    except Exception as exc:
-        logger.error(f"Error in run_schedule_refresh_task: {exc}", exc_info=True)
-        raise self.retry(exc=exc)
-
-@celery_app.task
-def check_and_run_due_schedules_task():
-    """
-    Periodic task triggered by Celery Beat: finds all active schedules
-    whose next_run_at <= now, and enqueues run_schedule_refresh_task for each.
-    """
-    logger.info("Checking for due schedules...")
-
-    async def _find_due():
-        now = datetime.now(timezone.utc)
-        async with AsyncSessionLocal() as session:
-            stmt = select(Schedule.id).where(
-                Schedule.is_active.is_(True),
-                (Schedule.next_run_at <= now) | (Schedule.next_run_at.is_(None))
-            )
-            res = await session.execute(stmt)
-            return [str(sid) for sid in res.scalars().all()]
-
-    due_schedule_ids = run_async(_find_due())
-    logger.info(f"Found {len(due_schedule_ids)} due schedules to run.")
-
-    dispatched = []
-    for sid in due_schedule_ids:
-        run_schedule_refresh_task.delay(sid)
-        dispatched.append(sid)
-
-    return {"dispatched_schedules": dispatched, "count": len(dispatched)}
+        return _run_async(_execute())
+    except SoftTimeLimitExceeded:
+        logger.error(f"celery_ingest_soft_timeout doc_id={document_id_str}")
+        _run_async(_mark_document_error(doc_id, "Document ingestion timed out. Please retry with a smaller file."))
+        raise

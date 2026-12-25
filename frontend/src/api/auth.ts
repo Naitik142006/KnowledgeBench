@@ -22,7 +22,13 @@ export interface AuthResponse {
 
 const TOKEN_KEY = "kb_access_token";
 
+const apiBase = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "");
+if (apiBase) {
+  axios.defaults.baseURL = apiBase;
+}
+
 // Initialize axios interceptor to attach bearer token
+
 axios.interceptors.request.use((config) => {
   const token = localStorage.getItem(TOKEN_KEY);
   if (token && config.headers) {
@@ -63,17 +69,16 @@ export const registerUser = async (
   return res.data;
 };
 
-export const demoLoginUser = async (): Promise<AuthResponse> => {
-  const res = await axios.post<AuthResponse>("/api/auth/demo-login");
-  storeToken(res.data.access_token);
-  return res.data;
-};
-
 export const fetchCurrentProfile = async (): Promise<AuthResponse | null> => {
+  const token = getStoredToken();
+  if (!token) {
+    return null;
+  }
   try {
     const res = await axios.get<AuthResponse>("/api/auth/me");
     return res.data;
   } catch (err) {
+    removeStoredToken();
     return null;
   }
 };

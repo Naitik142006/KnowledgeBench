@@ -1,27 +1,128 @@
-import React, { useState, useEffect } from "react";
-import { NavLink } from "react-router-dom";
-import { fetchCurrentProfile, removeStoredToken, type AuthResponse } from "../../api/auth";
-import AuthModal from "../Common/AuthModal";
+import React, { useState, useEffect, useRef } from "react";
+import { NavLink, useLocation } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
+import { useAuthStore } from "../../store/useAuthStore";
+import { dropdownVariants } from "../../animations/variants";
+
+interface NavItemConfig {
+  to: string;
+  label: string;
+  end?: boolean;
+  icon: (active: boolean) => React.ReactNode;
+}
+
+const navItems: NavItemConfig[] = [
+  {
+    to: "/",
+    label: "Research",
+    end: true,
+    icon: (active) => (
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke={active ? "#38bdf8" : "currentColor"}
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+    ),
+  },
+  {
+    to: "/library",
+    label: "My Library",
+    icon: (active) => (
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke={active ? "#38bdf8" : "currentColor"}
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+      </svg>
+    ),
+  },
+  {
+    to: "/explorer",
+    label: "Knowledge Explorer",
+    icon: (active) => (
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke={active ? "#38bdf8" : "currentColor"}
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+      </svg>
+    ),
+  },
+  {
+    to: "/history",
+    label: "Research History",
+    icon: (active) => (
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke={active ? "#38bdf8" : "currentColor"}
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+        <line x1="16" y1="13" x2="8" y2="13"></line>
+        <line x1="16" y1="17" x2="8" y2="17"></line>
+        <polyline points="10 9 9 9 8 9"></polyline>
+      </svg>
+    ),
+  },
+];
 
 export const Sidebar: React.FC = () => {
-  const [profile, setProfile] = useState<AuthResponse | null>(null);
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const user = useAuthStore((s) => s.user);
+  const workspace = useAuthStore((s) => s.workspace);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const openAuthModal = useAuthStore((s) => s.openAuthModal);
+  const logout = useAuthStore((s) => s.logout);
+  const location = useLocation();
+
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const profileMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    fetchCurrentProfile().then((data) => {
-      if (data) setProfile(data);
-    });
+    const handleClickOutside = (e: MouseEvent) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(e.target as Node)) {
+        setIsProfileMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   const handleSignOut = () => {
-    removeStoredToken();
-    setProfile(null);
+    logout();
     setIsProfileMenuOpen(false);
   };
 
-  const displayName = profile?.user?.email?.split("@")[0] || "Naitik Gupta";
-  const initialLetter = displayName.charAt(0).toUpperCase() || "N";
+  const displayName = isAuthenticated && user ? user.email.split("@")[0] : "Guest Explorer";
+  const initialLetter = isAuthenticated && user ? user.email.charAt(0).toUpperCase() : "G";
 
   return (
     <aside style={sidebarStyle}>
@@ -31,100 +132,104 @@ export const Sidebar: React.FC = () => {
 
       {/* Brand Header */}
       <div style={brandHeaderStyle}>
-        <div style={cubeLogoContainerStyle}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: "#38bdf8" }}>
+        <motion.div
+          whileHover={{ scale: 1.05, rotate: 3 }}
+          whileTap={{ scale: 0.95 }}
+          style={cubeLogoContainerStyle}
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            style={{ color: "#38bdf8" }}
+          >
             <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
             <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
             <line x1="12" y1="22.08" x2="12" y2="12"></line>
           </svg>
-        </div>
+        </motion.div>
         <div>
           <div style={brandTitleStyle}>KnowledgeBench</div>
-          <div style={brandTaglineStyle}>Research. Compare. Trust.</div>
+          <div style={brandTaglineStyle}>Research. Ground. Explore.</div>
         </div>
       </div>
 
       {/* Main Navigation */}
       <nav style={navGroupStyle}>
-        <NavLink
-          to="/"
-          end
-          className="sidebar-nav-link"
-          style={({ isActive }) => ({ ...navLinkStyle, ...(isActive ? activeNavLinkStyle : {}) })}
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          <span>Research</span>
-        </NavLink>
+        {navItems.map((item) => {
+          const isItemActive = item.end
+            ? location.pathname === item.to
+            : location.pathname.startsWith(item.to);
 
-        <NavLink
-          to="/comparison"
-          className="sidebar-nav-link"
-          style={({ isActive }) => ({ ...navLinkStyle, ...(isActive ? activeNavLinkStyle : {}) })}
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="2" y="3" width="6" height="18" rx="1"></rect>
-            <rect x="10" y="8" width="6" height="13" rx="1"></rect>
-            <rect x="18" y="5" width="6" height="16" rx="1"></rect>
-          </svg>
-          <span>Pipeline Comparison</span>
-        </NavLink>
+          return (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              className="sidebar-nav-link"
+              style={{
+                position: "relative",
+                display: "flex",
+                alignItems: "center",
+                gap: "11px",
+                padding: "9px 12px",
+                borderRadius: "9px",
+                fontSize: "0.85rem",
+                fontWeight: isItemActive ? 600 : 500,
+                color: isItemActive ? "#ffffff" : "#94a3b8",
+                textDecoration: "none",
+                transition: "color 0.15s ease",
+              }}
+            >
+              {isItemActive && (
+                <motion.div
+                  layoutId="sidebarActivePill"
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    borderRadius: "9px",
+                    background: "linear-gradient(135deg, rgba(29, 78, 216, 0.95), rgba(37, 99, 235, 0.85))",
+                    border: "1px solid rgba(56, 189, 248, 0.35)",
+                    boxShadow: "0 2px 12px rgba(29, 78, 216, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.15)",
+                    zIndex: 0,
+                  }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 420,
+                    damping: 32,
+                  }}
+                />
+              )}
 
-        <NavLink
-          to="/explorer"
-          className="sidebar-nav-link"
-          style={({ isActive }) => ({ ...navLinkStyle, ...(isActive ? activeNavLinkStyle : {}) })}
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-            <line x1="12" y1="22.08" x2="12" y2="12"></line>
-          </svg>
-          <span>Knowledge Explorer</span>
-        </NavLink>
+              <span
+                style={{
+                  position: "relative",
+                  zIndex: 1,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                {item.icon(isItemActive)}
+              </span>
 
-        <NavLink
-          to="/evaluation"
-          className="sidebar-nav-link"
-          style={({ isActive }) => ({ ...navLinkStyle, ...(isActive ? activeNavLinkStyle : {}) })}
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-            <line x1="3" y1="9" x2="21" y2="9"></line>
-            <line x1="9" y1="21" x2="9" y2="9"></line>
-          </svg>
-          <span>Evaluation Dashboard</span>
-        </NavLink>
-
-        <NavLink
-          to="/automation"
-          className="sidebar-nav-link"
-          style={({ isActive }) => ({ ...navLinkStyle, ...(isActive ? activeNavLinkStyle : {}) })}
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-            <line x1="8" y1="21" x2="16" y2="21"></line>
-            <line x1="12" y1="17" x2="12" y2="21"></line>
-          </svg>
-          <span>Automation Center</span>
-        </NavLink>
-
-        <NavLink
-          to="/history"
-          className="sidebar-nav-link"
-          style={({ isActive }) => ({ ...navLinkStyle, ...(isActive ? activeNavLinkStyle : {}) })}
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-            <polyline points="14 2 14 8 20 8"></polyline>
-            <line x1="16" y1="13" x2="8" y2="13"></line>
-            <line x1="16" y1="17" x2="8" y2="17"></line>
-            <polyline points="10 9 9 9 8 9"></polyline>
-          </svg>
-          <span>Research History</span>
-        </NavLink>
+              <span
+                style={{
+                  position: "relative",
+                  zIndex: 1,
+                  letterSpacing: "0.01em",
+                }}
+              >
+                {item.label}
+              </span>
+            </NavLink>
+          );
+        })}
       </nav>
 
       {/* Bottom Section: Settings & User Profile */}
@@ -132,24 +237,89 @@ export const Sidebar: React.FC = () => {
         <NavLink
           to="/settings"
           className="sidebar-nav-link"
-          style={({ isActive }) => ({ ...navLinkStyle, ...(isActive ? activeNavLinkStyle : {}) })}
+          style={({ isActive }) => ({
+            position: "relative",
+            display: "flex",
+            alignItems: "center",
+            gap: "11px",
+            padding: "9px 12px",
+            borderRadius: "9px",
+            fontSize: "0.85rem",
+            fontWeight: isActive ? 600 : 500,
+            color: isActive ? "#ffffff" : "#94a3b8",
+            textDecoration: "none",
+            transition: "color 0.15s ease",
+          })}
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-          </svg>
-          <span>Settings</span>
+          {location.pathname === "/settings" && (
+            <motion.div
+              layoutId="sidebarActivePill"
+              style={{
+                position: "absolute",
+                inset: 0,
+                borderRadius: "9px",
+                background: "linear-gradient(135deg, rgba(29, 78, 216, 0.95), rgba(37, 99, 235, 0.85))",
+                border: "1px solid rgba(56, 189, 248, 0.35)",
+                boxShadow: "0 2px 12px rgba(29, 78, 216, 0.4)",
+                zIndex: 0,
+              }}
+              transition={{
+                type: "spring",
+                stiffness: 420,
+                damping: 32,
+              }}
+            />
+          )}
+          <span style={{ position: "relative", zIndex: 1, display: "flex", alignItems: "center" }}>
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke={location.pathname === "/settings" ? "#38bdf8" : "currentColor"}
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </span>
+          <span style={{ position: "relative", zIndex: 1 }}>Settings</span>
         </NavLink>
 
         {/* User Profile Row */}
-        <div style={{ position: "relative" }}>
-          <button
+        <div style={{ position: "relative" }} ref={profileMenuRef}>
+          <motion.button
+            whileTap={{ scale: 0.98 }}
             onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
-            style={userProfileBtnStyle}
+            style={{
+              ...userProfileBtnStyle,
+              borderColor: isAuthenticated ? "rgba(56, 189, 248, 0.25)" : "#1e293b",
+            }}
           >
-            <div style={avatarStyle}>{initialLetter}</div>
+            <div
+              style={{
+                ...avatarStyle,
+                background: isAuthenticated
+                  ? "linear-gradient(135deg, #0284c7 0%, #0369a1 100%)"
+                  : "#1e293b",
+                color: isAuthenticated ? "#ffffff" : "#94a3b8",
+              }}
+            >
+              {initialLetter}
+            </div>
             <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
               <div style={userNameStyle}>{displayName}</div>
+              <div
+                style={{
+                  fontSize: "0.68rem",
+                  color: isAuthenticated ? "#38bdf8" : "#64748b",
+                  marginTop: "1px",
+                }}
+              >
+                {isAuthenticated ? workspace?.name || "Workspace Active" : "Progress not saved"}
+              </div>
             </div>
             <svg
               width="14"
@@ -160,55 +330,93 @@ export const Sidebar: React.FC = () => {
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
-              style={{ color: "#64748b", transition: "transform 0.2s ease", transform: isProfileMenuOpen ? "rotate(180deg)" : "none" }}
+              style={{
+                color: "#64748b",
+                transition: "transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)",
+                transform: isProfileMenuOpen ? "rotate(180deg)" : "none",
+              }}
             >
               <polyline points="6 9 12 15 18 9"></polyline>
             </svg>
-          </button>
+          </motion.button>
 
-          {/* Profile Dropdown Popover */}
-          {isProfileMenuOpen && (
-            <div style={profileDropdownStyle}>
-              {profile ? (
-                <>
-                  <div style={{ padding: "8px 12px", borderBottom: "1px solid #1e293b" }}>
-                    <div style={{ fontSize: "0.82rem", fontWeight: 600, color: "#f8fafc" }}>
-                      {profile.user.email}
+          {/* Profile Dropdown Popover with AnimatePresence */}
+          <AnimatePresence>
+            {isProfileMenuOpen && (
+              <motion.div
+                variants={dropdownVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                style={profileDropdownStyle}
+              >
+                {isAuthenticated && user ? (
+                  <>
+                    <div style={{ padding: "10px 12px", borderBottom: "1px solid #1e293b" }}>
+                      <div style={{ fontSize: "0.82rem", fontWeight: 600, color: "#f8fafc" }}>
+                        {user.email}
+                      </div>
+                      <div style={{ fontSize: "0.72rem", color: "#38bdf8", marginTop: "2px" }}>
+                        ✓ {workspace?.name || "Personal Workspace"} (Saving Enabled)
+                      </div>
                     </div>
-                    <div style={{ fontSize: "0.72rem", color: "#38bdf8", marginTop: "2px" }}>
-                      {profile.workspace?.name || "Personal Workspace"}
+                    <button
+                      onClick={handleSignOut}
+                      className="motion-pressable"
+                      style={dropdownItemDestructiveStyle}
+                    >
+                      Sign Out
+                    </button>
+                  </>
+                ) : (
+                  <div style={{ padding: "10px 12px" }}>
+                    <div
+                      style={{
+                        fontSize: "0.78rem",
+                        fontWeight: 600,
+                        color: "#f8fafc",
+                        marginBottom: "4px",
+                      }}
+                    >
+                      Guest Mode
                     </div>
+                    <div
+                      style={{
+                        fontSize: "0.72rem",
+                        color: "#94a3b8",
+                        lineHeight: 1.35,
+                        marginBottom: "10px",
+                      }}
+                    >
+                      Sign in to upload papers, explore your private knowledge graph, and run cited
+                      research queries.
+                    </div>
+                    <button
+                      onClick={() => {
+                        openAuthModal("login");
+                        setIsProfileMenuOpen(false);
+                      }}
+                      className="motion-pressable"
+                      style={{
+                        ...dropdownItemStyle,
+                        background: "linear-gradient(135deg, #0284c7 0%, #0369a1 100%)",
+                        color: "#ffffff",
+                        borderRadius: "6px",
+                        fontWeight: 600,
+                        justifyContent: "center",
+                        textAlign: "center",
+                        padding: "8px 10px",
+                      }}
+                    >
+                      🔑 Sign In / Register
+                    </button>
                   </div>
-                  <button
-                    onClick={handleSignOut}
-                    style={dropdownItemDestructiveStyle}
-                  >
-                    Sign Out
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button
-                    onClick={() => {
-                      setIsAuthModalOpen(true);
-                      setIsProfileMenuOpen(false);
-                    }}
-                    style={dropdownItemStyle}
-                  >
-                    Sign In / Register
-                  </button>
-                </>
-              )}
-            </div>
-          )}
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
-
-      <AuthModal
-        isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
-        onSuccess={(auth) => setProfile(auth)}
-      />
     </aside>
   );
 };
@@ -235,7 +443,8 @@ const ambientGlowStyle: React.CSSProperties = {
   left: "-40px",
   width: "260px",
   height: "260px",
-  background: "radial-gradient(circle, rgba(37, 99, 235, 0.22) 0%, rgba(56, 189, 248, 0.08) 50%, transparent 75%)",
+  background:
+    "radial-gradient(circle, rgba(37, 99, 235, 0.22) 0%, rgba(56, 189, 248, 0.08) 50%, transparent 75%)",
   pointerEvents: "none",
   zIndex: 0,
 };
@@ -270,6 +479,7 @@ const cubeLogoContainerStyle: React.CSSProperties = {
   alignItems: "center",
   justifyContent: "center",
   boxShadow: "0 0 14px rgba(56, 189, 248, 0.2)",
+  cursor: "pointer",
 };
 
 const brandTitleStyle: React.CSSProperties = {
@@ -293,26 +503,6 @@ const navGroupStyle: React.CSSProperties = {
   gap: "3px",
   position: "relative",
   zIndex: 1,
-};
-
-const navLinkStyle: React.CSSProperties = {
-  display: "flex",
-  alignItems: "center",
-  gap: "11px",
-  padding: "9px 12px",
-  borderRadius: "9px",
-  fontSize: "0.85rem",
-  fontWeight: 500,
-  color: "#94a3b8",
-  transition: "all 0.15s ease",
-  textDecoration: "none",
-};
-
-const activeNavLinkStyle: React.CSSProperties = {
-  color: "#ffffff",
-  background: "#1d4ed8",
-  fontWeight: 600,
-  boxShadow: "0 2px 10px rgba(29, 78, 216, 0.4)",
 };
 
 const bottomSectionStyle: React.CSSProperties = {

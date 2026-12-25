@@ -15,10 +15,6 @@ class Settings(BaseSettings):
     openai_embedding_model: str = "text-embedding-3-small"
     openai_embedding_dims: int = 1536
 
-    # Search
-    brave_api_key: str = ""
-    brave_search_count: int = 10
-
     # Database
     database_url: str = "postgresql+asyncpg://kb_user:kb_password@localhost:5432/knowledgebench"
 
@@ -26,11 +22,17 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
     celery_broker_url: str = "redis://localhost:6379/1"
     celery_result_backend: str = "redis://localhost:6379/2"
+    use_celery_worker: bool = False
+
+    # Storage
+    upload_storage_dir: str = "./uploads/storage"
 
     # Security
     secret_key: str = "knowledgebench-insecure-dev-secret-key-change-in-production"
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 1440
+    max_upload_size_mb: int = 20
+    rate_limit_per_minute: int = 60
 
     # Cost controls
     max_tokens_per_run: int = 8000
@@ -43,6 +45,16 @@ class Settings(BaseSettings):
     environment: str = "development"
     backend_cors_origins: str = "http://localhost:5173,http://localhost:3000"
     log_level: str = "INFO"
+
+    @property
+    def is_default_secret(self) -> bool:
+        val = (self.secret_key or "").strip()
+        insecure_values = {
+            "",
+            "knowledgebench-insecure-dev-secret-key-change-in-production",
+            "REPLACE_WITH_64_CHAR_RANDOM_HEX",
+        }
+        return val in insecure_values or len(val) < 32
 
 @lru_cache()
 def get_settings() -> Settings:

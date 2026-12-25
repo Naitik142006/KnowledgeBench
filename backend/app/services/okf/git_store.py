@@ -9,7 +9,7 @@ from app.services.okf.extractor import generate_concept_markdown
 def save_and_commit_okf_bundle(
     bundle_id: str,
     bundle_result: OKFBundleExtractionResult,
-) -> str:
+) -> str | None:
     """Writes OKF concepts as Markdown files with YAML frontmatter and commits to a local Git repository."""
     base_dir = Path(getattr(settings, "okf_bundles_dir", "./okf_bundles")).resolve()
     base_dir.mkdir(parents=True, exist_ok=True)
@@ -36,7 +36,8 @@ def save_and_commit_okf_bundle(
         f"## Concepts ({len(bundle_result.concepts)})\n\n"
     )
     for c in bundle_result.concepts:
-        index_content += f"- [{c.title}](./{c.identifier}.md) — *{c.concept_type}* (Confidence: {c.confidence_score * 100:.0f}%)\n"
+        conf_str = f" (Confidence: {c.confidence_score * 100:.0f}%)" if c.confidence_score is not None else ""
+        index_content += f"- [{c.title}](./{c.identifier}.md) — *{c.concept_type}*{conf_str}\n"
 
     index_path.write_text(index_content, encoding="utf-8")
 
@@ -56,5 +57,4 @@ def save_and_commit_okf_bundle(
         return commit_sha
     except Exception as e:
         logger.warning(f"okf_git_commit_failed: {e}")
-        # Return fallback pseudo SHA if git commit had no changes or error
-        return "git-local-snapshot"
+        return None

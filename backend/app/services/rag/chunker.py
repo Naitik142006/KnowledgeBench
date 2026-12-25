@@ -1,4 +1,5 @@
 import re
+from typing import List, Dict, Any
 
 try:
     import tiktoken
@@ -80,3 +81,21 @@ def chunk_text(text: str, chunk_size: int = 350, overlap: int = 50) -> list[dict
         })
 
     return chunks
+
+def chunk_document_pages(pages_data: List[Dict[str, Any]], chunk_size: int = 350, overlap: int = 50) -> List[Dict[str, Any]]:
+    """Chunks multi-page document while tracking page numbers for precise citation provenance."""
+    document_chunks = []
+    global_idx = 0
+    for page in pages_data:
+        p_num = page.get("page_number", 1)
+        raw_text = page.get("text", "")
+        p_chunks = chunk_text(raw_text, chunk_size=chunk_size, overlap=overlap)
+        for c in p_chunks:
+            document_chunks.append({
+                "chunk_index": global_idx,
+                "text": c["text"],
+                "token_count": c["token_count"],
+                "page_number": p_num
+            })
+            global_idx += 1
+    return document_chunks

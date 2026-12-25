@@ -1,4 +1,3 @@
-version: "3.9"
 services:
   db:
     image: pgvector/pgvector:pg15
@@ -38,11 +37,15 @@ services:
       REDIS_URL: redis://redis:6379/0
       CELERY_BROKER_URL: redis://redis:6379/1
       CELERY_RESULT_BACKEND: redis://redis:6379/2
+      USE_CELERY_WORKER: "true"
+      UPLOAD_STORAGE_DIR: /uploads/storage
+      OKF_BUNDLES_DIR: /okf_bundles
     env_file: .env
     ports:
       - "8000:8000"
     volumes:
       - ./backend:/app
+      - uploads_data:/uploads/storage
       - ./okf_bundles:/okf_bundles
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
@@ -58,20 +61,15 @@ services:
       REDIS_URL: redis://redis:6379/0
       CELERY_BROKER_URL: redis://redis:6379/1
       CELERY_RESULT_BACKEND: redis://redis:6379/2
+      USE_CELERY_WORKER: "true"
+      UPLOAD_STORAGE_DIR: /uploads/storage
+      OKF_BUNDLES_DIR: /okf_bundles
     env_file: .env
     volumes:
       - ./backend:/app
+      - uploads_data:/uploads/storage
       - ./okf_bundles:/okf_bundles
     command: celery -A app.workers.celery_app worker --loglevel=info
-
-  beat:
-    build: ./backend
-    depends_on:
-      - worker
-    env_file: .env
-    volumes:
-      - ./backend:/app
-    command: celery -A app.workers.celery_app beat --loglevel=info
 
   frontend:
     build: ./frontend
@@ -84,3 +82,4 @@ services:
 
 volumes:
   pgdata:
+  uploads_data:

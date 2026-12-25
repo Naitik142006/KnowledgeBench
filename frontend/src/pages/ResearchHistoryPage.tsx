@@ -1,213 +1,371 @@
 import React, { useState, useEffect } from "react";
-import axios from "axios";
-import CircularScore from "../components/Common/CircularScore";
+import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import { fetchSessions, deleteSession, fetchSessionDetail } from "../api/research";
+import type { SessionSummary } from "../api/research";
+import { useToast } from "../components/ui/ToastProvider";
+import { useAuthStore } from "../store/useAuthStore";
 
-interface HistoryRun {
-  id: string;
-  question: string;
-  date: string;
-  winner: "Hybrid" | "OKF" | "RAG";
-  winnerColor: string;
-  score: number;
-  sourcesCount: number;
+function stripMarkdownPreview(raw: string): string {
+  return (raw || "")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/\*\*(.*?)\*\*/g, "$1")
+    .replace(/\*(.*?)\*/g, "$1")
+    .replace(/`(.*?)`/g, "$1")
+    .replace(/^\s*[-*]\s+/gm, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 export const ResearchHistoryPage: React.FC = () => {
-  const [runs, setRuns] = useState<HistoryRun[]>([]);
+  const navigate = useNavigate();
+  const { showToast } = useToast();
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const isAuthLoading = useAuthStore((s) => s.isLoading);
+  const openAuthModal = useAuthStore((s) => s.openAuthModal);
+
+  const [sessions, setSessions] = useState<SessionSummary[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const loadHistory = async () => {
+    setLoading(true);
+    try {
+      const data = await fetchSessions();
+      setSessions(data);
+    } catch (err) {
+      console.error("Failed to load sessions:", err);
+      showToast({ type: "error", title: "Error", message: "Failed to load research history" });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const loadHistory = async () => {
-      try {
-        setLoading(true);
-        const res = await axios.get<HistoryRun[]>("/api/research/history");
-        setRuns(res.data);
-      } catch (err) {
-        console.error("Failed to load research history:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
+    if (isAuthLoading) return;
+    if (!isAuthenticated) {
+      setSessions([]);
+      setLoading(false);
+      return;
+    }
     loadHistory();
-  }, []);
+  }, [isAuthenticated, isAuthLoading]);
 
-  const filtered = runs.filter((r) =>
-    r.question.toLowerCase().includes(search.toLowerCase())
+  const handleDelete = async (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!confirm("Are you sure you want to delete this research session?")) return;
+    setDeletingId(id);
+    try {
+      await deleteSession(id);
+      setSessions((prev) => prev.filter((s) => s.id !== id));
+      showToast({ type: "success", title: "Deleted", message: "Research session deleted" });
+    } catch (err) {
+      console.error("Failed to delete session:", err);
+      showToast({ type: "error", title: "Error", message: "Failed to delete session" });
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const handleExport = async (id: string, title: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    try {
+      const detail = await fetchSessionDetail(id);
+      let md = `# Research Report: ${detail.title}\n*Conducted on KnowledgeBench*\n\n`;
+      (detail.messages || []).forEach((msg) => {
+        if (msg.role === "user") {
+          md += `### User Query\n${msg.content}\n\n`;
+        } else {
+          md += `### Verified Answer\n${msg.content}\n\n`;
+          if (msg.citations && msg.citations.length > 0) {
+            md += `#### Citations & Evidence:\n`;
+            msg.citations.forEach((c) => {
+              md += `- **[${c.number}]** *${c.document_title}* (p. ${c.page_number})\n  > "${c.passage}"\n\n`;
+            });
+          }
+        }
+      });
+      const blob = new Blob([md], { type: "text/markdown;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `research-session-${title.replace(/\s+/g, "_").slice(0, 30)}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast({ type: "success", title: "Exported", message: "Session exported as Markdown" });
+    } catch (err) {
+      console.error("Failed to export session:", err);
+      showToast({ type: "error", title: "Export Error", message: "Failed to export session" });
+    }
+  };
+
+  const filtered = sessions.filter((s) =>
+    s.title.toLowerCase().includes(search.toLowerCase()) ||
+    s.answer_preview.toLowerCase().includes(search.toLowerCase())
   );
 
+  if (!isAuthLoading && !isAuthenticated) {
+    return (
+      <div style={containerStyle}>
+        <div style={{ ...emptyCardStyle, margin: "60px auto" }}>
+          <div style={emptyIconStyle}>📜</div>
+          <h3 style={{ fontSize: "1.1rem", fontWeight: 600, color: "#f8fafc", margin: "12px 0 6px" }}>
+            Sign In to View Research History
+          </h3>
+          <p style={{ fontSize: "0.82rem", color: "#94a3b8", maxWidth: "420px", margin: "0 auto 20px" }}>
+            Your saved conversations and citations are private to your account.
+          </p>
+          <button onClick={() => openAuthModal("login")} style={newResearchBtnStyle}>
+            Sign In
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="page-enter" style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-      {/* Search Bar */}
-      <div className="motion-card" style={searchBarStyle}>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: "#64748b" }}>
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
+    <div style={containerStyle}>
+      {/* Compact Search & Actions Toolbar (title lives in TopHeader) */}
+      <div style={headerStyle}>
         <input
+          id="history-search"
+          name="historySearch"
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Filter past research questions..."
+          placeholder="Search past research topics..."
           style={searchInputStyle}
         />
+        <button
+          onClick={() => navigate("/")}
+          style={newResearchBtnStyle}
+        >
+          + New Query
+        </button>
       </div>
 
-      {loading && (
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: "60px", color: "#64748b", gap: "10px" }}>
-          <div className="spinner" style={{ width: "16px", height: "16px", borderWidth: "2px" }}></div>
-          <span>Loading historical research runs...</span>
-        </div>
-      )}
-
-      {/* History Cards */}
-      {!loading && runs.length === 0 && (
-        <div className="motion-card" style={{
-          textAlign: "center",
-          padding: "56px 24px",
-          color: "#94a3b8",
-          background: "#0d1527",
-          border: "1px solid #1e293b",
-          borderRadius: "16px",
-        }}>
-          <div style={{
-            width: "48px",
-            height: "48px",
-            borderRadius: "12px",
-            background: "rgba(56, 189, 248, 0.15)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            color: "#38bdf8",
-            margin: "0 auto 16px",
-          }}>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="10"></circle>
-              <polyline points="12 6 12 16 14"></polyline>
-            </svg>
+      {/* Main Content List */}
+      <div style={{ flex: 1, overflowY: "auto", padding: "24px 32px" }}>
+        {loading ? (
+          <div style={{ textAlign: "center", padding: "60px", color: "#64748b" }}>
+            Loading research history...
           </div>
-          <h3 style={{ fontSize: "1.2rem", fontWeight: 700, color: "#f8fafc", marginBottom: "8px" }}>
-            No Research History Yet
-          </h3>
-          <p style={{ fontSize: "0.85rem", color: "#94a3b8", maxWidth: "460px", margin: "0 auto 20px", lineHeight: 1.5 }}>
-            You haven't run any research queries yet. All past questions, winning pipelines, evaluation scores, and source citations will be tracked here in real-time.
-          </p>
-          <a
-            href="/"
-            className="motion-pressable"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "8px",
-              background: "linear-gradient(135deg, #38bdf8 0%, #0284c7 100%)",
-              color: "#ffffff",
-              padding: "10px 20px",
-              borderRadius: "8px",
-              fontSize: "0.86rem",
-              fontWeight: 600,
-              textDecoration: "none",
-            }}
-          >
-            <span>Start a Research Query</span>
-            <span>→</span>
-          </a>
-        </div>
-      )}
+        ) : filtered.length === 0 ? (
+          <div style={emptyCardStyle}>
+            <div style={emptyIconStyle}>📜</div>
+            <h3 style={{ fontSize: "1.1rem", fontWeight: 600, color: "#f8fafc", margin: "12px 0 6px" }}>
+              No Research Sessions Found
+            </h3>
+            <p style={{ fontSize: "0.82rem", color: "#94a3b8", maxWidth: "440px", margin: "0 auto 20px" }}>
+              {search
+                ? "No past research questions match your query."
+                : "You haven't conducted any research sessions yet. Head to the Research screen to ask questions."}
+            </p>
+            <button
+              onClick={() => navigate("/")}
+              style={newResearchBtnStyle}
+            >
+              Start Researching ➔
+            </button>
+          </div>
+        ) : (
+          <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+            {filtered.map((s) => (
+              <motion.div
+                key={s.id}
+                whileHover={{ scale: 1.005 }}
+                onClick={() => navigate(`/?session_id=${s.id}`)}
+                style={sessionCardStyle}
+              >
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px", marginBottom: "8px" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0, flex: 1 }}>
+                    <span style={topicIconStyle}>🔍</span>
+                    <h3 style={{ fontSize: "1.05rem", fontWeight: 700, color: "#f8fafc", margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={s.title}>
+                      {s.title}
+                    </h3>
+                  </div>
 
-      {/* Filtered History Cards */}
-      {!loading && runs.length > 0 && (
-        <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-          {filtered.map((item) => (
-            <div key={item.id} className="motion-card" style={historyCardStyle}>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" }}>
-                  <span style={{
-                    background: `${item.winnerColor}20`,
-                    color: item.winnerColor,
-                    border: `1px solid ${item.winnerColor}50`,
-                    borderRadius: "9999px",
-                    padding: "2px 10px",
-                    fontSize: "0.72rem",
-                    fontWeight: 600,
-                  }}>
-                    Winner: {item.winner}
-                  </span>
-                  <span style={{ fontSize: "0.74rem", color: "#64748b" }}>{item.date}</span>
-                  <span style={{ fontSize: "0.74rem", color: "#64748b" }}>• {item.sourcesCount} sources</span>
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                    <span style={citationPillStyle}>
+                      {s.citations_count} {s.citations_count === 1 ? "citation" : "citations"}
+                    </span>
+                    <span style={{ fontSize: "0.72rem", color: "#64748b" }}>
+                      {new Date(s.created_at).toLocaleDateString(undefined, {
+                        month: "short",
+                        day: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </span>
+                  </div>
                 </div>
-                <h4 style={{ fontSize: "0.95rem", fontWeight: 600, color: "#f8fafc", lineHeight: 1.4, margin: 0 }}>
-                  {item.question}
-                </h4>
-              </div>
 
-              <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
-                <CircularScore score={item.score} color={item.winnerColor} size={50} />
-                <a
-                  href={`/?q=${encodeURIComponent(item.question)}`}
-                  className="motion-pressable"
-                  style={viewRunBtnStyle}
-                >
-                  <span>Re-run</span>
-                  <span>→</span>
-                </a>
-              </div>
-            </div>
-          ))}
+                <p style={previewTextStyle}>
+                  {s.answer_preview
+                    ? `${stripMarkdownPreview(s.answer_preview).replace(/(\.\.\.|…)+$/g, "")}…`
+                    : "No answer preview available."}
+                </p>
 
-          {filtered.length === 0 && (
-            <div style={{ textAlign: "center", padding: "40px", color: "#64748b", background: "#0d1527", borderRadius: "12px" }}>
-              No research queries match your search filter "{search}".
-            </div>
-          )}
-        </div>
-      )}
+                <div style={cardFooterStyle}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigate(`/?session_id=${s.id}`);
+                      }}
+                      style={reopenBtnStyle}
+                    >
+                      Reopen Session ➔
+                    </button>
+                    <button
+                      onClick={(e) => handleExport(s.id, s.title, e)}
+                      style={actionBtnStyle}
+                      title="Download Markdown Report"
+                    >
+                      📥 Export
+                    </button>
+                  </div>
+
+                  <button
+                    onClick={(e) => handleDelete(s.id, e)}
+                    disabled={deletingId === s.id}
+                    style={deleteBtnStyle}
+                    title="Delete Session"
+                  >
+                    {deletingId === s.id ? "Deleting..." : "🗑 Delete"}
+                  </button>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 };
 
-const searchBarStyle: React.CSSProperties = {
+// Styles
+const containerStyle: React.CSSProperties = {
   display: "flex",
+  flexDirection: "column",
+  height: "100%",
+  background: "#080c14",
+  overflow: "hidden",
+};
+
+const headerStyle: React.CSSProperties = {
+  display: "flex",
+  justifyContent: "space-between",
   alignItems: "center",
-  gap: "10px",
-  background: "#0d1527",
-  border: "1px solid #1e293b",
-  borderRadius: "10px",
-  padding: "10px 16px",
+  padding: "12px 32px",
+  borderBottom: "1px solid #1e293b",
 };
 
 const searchInputStyle: React.CSSProperties = {
-  background: "transparent",
-  border: "none",
-  outline: "none",
+  background: "#0d1527",
+  border: "1px solid #1e293b",
+  borderRadius: "8px",
   color: "#f8fafc",
-  fontSize: "0.86rem",
-  width: "100%",
+  fontSize: "0.82rem",
+  padding: "8px 14px",
+  outline: "none",
+  width: "260px",
 };
 
-const historyCardStyle: React.CSSProperties = {
+const newResearchBtnStyle: React.CSSProperties = {
+  background: "linear-gradient(135deg, #0284c7 0%, #0369a1 100%)",
+  border: "1px solid rgba(56, 189, 248, 0.4)",
+  borderRadius: "8px",
+  color: "#ffffff",
+  fontSize: "0.82rem",
+  fontWeight: 600,
+  padding: "8px 16px",
+  cursor: "pointer",
+  boxShadow: "0 2px 8px rgba(2, 132, 199, 0.3)",
+};
+
+const sessionCardStyle: React.CSSProperties = {
+  background: "#0d1527",
+  border: "1px solid #1e293b",
+  borderRadius: "10px",
+  padding: "16px 20px",
+  cursor: "pointer",
+  transition: "all 0.15s ease",
+  boxShadow: "0 2px 8px rgba(0, 0, 0, 0.2)",
+};
+
+const topicIconStyle: React.CSSProperties = {
+  fontSize: "1rem",
+};
+
+const citationPillStyle: React.CSSProperties = {
+  fontSize: "0.72rem",
+  fontWeight: 600,
+  color: "#38bdf8",
+  background: "rgba(56, 189, 248, 0.1)",
+  border: "1px solid rgba(56, 189, 248, 0.25)",
+  borderRadius: "12px",
+  padding: "2px 8px",
+};
+
+const previewTextStyle: React.CSSProperties = {
+  fontSize: "0.82rem",
+  color: "#94a3b8",
+  lineHeight: "1.5",
+  margin: "6px 0 14px",
+};
+
+const cardFooterStyle: React.CSSProperties = {
+  display: "flex",
+  justifyContent: "space-between",
+  alignItems: "center",
+  paddingTop: "10px",
+  borderTop: "1px solid #1e293b",
+};
+
+const reopenBtnStyle: React.CSSProperties = {
+  background: "rgba(56, 189, 248, 0.15)",
+  border: "1px solid rgba(56, 189, 248, 0.3)",
+  borderRadius: "6px",
+  color: "#38bdf8",
+  fontSize: "0.75rem",
+  fontWeight: 600,
+  padding: "5px 10px",
+  cursor: "pointer",
+};
+
+const actionBtnStyle: React.CSSProperties = {
+  background: "rgba(255, 255, 255, 0.04)",
+  border: "1px solid #1e293b",
+  borderRadius: "6px",
+  color: "#94a3b8",
+  fontSize: "0.75rem",
+  padding: "5px 10px",
+  cursor: "pointer",
+};
+
+const deleteBtnStyle: React.CSSProperties = {
+  background: "transparent",
+  border: "none",
+  color: "#f87171",
+  fontSize: "0.75rem",
+  cursor: "pointer",
+  padding: "4px 8px",
+};
+
+const emptyCardStyle: React.CSSProperties = {
+  textAlign: "center",
+  padding: "60px 20px",
   background: "#0d1527",
   border: "1px solid #1e293b",
   borderRadius: "12px",
-  padding: "18px 22px",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "space-between",
-  gap: "18px",
+  maxWidth: "500px",
+  margin: "40px auto",
 };
 
-const viewRunBtnStyle: React.CSSProperties = {
-  display: "inline-flex",
-  alignItems: "center",
-  gap: "6px",
-  background: "#080c14",
-  border: "1px solid #1e293b",
-  borderRadius: "8px",
-  padding: "7px 14px",
-  color: "#38bdf8",
-  fontSize: "0.8rem",
-  fontWeight: 600,
-  textDecoration: "none",
-  cursor: "pointer",
+const emptyIconStyle: React.CSSProperties = {
+  fontSize: "2.5rem",
 };
 
 export default ResearchHistoryPage;

@@ -17,7 +17,6 @@ from app.core.auth import (
     get_password_hash,
     verify_password,
     create_access_token,
-    get_or_create_demo_user,
     get_current_user_and_workspace,
 )
 from app.core.logging import get_logger
@@ -76,8 +75,13 @@ async def login(payload: UserLoginRequest, db: AsyncSession = Depends(get_db)):
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    # Get primary workspace
-    ws_stmt = select(Workspace).where(Workspace.owner_id == user.id).order_by(Workspace.created_at)
+    # Get primary workspace (limit(1) prevents MultipleResultsFound if owner has >1 workspace)
+    ws_stmt = (
+        select(Workspace)
+        .where(Workspace.owner_id == user.id)
+        .order_by(Workspace.created_at)
+        .limit(1)
+    )
     ws_res = await db.execute(ws_stmt)
     workspace = ws_res.scalar_one_or_none()
     if not workspace:
@@ -90,20 +94,6 @@ async def login(payload: UserLoginRequest, db: AsyncSession = Depends(get_db)):
         data={"sub": str(user.id), "workspace_id": str(workspace.id), "email": user.email}
     )
 
-    return TokenResponse(
-        access_token=token,
-        token_type="bearer",
-        user=UserResponse.model_validate(user),
-        workspace=WorkspaceResponse.model_validate(workspace),
-    )
-
-@router.post("/demo-login", response_model=TokenResponse)
-async def demo_login(db: AsyncSession = Depends(get_db)):
-    """1-Click login endpoint for recruiters, reviewers, and local testing."""
-    user, workspace = await get_or_create_demo_user(db)
-    token = create_access_token(
-        data={"sub": str(user.id), "workspace_id": str(workspace.id), "email": user.email}
-    )
     return TokenResponse(
         access_token=token,
         token_type="bearer",

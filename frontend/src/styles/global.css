@@ -340,6 +340,54 @@ input, textarea, select {
   transform: scale(0.98);
 }
 
+/* Ambient Atmospheric Background */
+.ambient-background-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.ambient-light-bottom-left {
+  position: absolute;
+  bottom: -15%;
+  left: -10%;
+  width: 650px;
+  height: 650px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.05) 0%, rgba(30, 58, 138, 0.015) 50%, transparent 70%);
+  filter: blur(80px);
+  animation: ambientFloatSlow 24s ease-in-out infinite alternate;
+}
+
+.ambient-light-top-right {
+  position: absolute;
+  top: -12%;
+  right: -8%;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.035) 0%, rgba(59, 130, 246, 0.01) 50%, transparent 70%);
+  filter: blur(90px);
+  animation: ambientFloatSlow 28s ease-in-out 4s infinite alternate;
+}
+
+@keyframes ambientFloatSlow {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate(30px, -20px) scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-20px, 25px) scale(0.95);
+    opacity: 0.8;
+  }
+}
+
 /* Modal pop-in entrance */
 @keyframes modalPopIn {
   0% {
@@ -354,4 +402,18 @@ input, textarea, select {
 
 .modal-animate-in {
   animation: modalPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .ambient-light-bottom-left,
+  .ambient-light-top-right {
+    animation: none !important;
+  }
 }
