@@ -1,119 +1,114 @@
-# KnowledgeBench - Production Deployment Guide
+# KnowledgeBench — Production Deployment Guide
 
-This guide provides end-to-end instructions for deploying KnowledgeBench to production using either **Cloud PaaS (Vercel + Render/Railway + Supabase)** or **Self-Hosted Docker Compose**.
+End-to-end guide for deploying **KnowledgeBench** using either **Cloud PaaS (Vercel + Render/Railway + Supabase/Neon)** or **Self-Hosted Docker Compose**.
 
 ---
 
 ## 1. Architecture Overview
 
-- **Frontend**: Vite + React 18 SPA (Vanilla CSS, Glassmorphism, dynamic SVG charts, Cytoscape knowledge graphs).
-- **Backend API**: FastAPI (Python 3.11/3.13), Uvicorn ASGI server.
-- **Background Tasks**: Celery Worker & Beat scheduler with Redis broker.
-- **Database**: PostgreSQL 15+ with `pgvector` extension enabled (e.g. Supabase, Neon, or Docker pgvector).
-- **LLM & Search APIs**: Groq (Qwen 2.5 72B / 3.8 27B / LLaMA 3.3 70B), Brave Search API.
+- **Frontend:** React 19 + TypeScript + Vite SPA (route-split chunks, SVG knowledge graph).
+- **Backend API:** FastAPI (Python 3.11/3.13) served by Uvicorn.
+- **Background Worker:** Celery worker with Redis broker (automatically falls back to FastAPI `BackgroundTasks` locally when `USE_CELERY_WORKER=false`).
+- **Database:** PostgreSQL 15+ with `pgvector` extension enabled (`pgvector_fts_rrf` hybrid retrieval).
+- **Embeddings:** Local FastEmbed ONNX (`BAAI/bge-small-en-v1.5`, 384-d — no external embedding API key needed).
+- **LLM & Paper Discovery:** Groq Cloud (`qwen/qwen3.8-27b`, or OpenAI fallback) + public arXiv API (full PDF download with honest abstract-only fallback).
+- **File Storage:** `LocalStorageBackend` with a persistent disk/volume (`uploads_data`), or swap in an S3/R2/GCS adapter via `StorageBackend`.
 
 ---
 
-## 2. Environment Variables Checklist
+## 2. Required Environment Variables
 
-### Backend `.env`
+### Backend
 | Variable | Description | Example / Recommended |
 |---|---|---|
-| `ENVIRONMENT` | Environment name | `production` |
-| `DATABASE_URL` | Async PostgreSQL connection string | `postgresql+asyncpg://postgres:pass@db.xxx.supabase.co:5432/postgres` |
-| `REDIS_URL` | Redis instance for cache & Celery | `redis://default:pass@redis-host:6379/0` |
+| `ENVIRONMENT` | Runtime environment (`production` enforces non-default `SECRET_KEY`) | `production` |
+| `SECRET_KEY` | JWT signing key (≥ 32 chars) | `openssl rand -hex 32` |
+| `DATABASE_URL` | Async PostgreSQL connection string | `postgresql+asyncpg://user:pass@host:5432/knowledgebench` |
+| `REDIS_URL` | Redis URL (Celery + shared rate limiter) | `redis://default:pass@redis-host:6379/0` |
 | `CELERY_BROKER_URL` | Celery broker URL | `redis://default:pass@redis-host:6379/1` |
-| `CELERY_RESULT_BACKEND` | Celery results backend | `redis://default:pass@redis-host:6379/2` |
-| `GROQ_API_KEY` | Groq cloud API key | `gsk_...` |
-| `LLM_MODEL` | Groq model identifier | `qwen/qwen3.8-27b` or `llama-3.3-70b-versatile` |
-| `BRAVE_API_KEY` | Brave Search API key | `BSA...` |
-| `SECRET_KEY` | JWT signing secret | 64-char random hex string (`openssl rand -hex 32`) |
-| `BACKEND_CORS_ORIGINS` | Allowed frontend domains or `*` | `https://knowledgebench.vercel.app,https://mycustomdomain.com` |
+| `CELERY_RESULT_BACKEND` | Celery result backend URL | `redis://default:pass@redis-host:6379/2` |
+| `USE_CELERY_WORKER` | Enable Celery worker dispatch | `true` |
+| `GROQ_API_KEY` | Groq API key | `gsk_...` |
+| `LLM_MODEL` | Synthesis & extraction model | `qwen/qwen3.8-27b` |
+| `LLM_MAX_TOKENS` | Max output tokens per answer (`850` fits Groq 1,000 OTPM cap) | `850` |
+| `OKF_MAX_TOKENS` | Max output tokens per extracted section | `850` |
+| `EMBEDDING_MODEL` | FastEmbed model | `BAAI/bge-small-en-v1.5` |
+| `EMBEDDING_DIMS` | Embedding dimension | `384` |
+| `UPLOAD_STORAGE_DIR` | Persistent directory for uploaded/imported PDFs | `/uploads/storage` |
+| `OKF_BUNDLES_DIR` | Directory for generated knowledge bundles | `/okf_bundles` |
+| `MAX_UPLOAD_SIZE_MB` | Upload & arXiv PDF size limit | `20` |
+| `RATE_LIMIT_PER_MINUTE` | Requests/min per user or IP | `60` |
+| `BACKEND_CORS_ORIGINS` | Comma-separated exact frontend origin(s) | `https://your-app.vercel.app` |
 | `LOG_LEVEL` | Logging verbosity | `INFO` |
 
-### Frontend `.env.production`
+> **Groq Rate-Limit Note:** On Groq's free/on-demand tier, `qwen/qwen3.8-27b` enforces `1,000 OTPM` (output tokens per minute). Keep `LLM_MAX_TOKENS=850` and `OKF_MAX_TOKENS=850` on that tier, or upgrade to a higher-OTPM tier / model before supporting concurrent users.
+
+### Frontend
 | Variable | Description | Example |
 |---|---|---|
-| `VITE_API_URL` | Public URL of the FastAPI backend | `https://knowledgebench-api.onrender.com` |
+| `VITE_API_URL` | Public URL of the deployed FastAPI backend | `https://knowledgebench-api.onrender.com` |
+| `VITE_API_PROXY_TARGET` | Dev/Compose proxy target only | `http://backend:8000` |
 
 ---
 
-## 3. Option A: Cloud Deployment (Recommended)
+## 3. Option A: Cloud PaaS (Vercel + Render/Railway + Supabase)
 
-### Step 1: Database (Supabase with pgvector)
-1. Create a project at [supabase.com](https://supabase.com).
-2. Go to **Database** -> **Extensions** -> Search for `vector` and enable `pgvector`.
-3. In Project Settings -> Database, copy the **URI Connection string** (Session or Transaction pooler, port 5432 or 6543).
-4. Format it with `postgresql+asyncpg://...` (e.g., replace `postgres://` with `postgresql+asyncpg://`).
+### Step 1: PostgreSQL with `pgvector` (Supabase / Neon)
+1. Provision a PostgreSQL 15+ database.
+2. Enable the `vector` extension (`CREATE EXTENSION IF NOT EXISTS vector;`).
+3. Use the `postgresql+asyncpg://...` URI format for `DATABASE_URL`.
 
-### Step 2: Backend API (Render or Railway)
-1. **Repository**: Link your GitHub repository.
-2. **Root Directory**: `backend`
-3. **Environment**: Python 3.11
-4. **Build Command**: `pip install -r requirements.txt`
-5. **Start Command**: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-6. Add all Backend environment variables from Section 2.
-7. Note down your public backend URL (e.g. `https://knowledgebench-api.onrender.com`).
+### Step 2: Backend API (Render / Railway)
+1. Root directory: `backend`
+2. Build command: `pip install -r requirements.txt`
+3. Release / pre-start command: `alembic upgrade head`
+4. Start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+5. Attach a **persistent disk** mounted at `/uploads/storage` (otherwise redeploys wipe uploaded PDFs) — or plug S3/R2 into `app/services/ingestion/storage.py`.
+6. Set all Backend env vars from Section 2.
 
-### Step 3: Background Worker & Scheduler (Optional for scheduled monitors)
-1. On Render/Railway, create a background worker service using the same repo.
-2. Worker Start Command: `celery -A app.workers.celery_app worker --loglevel=info`
-3. Beat Scheduler Start Command: `celery -A app.workers.celery_app beat --loglevel=info`
+### Step 3: Background Worker (Render / Railway)
+1. Use the same `backend` directory, env vars, and shared volume/storage.
+2. Start command: `celery -A app.workers.celery_app worker --loglevel=info`
+   *(No `beat` scheduler process is needed.)*
 
 ### Step 4: Frontend (Vercel)
-1. Import repository at [vercel.com](https://vercel.com).
-2. **Root Directory**: `frontend`
-3. **Framework Preset**: Vite
-4. **Build Command**: `npm run build`
-5. **Output Directory**: `dist`
-6. **Environment Variable**:
-   - `VITE_API_URL`: Your backend URL from Step 2 (e.g. `https://knowledgebench-api.onrender.com`).
-7. Deploy. `vercel.json` already handles SPA routing fallbacks.
+1. Root directory: `frontend`, Framework: **Vite**
+2. Build command: `npm run build`, Output directory: `dist`
+3. Set `VITE_API_URL` to your deployed backend URL.
+4. `frontend/vercel.json` already handles SPA route rewrites.
 
 ---
 
 ## 4. Option B: Self-Hosted Docker Compose
 
-Deploy the complete stack on a VPS (Ubuntu / Debian / Amazon Linux):
-
 ```bash
-# 1. Clone repository
 git clone https://github.com/your-username/KnowledgeBench.git
 cd KnowledgeBench
-
-# 2. Configure .env
-cp .env.example .env
-nano .env  # set GROQ_API_KEY, BRAVE_API_KEY, and a strong SECRET_KEY
-
-# 3. Launch full stack with Docker Compose
+cp .env.example .env  # set GROQ_API_KEY and a strong 64-char SECRET_KEY
 docker compose up -d --build
-
-# 4. Check status
+docker compose exec backend alembic upgrade head
 docker compose ps
-docker compose logs -f backend
 ```
 
-Services exposed:
-- **Frontend**: `http://<your-server-ip>:5173`
-- **Backend API**: `http://<your-server-ip>:8000/api/docs`
+Services: `db` (`pgvector/pgvector:pg15`), `redis` (`redis:7-alpine`), `backend` (`:8000`), `worker`, `frontend` (`:5173`, proxying `/api` to `http://backend:8000`).
 
 ---
 
 ## 5. Post-Deployment Verification
 
-1. **Health Check**:
-   ```bash
-   curl -s https://<your-backend-domain>/api/health | jq .
-   # Expected: {"status":"healthy","database":"connected","environment":"production"}
-   ```
-2. **Evaluation API**:
-   ```bash
-   curl -s https://<your-backend-domain>/api/evaluations/stats | jq .
-   ```
-3. **Frontend UI**:
-   - Open your deployed URL.
-   - Run a research query (e.g. "Transformer KV Cache").
-   - Open **Evaluations Dashboard**:
-     - Verify real-time trend line renders dynamically.
-     - Use **"Live Real-Time Pipeline Evaluation on Custom Input"** to grade custom queries live.
-   - Test Sign Up and Login with real user credentials (guest exploration works without authentication).
+```bash
+# Liveness
+curl -s https://<backend>/api/health
+# Expected: {"status":"ok","service":"knowledgebench-api"}
+
+# Readiness (DB connection + worker mode)
+curl -s https://<backend>/api/health/ready
+# Expected: {"status":"ready","database":{"connected":true,"dialect":"postgresql"},"worker_mode":"celery"}
+```
+
+Then walk through the UI:
+1. Guest view (`/`) shows live **Trending on arXiv** cards (no private data, no 401 errors on `/library`, `/explorer`, `/history`).
+2. Register an account, create a collection, upload a PDF/DOCX/TXT, and import one arXiv paper (verify `Full PDF` vs `Abstract only` badge).
+3. Wait for `Ready` in the header **Ingestion Activity** pill.
+4. Ask a multi-paper question + follow-up on `/`, click inline `[1]` citations, inspect **Sources** & **Connections**.
+5. Check **Knowledge Explorer** (`/explorer`) dynamic concept-type filter & curved graph labels, and **Research History** (`/history`) reopen/export.

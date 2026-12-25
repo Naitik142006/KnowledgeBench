@@ -1,14 +1,21 @@
-import React, { useEffect, useRef } from "react";
+import React, { Suspense, lazy, useEffect, useRef } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AnimatePresence } from "framer-motion";
 import Sidebar from "./components/Layout/Sidebar";
 import TopHeader from "./components/Layout/TopHeader";
-import ResearchPage from "./pages/ResearchPage";
-import LibraryPage from "./pages/LibraryPage";
-import KnowledgeExplorerPage from "./pages/KnowledgeExplorerPage";
-import ResearchHistoryPage from "./pages/ResearchHistoryPage";
-import SettingsPage from "./pages/SettingsPage";
+
+const ResearchPage = lazy(() => import("./pages/ResearchPage"));
+const LibraryPage = lazy(() => import("./pages/LibraryPage"));
+const KnowledgeExplorerPage = lazy(() => import("./pages/KnowledgeExplorerPage"));
+const ResearchHistoryPage = lazy(() => import("./pages/ResearchHistoryPage"));
+const SettingsPage = lazy(() => import("./pages/SettingsPage"));
+
+const RouteFallback: React.FC = () => (
+  <div style={{ padding: "48px 32px", textAlign: "center", color: "#64748b", fontSize: "0.85rem" }}>
+    Loading...
+  </div>
+);
 
 import { useAuthStore } from "./store/useAuthStore";
 import AuthModal from "./components/Common/AuthModal";
@@ -29,49 +36,51 @@ const AnimatedRoutes: React.FC = () => {
 
   return (
     <AnimatePresence mode="wait" initial={false}>
-      <Routes location={location} key={location.pathname}>
-        <Route
-          path="/"
-          element={
-            <PageTransition>
-              <ResearchPage />
-            </PageTransition>
-          }
-        />
-        <Route
-          path="/library"
-          element={
-            <PageTransition>
-              <LibraryPage />
-            </PageTransition>
-          }
-        />
-        <Route
-          path="/explorer"
-          element={
-            <PageTransition>
-              <KnowledgeExplorerPage />
-            </PageTransition>
-          }
-        />
-        <Route
-          path="/history"
-          element={
-            <PageTransition>
-              <ResearchHistoryPage />
-            </PageTransition>
-          }
-        />
-        <Route
-          path="/settings"
-          element={
-            <PageTransition>
-              <SettingsPage />
-            </PageTransition>
-          }
-        />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <Suspense fallback={<RouteFallback />}>
+        <Routes location={location} key={location.pathname}>
+          <Route
+            path="/"
+            element={
+              <PageTransition>
+                <ResearchPage />
+              </PageTransition>
+            }
+          />
+          <Route
+            path="/library"
+            element={
+              <PageTransition>
+                <LibraryPage />
+              </PageTransition>
+            }
+          />
+          <Route
+            path="/explorer"
+            element={
+              <PageTransition>
+                <KnowledgeExplorerPage />
+              </PageTransition>
+            }
+          />
+          <Route
+            path="/history"
+            element={
+              <PageTransition>
+                <ResearchHistoryPage />
+              </PageTransition>
+            }
+          />
+          <Route
+            path="/settings"
+            element={
+              <PageTransition>
+                <SettingsPage />
+              </PageTransition>
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
     </AnimatePresence>
   );
 };
