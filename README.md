@@ -24,7 +24,7 @@
 
 | Screen | Route | Highlights |
 | :--- | :--- | :--- |
-| **Research Workspace** | `/` | Collection selector, dynamic suggestions (**Your Library** + live **Trending on arXiv** with refresh), optional arXiv discovery fallback, multi-turn conversation thread with follow-up memory, clickable `[1]` citation badges, collapsible right drawer (**Sources** & **Connections**). |
+| **Research Workspace** | `/` | Collection selector, dynamic suggestions (**Your Library** + live **Trending on arXiv** with refresh), optional arXiv discovery fallback, multi-turn conversation thread with rolling summary + recent 6-message window, clickable `[1]` citation badges, collapsible right drawer (**Sources** & **Connections**). |
 | **My Library** | `/library` | 3 tabs: **Documents** (`.pdf`, `.docx`, `.txt` full-content upload with validation, status tracking, `Full PDF` vs `Abstract only` scope badges, reprocess/delete), **Discover Papers** (arXiv search & full-PDF import), **Collections**. |
 | **Knowledge Explorer** | `/explorer` | 2 views: **Knowledge Graph** (curved arrows, collision-free edge labels, dynamic concept-type filter) and **Concepts** catalog. |
 | **Research History** | `/history` | Saved multi-turn sessions, search, reopen session, Markdown export, delete. |

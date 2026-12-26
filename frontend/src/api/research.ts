@@ -53,6 +53,7 @@ export interface ResearchAskResponse {
   message_id: string;
   answer: string;
   citations: CitationItem[];
+  conversation_summary?: string | null;
   knowledge_enrichment: KnowledgeEnrichmentInfo;
   diagnostics: DiagnosticsInfo;
 }
@@ -65,6 +66,7 @@ export interface SessionSummary {
   updated_at: string;
   answer_preview: string;
   citations_count: number;
+  has_summary?: boolean;
 }
 
 export interface ChatMessage {
@@ -80,6 +82,7 @@ export interface SessionDetail {
   id: string;
   title: string;
   collection_id?: string;
+  conversation_summary?: string | null;
   created_at: string;
   messages: ChatMessage[];
 }

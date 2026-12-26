@@ -61,9 +61,9 @@
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/api/research/suggestions` | Optional auth. Query params: `collection_id?`, `mode=auto\|library\|trending`, `refresh=false`. Guests receive only public trending arXiv topics; authenticated users default to library-grounded questions. Returns `{ mode, has_library_suggestions, items[] }`. |
-| `POST` | `/api/research/ask` | `{ question, collection_id?, session_id?, enable_web_discovery=false }`. Runs hybrid RAG + precision-gated OKF enrichment + multi-turn LLM synthesis (last 6 turns). Returns `{ session_id, message_id, answer, citations[], knowledge_enrichment, diagnostics }`. |
-| `GET` | `/api/research/sessions` | List user's research sessions with previews and citation counts |
-| `GET` | `/api/research/sessions/{id}` | Fetch full multi-turn conversation and citations |
+| `POST` | `/api/research/ask` | `{ question, collection_id?, session_id?, enable_web_discovery=false }`. Runs hybrid RAG + precision-gated OKF enrichment + rolling summary + last 6 turns. Returns `{ session_id, message_id, answer, citations[], conversation_summary?, knowledge_enrichment, diagnostics }`. |
+| `GET` | `/api/research/sessions` | List user's research sessions with previews, citation counts, and `has_summary` flag |
+| `GET` | `/api/research/sessions/{id}` | Fetch full multi-turn conversation, citations, and `conversation_summary` |
 | `DELETE` | `/api/research/sessions/{id}` | Delete research session (`204`) |
 
 ---

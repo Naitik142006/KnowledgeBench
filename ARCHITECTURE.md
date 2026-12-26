@@ -95,7 +95,8 @@ flowchart TD
     Synth --> Verify["Strip Ungrounded [N] Citations & Return 900-char Excerpts"]
 ```
 
-- **Prompt-injection defense:** All retrieved text and OKF triples are wrapped inside `<source_evidence>` / `<okf_knowledge>` delimiters and explicitly treated as untrusted reference data.
+- **Prompt-injection defense:** All retrieved text, OKF triples, and rolling conversation summaries are wrapped inside `<source_evidence>` / `<okf_knowledge>` / `<earlier_conversation_summary>` delimiters and explicitly treated as untrusted reference data.
+- **Long-chat memory:** Keeps the last `SESSION_SUMMARY_WINDOW=6` messages verbatim (clipped to `1,200` chars) and incrementally summarizes older turns once `SESSION_SUMMARY_TRIGGER=4` accumulate, using the fast background `OKF_MODEL` (`SESSION_SUMMARY_MAX_TOKENS=300`, failure-isolated).
 - **Honest optional discovery:** If `< 2` library passages are retrieved and `enable_web_discovery=true`, public arXiv abstracts supplement the evidence pool.
 
 ---

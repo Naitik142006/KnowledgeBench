@@ -31,6 +31,8 @@ export const ResearchPage: React.FC = () => {
   const [question, setQuestion] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [lastAskResponse, setLastAskResponse] = useState<ResearchAskResponse | null>(null);
+  const [conversationSummary, setConversationSummary] = useState<string | null>(null);
+  const [isSummaryExpanded, setIsSummaryExpanded] = useState<boolean>(false);
 
   // Right Drawer States
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(true);
@@ -59,6 +61,8 @@ export const ResearchPage: React.FC = () => {
     setSessionId(null);
     setMessages([]);
     setLastAskResponse(null);
+    setConversationSummary(null);
+    setIsSummaryExpanded(false);
     setActiveDrawerMessageId(null);
     setActiveCitationHighlight(null);
     setDrawerTab("sources");
@@ -130,6 +134,8 @@ export const ResearchPage: React.FC = () => {
           const lastAsst = [...loaded].reverse().find((m) => m.role === "assistant");
           setActiveDrawerMessageId(lastAsst?.id ?? null);
           setLastAskResponse(null);
+          setConversationSummary(detail.conversation_summary || null);
+          setIsSummaryExpanded(false);
           if (detail.collection_id) setSelectedCollectionId(detail.collection_id);
         })
         .catch((err) => {
@@ -178,6 +184,9 @@ export const ResearchPage: React.FC = () => {
       setSessionId(resp.session_id);
       setLastAskResponse(resp);
       setActiveDrawerMessageId(resp.message_id);
+      if (resp.conversation_summary) {
+        setConversationSummary(resp.conversation_summary);
+      }
 
       const assistantMessage: ChatMessage = {
         id: resp.message_id,
@@ -458,7 +467,7 @@ export const ResearchPage: React.FC = () => {
               <option value="">📚 All Library Documents</option>
               {collections.map((c) => (
                 <option key={c.id} value={c.id}>
-                  📁 {c.name} ({c.document_count} papers)
+                  📁 {c.name} ({c.document_count} {c.document_count === 1 ? "paper" : "papers"})
                 </option>
               ))}
             </select>
@@ -675,6 +684,28 @@ export const ResearchPage: React.FC = () => {
             </div>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
+              {conversationSummary && (
+                <div style={summaryCardStyle}>
+                  <button
+                    type="button"
+                    onClick={() => setIsSummaryExpanded((v) => !v)}
+                    style={summaryToggleBtnStyle}
+                  >
+                    <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                      <span style={{ color: "#38bdf8" }}>📝</span>
+                      <span>Earlier Conversation Summary</span>
+                    </span>
+                    <span style={{ fontSize: "0.72rem", color: "#94a3b8" }}>
+                      {isSummaryExpanded ? "Hide ▲" : "Show ▼"}
+                    </span>
+                  </button>
+                  {isSummaryExpanded && (
+                    <div style={summaryBodyStyle}>
+                      {renderTextWithCitations(conversationSummary, "conversation-summary")}
+                    </div>
+                  )}
+                </div>
+              )}
               {messages.map((msg) => (
                 <div
                   key={msg.id}
@@ -1110,6 +1141,37 @@ const userBubbleStyle: React.CSSProperties = {
   border: "1px solid rgba(56, 189, 248, 0.3)",
   borderRadius: "12px",
   padding: "12px 16px",
+};
+
+const summaryCardStyle: React.CSSProperties = {
+  background: "rgba(13, 21, 39, 0.85)",
+  border: "1px solid rgba(56, 189, 248, 0.22)",
+  borderRadius: "10px",
+  overflow: "hidden",
+};
+
+const summaryToggleBtnStyle: React.CSSProperties = {
+  width: "100%",
+  display: "flex",
+  justifyContent: "space-between",
+  alignItems: "center",
+  padding: "10px 14px",
+  background: "transparent",
+  border: "none",
+  color: "#cbd5e1",
+  fontSize: "0.78rem",
+  fontWeight: 600,
+  cursor: "pointer",
+};
+
+const summaryBodyStyle: React.CSSProperties = {
+  padding: "0 14px 12px",
+  fontSize: "0.8rem",
+  color: "#94a3b8",
+  lineHeight: "1.6",
+  whiteSpace: "pre-wrap",
+  borderTop: "1px solid rgba(30, 41, 59, 0.7)",
+  paddingTop: "10px",
 };
 
 const assistantCardStyle: React.CSSProperties = {

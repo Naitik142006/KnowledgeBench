@@ -327,7 +327,7 @@ export const LibraryPage: React.FC = () => {
                 <option value="">📁 All Library Documents</option>
                 {collections.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.name} ({c.document_count} papers)
+                    {c.name} ({c.document_count} {c.document_count === 1 ? "paper" : "papers"})
                   </option>
                 ))}
               </select>

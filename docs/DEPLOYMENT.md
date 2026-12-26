@@ -38,6 +38,9 @@ End-to-end guide for deploying **KnowledgeBench** using either **Cloud PaaS (Ver
 | `OKF_MAX_TOKENS` | Max output tokens per extracted section | `750` |
 | `OKF_MAX_SECTIONS` | Evenly sampled full-span sections per paper during extraction | `3` |
 | `OKF_EXTRACTION_CONCURRENCY` | Max parallel background PDF extractions (prevents 429 bursts) | `1` |
+| `SESSION_SUMMARY_WINDOW` | Recent chat messages kept verbatim in follow-up context | `6` |
+| `SESSION_SUMMARY_TRIGGER` | Older messages required before refreshing rolling summary | `4` |
+| `SESSION_SUMMARY_MAX_TOKENS` | Max output tokens for rolling conversation summary | `300` |
 | `EMBEDDING_MODEL` | FastEmbed model | `BAAI/bge-small-en-v1.5` |
 | `EMBEDDING_DIMS` | Embedding dimension | `384` |
 | `UPLOAD_STORAGE_DIR` | Persistent directory for uploaded/imported PDFs | `/uploads/storage` |

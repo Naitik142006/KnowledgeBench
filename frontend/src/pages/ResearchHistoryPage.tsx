@@ -187,6 +187,22 @@ export const ResearchHistoryPage: React.FC = () => {
                   </div>
 
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                    {s.has_summary && (
+                      <span
+                        style={{
+                          fontSize: "0.68rem",
+                          fontWeight: 600,
+                          color: "#c084fc",
+                          background: "rgba(168, 85, 247, 0.12)",
+                          border: "1px solid rgba(168, 85, 247, 0.25)",
+                          borderRadius: "12px",
+                          padding: "2px 8px",
+                        }}
+                        title="Long conversation has an automatic rolling summary"
+                      >
+                        Summary
+                      </span>
+                    )}
                     <span style={citationPillStyle}>
                       {s.citations_count} {s.citations_count === 1 ? "citation" : "citations"}
                     </span>
@@ -203,7 +219,7 @@ export const ResearchHistoryPage: React.FC = () => {
 
                 <p style={previewTextStyle}>
                   {s.answer_preview
-                    ? `${stripMarkdownPreview(s.answer_preview).replace(/(\.\.\.|…)+$/g, "")}…`
+                    ? `${stripMarkdownPreview(s.answer_preview).replace(/(\.\.\.|…|\.)+$/g, "")}…`
                     : "No answer preview available."}
                 </p>
 

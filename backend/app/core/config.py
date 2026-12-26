@@ -18,6 +18,9 @@ class Settings(BaseSettings):
     okf_max_tokens: int = 750
     okf_max_sections: int = 3
     okf_extraction_concurrency: int = 1
+    session_summary_window: int = 6
+    session_summary_trigger: int = 4
+    session_summary_max_tokens: int = 300
     openai_api_key: str = ""
     openai_llm_model: str = "gpt-4o-mini"
     embedding_model: str = "BAAI/bge-small-en-v1.5"

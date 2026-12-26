@@ -316,6 +316,7 @@ class ResearchAskResponse(BaseModel):
     message_id: uuid.UUID
     answer: str
     citations: List[CitationItem] = []
+    conversation_summary: Optional[str] = None
     knowledge_enrichment: KnowledgeEnrichmentInfo = KnowledgeEnrichmentInfo()
     diagnostics: DiagnosticsInfo = DiagnosticsInfo()
 
@@ -400,6 +401,7 @@ async def list_research_sessions(
             "updated_at": s.updated_at.isoformat(),
             "answer_preview": last_msg.content[:160] + "..." if last_msg else "",
             "citations_count": len(last_msg.citations) if last_msg and last_msg.citations else 0,
+            "has_summary": bool(s.conversation_summary),
         })
     return output
 
@@ -427,6 +429,7 @@ async def get_research_session(
         "id": str(session.id),
         "title": session.title,
         "collection_id": str(session.collection_id) if session.collection_id else None,
+        "conversation_summary": session.conversation_summary,
         "created_at": session.created_at.isoformat(),
         "messages": [
             {
