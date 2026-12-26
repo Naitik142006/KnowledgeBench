@@ -32,6 +32,7 @@ def _is_retryable_provider_error(exc: Exception) -> bool:
             "overloaded",
             "timeout",
             "connection error",
+            "json_validate_failed",
         )
     )
 
@@ -132,6 +133,9 @@ async def run_chat_completion_with_fallback(
             }
             if response_format is not None:
                 kwargs["response_format"] = response_format
+            # Reasoning models like openai/gpt-oss-* spend max_tokens on hidden thinking unless capped
+            if "gpt-oss" in target.model.lower() and purpose == "okf":
+                kwargs["reasoning_effort"] = "low"
             completion = await client.chat.completions.create(**kwargs)
             return completion, target
         except Exception as exc:

@@ -216,11 +216,14 @@ async def extract_okf_bundle(
                         target_id = re.sub(r"[^a-z0-9]+", "-", str(target_raw).lower()).strip("-")
                         if not target_id or target_id == kebab_id:
                             continue
+                        allowed_rel_types = {"relates_to", "depends_on", "contradicts", "subconcept_of", "applies_to"}
+                        raw_rel_type = str(r.get("relation_type") or "relates_to").strip().lower()
+                        safe_rel_type = raw_rel_type if raw_rel_type in allowed_rel_types else "relates_to"
                         rels.append(
                             OKFRelationSchema(
                                 source_identifier=kebab_id,
                                 target_identifier=target_id,
-                                relation_type=r.get("relation_type") or "relates_to",
+                                relation_type=safe_rel_type,
                                 description=r.get("description"),
                                 weight=float(r.get("weight", 1.0)),
                             )

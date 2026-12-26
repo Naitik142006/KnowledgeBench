@@ -75,6 +75,7 @@ npm run build
 - **Rate Limiting & Headers:** In-memory sliding-window limiter (`429`), security headers (`nosniff`, `DENY`, `strict-origin-when-cross-origin`), and production startup guard refusing default `SECRET_KEY`.
 - **Durable Worker Ready:** Celery + Redis task (`app/workers/tasks.py`) with automatic retries & backoff, plus zero-config fallback to FastAPI `BackgroundTasks` when `USE_CELERY_WORKER=false`.
 - **Honest Evaluation:** `POST /api/evaluation/benchmark` runs real Precision@K, Recall@K, MRR, and latency comparisons (Standard Hybrid RAG vs Hybrid RAG + OKF). Unmeasured quality fields in `evaluation_records` remain `NULL`.
+- **LLM Router & Rate-Limit Resilience:** `services/llm.py` splits background concept extraction (`OKF_MODEL`, e.g. `openai/gpt-oss-20b`, serialized via `OKF_EXTRACTION_CONCURRENCY=1`) from user Q&A (`LLM_MODEL`, e.g. `qwen/qwen3.8-27b`) with automatic fallback (`FALLBACK_LLM_MODEL`, e.g. `openai/gpt-oss-120b`, or secondary OpenAI-compatible provider) on HTTP `429`/timeouts/`5xx`. Provider errors are sanitized and never saved to History.
 
 ---
 

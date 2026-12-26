@@ -3,7 +3,7 @@
 > **Architecture Style:** Modular Asynchronous Monolith  
 > **Backend:** FastAPI (Python 3.11/3.13) | **Frontend:** React 19 + TypeScript + Vite (`React.lazy` code-split)  
 > **Database:** PostgreSQL 15+ with `pgvector` (SQLite hybrid fallback for local dev/tests)  
-> **Embeddings:** Local FastEmbed ONNX (`BAAI/bge-small-en-v1.5`, 384-d) | **LLM:** Groq Cloud (`qwen/qwen3.8-27b`)  
+> **Embeddings:** Local FastEmbed ONNX (`BAAI/bge-small-en-v1.5`, 384-d) | **LLM:** Shared OpenAI-compatible router (`LLM_MODEL` + separate `OKF_MODEL` + automatic `429`/`5xx` fallback)  
 > **Queue & Rate Limit:** Celery + Redis (automatic `BackgroundTasks` / in-memory fallback locally)
 
 ---

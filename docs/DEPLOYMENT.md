@@ -30,8 +30,8 @@ End-to-end guide for deploying **KnowledgeBench** using either **Cloud PaaS (Ver
 | `USE_CELERY_WORKER` | Enable Celery worker dispatch | `true` |
 | `GROQ_API_KEY` | Groq API key | `gsk_...` |
 | `LLM_MODEL` | Primary synthesis model | `qwen/qwen3.8-27b` |
-| `OKF_MODEL` | Optional separate model for background concept extraction (saves chat quota) | `llama-3.1-8b-instant` |
-| `FALLBACK_LLM_MODEL` | Optional fallback model triggered automatically on HTTP `429`/5xx | `llama-3.3-70b-versatile` |
+| `OKF_MODEL` | Optional separate model for background concept extraction (saves chat quota) | `openai/gpt-oss-20b` |
+| `FALLBACK_LLM_MODEL` | Optional fallback model triggered automatically on HTTP `429`/5xx | `openai/gpt-oss-120b` |
 | `FALLBACK_LLM_BASE_URL` | Optional secondary OpenAI-compatible provider URL | *(blank = same provider)* |
 | `FALLBACK_LLM_API_KEY` | Optional secondary provider API key | *(blank = same key)* |
 | `LLM_MAX_TOKENS` | Max output tokens per answer (`850` fits Groq 1,000 OTPM cap) | `850` |
