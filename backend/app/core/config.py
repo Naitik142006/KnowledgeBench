@@ -4,13 +4,20 @@ from functools import lru_cache
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
-    # LLM (Groq / OpenAI)
+    # LLM (Groq default, OpenAI / Gemini / OpenRouter compatible)
     groq_api_key: str = ""
     groq_base_url: str = "https://api.groq.com/openai/v1"
+    llm_api_key: str = ""
+    llm_base_url: str = ""
     llm_model: str = "qwen/qwen3.8-27b"
+    okf_model: str = ""  # Optional separate high-limit model for background concept extraction
+    fallback_llm_api_key: str = ""
+    fallback_llm_base_url: str = ""
+    fallback_llm_model: str = ""
     llm_max_tokens: int = 850
     okf_max_tokens: int = 750
     okf_max_sections: int = 3
+    okf_extraction_concurrency: int = 1
     openai_api_key: str = ""
     openai_llm_model: str = "gpt-4o-mini"
     embedding_model: str = "BAAI/bge-small-en-v1.5"

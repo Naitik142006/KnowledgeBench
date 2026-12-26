@@ -7,6 +7,7 @@ import openai
 from app.core.config import settings
 from app.core.logging import logger
 from app.schemas.okf import OKFBundleExtractionResult, OKFConceptSchema, OKFRelationSchema
+from app.services.llm import get_okf_extraction_semaphore, run_chat_completion_with_fallback
 
 OKF_EXTRACTION_SYSTEM_PROMPT = """You are an Open Knowledge Format (OKF) Knowledge Graph Engineer.
 Your task is to analyze the provided research topic and source material, then extract a high-precision, structured concept graph.
@@ -138,8 +139,6 @@ def _merge_unique(existing: List[str], incoming: List[str], limit: int = 10) -> 
 
 
 async def _extract_section_json(
-    client: openai.AsyncOpenAI,
-    model_name: str,
     question: str,
     section_text: str,
     section_label: str,
@@ -151,30 +150,25 @@ async def _extract_section_json(
         "Extract the structured OKF knowledge bundle JSON now."
     )
     max_tok = max(256, min(settings.okf_max_tokens, 2500))
-    last_err = None
-    for attempt in range(2):
-        try:
-            completion = await client.chat.completions.create(
-                model=model_name,
-                messages=[
-                    {"role": "system", "content": OKF_EXTRACTION_SYSTEM_PROMPT},
-                    {"role": "user", "content": user_prompt},
-                ],
-                response_format={"type": "json_object"},
-                temperature=0.1,
-                max_tokens=max_tok,
-            )
-            content = completion.choices[0].message.content or "{}"
-            return json.loads(content)
-        except Exception as e:
-            last_err = e
-            err_str = str(e)
-            if "429" in err_str or "rate_limit" in err_str.lower():
-                if attempt == 0:
-                    await asyncio.sleep(3.0)
-                    continue
-            raise
-    raise last_err
+    completion, used_target = await run_chat_completion_with_fallback(
+        purpose="okf",
+        messages=[
+            {"role": "system", "content": OKF_EXTRACTION_SYSTEM_PROMPT},
+            {"role": "user", "content": user_prompt},
+        ],
+        response_format={"type": "json_object"},
+        temperature=0.1,
+        max_tokens=max_tok,
+        client_factory=openai.AsyncOpenAI,
+    )
+    logger.info(
+        "okf_section_extracted",
+        section=section_label,
+        model=used_target.model,
+        target=used_target.name,
+    )
+    content = completion.choices[0].message.content or "{}"
+    return json.loads(content)
 
 
 async def extract_okf_bundle(
@@ -182,7 +176,10 @@ async def extract_okf_bundle(
     sources: Sequence[Any] = (),
     corpus_text: str = "",
 ) -> OKFBundleExtractionResult:
-    """Extracts structured OKF concepts and typed relations across the full document corpus."""
+    """Extracts structured OKF concepts and typed relations across the full document corpus.
+    Uses a separate OKF_MODEL (if configured), automatic fallback on 429, and a concurrency semaphore
+    so simultaneous PDF uploads don't starve user Q&A quota.
+    """
     sections = split_corpus_into_sections(corpus_text)
     if not sections:
         return OKFBundleExtractionResult(
@@ -191,91 +188,88 @@ async def extract_okf_bundle(
             concepts=[],
         )
 
-    api_key = settings.groq_api_key or settings.openai_api_key
-    base_url = settings.groq_base_url
-    model_name = settings.llm_model
-    client = openai.AsyncOpenAI(base_url=base_url, api_key=api_key)
-
     bundle_name = ""
     summary_parts: List[str] = []
     concepts_by_id: dict[str, OKFConceptSchema] = {}
     section_errors = 0
 
-    for idx, section_text in enumerate(sections, start=1):
-        label = f"Section {idx}/{len(sections)}"
-        try:
-            data = await _extract_section_json(client, model_name, question, section_text, label)
-            if not bundle_name and data.get("bundle_name"):
-                bundle_name = str(data["bundle_name"]).strip()
-            if data.get("summary"):
-                summary_parts.append(str(data["summary"]).strip())
+    sem = get_okf_extraction_semaphore()
+    async with sem:
+        for idx, section_text in enumerate(sections, start=1):
+            label = f"Section {idx}/{len(sections)}"
+            try:
+                data = await _extract_section_json(question, section_text, label)
+                if not bundle_name and data.get("bundle_name"):
+                    bundle_name = str(data["bundle_name"]).strip()
+                if data.get("summary"):
+                    summary_parts.append(str(data["summary"]).strip())
 
-            for rc in data.get("concepts") or []:
-                raw_id = rc.get("identifier") or rc.get("title") or ""
-                kebab_id = re.sub(r"[^a-z0-9]+", "-", str(raw_id).lower()).strip("-")
-                if not kebab_id:
-                    continue
-
-                rels: List[OKFRelationSchema] = []
-                for r in rc.get("relations") or []:
-                    target_raw = r.get("target_identifier") or ""
-                    target_id = re.sub(r"[^a-z0-9]+", "-", str(target_raw).lower()).strip("-")
-                    if not target_id or target_id == kebab_id:
+                for rc in data.get("concepts") or []:
+                    raw_id = rc.get("identifier") or rc.get("title") or ""
+                    kebab_id = re.sub(r"[^a-z0-9]+", "-", str(raw_id).lower()).strip("-")
+                    if not kebab_id:
                         continue
-                    rels.append(
-                        OKFRelationSchema(
-                            source_identifier=kebab_id,
-                            target_identifier=target_id,
-                            relation_type=r.get("relation_type") or "relates_to",
-                            description=r.get("description"),
-                            weight=float(r.get("weight", 1.0)),
+
+                    rels: List[OKFRelationSchema] = []
+                    for r in rc.get("relations") or []:
+                        target_raw = r.get("target_identifier") or ""
+                        target_id = re.sub(r"[^a-z0-9]+", "-", str(target_raw).lower()).strip("-")
+                        if not target_id or target_id == kebab_id:
+                            continue
+                        rels.append(
+                            OKFRelationSchema(
+                                source_identifier=kebab_id,
+                                target_identifier=target_id,
+                                relation_type=r.get("relation_type") or "relates_to",
+                                description=r.get("description"),
+                                weight=float(r.get("weight", 1.0)),
+                            )
                         )
-                    )
 
-                prov = [str(s) for s in (rc.get("provenance_source_ids") or []) if str(s).strip()]
-                if not prov:
-                    prov = [label]
+                    prov = [str(s) for s in (rc.get("provenance_source_ids") or []) if str(s).strip()]
+                    if not prov:
+                        prov = [label]
 
-                conf = float(rc["confidence_score"]) if rc.get("confidence_score") is not None else None
+                    conf = float(rc["confidence_score"]) if rc.get("confidence_score") is not None else None
 
-                if kebab_id in concepts_by_id:
-                    existing = concepts_by_id[kebab_id]
-                    existing.key_facts = _merge_unique(existing.key_facts, rc.get("key_facts") or [], limit=10)
-                    existing.limitations = _merge_unique(existing.limitations, rc.get("limitations") or [], limit=8)
-                    existing.provenance_source_ids = _merge_unique(existing.provenance_source_ids, prov, limit=8)
-                    existing_edges = {(e.source_identifier, e.target_identifier, e.relation_type) for e in existing.relations}
-                    for r in rels:
-                        if (r.source_identifier, r.target_identifier, r.relation_type) not in existing_edges:
-                            existing.relations.append(r)
-                            existing_edges.add((r.source_identifier, r.target_identifier, r.relation_type))
-                    if len(str(rc.get("description") or "")) > len(existing.description):
-                        existing.description = str(rc["description"]).strip()
-                    if conf is not None:
-                        existing.confidence_score = (
-                            max(existing.confidence_score, conf)
-                            if existing.confidence_score is not None
-                            else conf
+                    if kebab_id in concepts_by_id:
+                        existing = concepts_by_id[kebab_id]
+                        existing.key_facts = _merge_unique(existing.key_facts, rc.get("key_facts") or [], limit=10)
+                        existing.limitations = _merge_unique(existing.limitations, rc.get("limitations") or [], limit=8)
+                        existing.provenance_source_ids = _merge_unique(existing.provenance_source_ids, prov, limit=8)
+                        existing_edges = {(e.source_identifier, e.target_identifier, e.relation_type) for e in existing.relations}
+                        for r in rels:
+                            if (r.source_identifier, r.target_identifier, r.relation_type) not in existing_edges:
+                                existing.relations.append(r)
+                                existing_edges.add((r.source_identifier, r.target_identifier, r.relation_type))
+                        if len(str(rc.get("description") or "")) > len(existing.description):
+                            existing.description = str(rc["description"]).strip()
+                        if conf is not None:
+                            existing.confidence_score = (
+                                max(existing.confidence_score, conf)
+                                if existing.confidence_score is not None
+                                else conf
+                            )
+                    else:
+                        concepts_by_id[kebab_id] = OKFConceptSchema(
+                            identifier=kebab_id,
+                            title=str(rc.get("title") or kebab_id.replace("-", " ").title()).strip(),
+                            concept_type=str(rc.get("concept_type") or "entity").strip().lower(),
+                            description=str(rc.get("description") or "").strip(),
+                            key_facts=[str(f).strip() for f in (rc.get("key_facts") or []) if str(f).strip()],
+                            limitations=[str(l).strip() for l in (rc.get("limitations") or []) if str(l).strip()],
+                            provenance_source_ids=prov,
+                            confidence_score=conf,
+                            relations=rels,
                         )
-                else:
-                    concepts_by_id[kebab_id] = OKFConceptSchema(
-                        identifier=kebab_id,
-                        title=str(rc.get("title") or kebab_id.replace("-", " ").title()).strip(),
-                        concept_type=str(rc.get("concept_type") or "entity").strip().lower(),
-                        description=str(rc.get("description") or "").strip(),
-                        key_facts=[str(f).strip() for f in (rc.get("key_facts") or []) if str(f).strip()],
-                        limitations=[str(l).strip() for l in (rc.get("limitations") or []) if str(l).strip()],
-                        provenance_source_ids=prov,
-                        confidence_score=conf,
-                        relations=rels,
-                    )
-        except Exception as sec_err:
-            section_errors += 1
-            err_str = str(sec_err)
-            logger.warning(f"okf_section_extraction_failed section={label} error={sec_err}")
-            # Fail fast on rate limits so document becomes Ready for RAG without stalling for minutes
-            if "429" in err_str or "rate_limit" in err_str.lower():
-                logger.warning("okf_extraction_stopped_early_rate_limit")
-                break
+            except Exception as sec_err:
+                section_errors += 1
+                err_str = str(sec_err)
+                logger.warning(f"okf_section_extraction_failed section={label} error={sec_err}")
+                # Fail fast on rate limits so document becomes Ready for RAG without stalling for minutes
+                if "429" in err_str or "rate_limit" in err_str.lower():
+                    logger.warning("okf_extraction_stopped_early_rate_limit")
+                    break
 
     if not concepts_by_id:
         return OKFBundleExtractionResult(

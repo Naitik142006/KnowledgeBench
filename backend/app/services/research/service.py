@@ -15,6 +15,7 @@ from app.services.rag.embedder import embed_query
 from app.services.rag.search import hybrid_retrieve_chunks, cosine_similarity
 from app.services.okf.enrichment import enrich_with_okf
 from app.services.connectors.arxiv import ArxivConnector
+from app.services.llm import run_chat_completion_with_fallback
 
 arxiv_connector = ArxivConnector()
 
@@ -164,11 +165,8 @@ async def execute_unified_research(
         "synthesize the authoritative, evidence-grounded research answer:"
     )
 
-    # Step 6: Single Unified Groq LLM Generation
+    # Step 6: Single Unified LLM Generation (with automatic fallback on 429/5xx)
     t_gen_start = time.perf_counter()
-    api_key = settings.groq_api_key or settings.openai_api_key
-    base_url = settings.groq_base_url
-    model_name = settings.llm_model
 
     # Load recent conversation history for follow-up continuity inside the same session
     history_messages: List[Dict[str, str]] = []
@@ -186,17 +184,18 @@ async def execute_unified_research(
                 clipped = pm.content[:1200] + ("…" if len(pm.content) > 1200 else "")
                 history_messages.append({"role": pm.role, "content": clipped})
 
-    client = openai.AsyncOpenAI(base_url=base_url, api_key=api_key)
     try:
         llm_messages = [{"role": "system", "content": RESEARCH_SYSTEM_PROMPT}]
         llm_messages.extend(history_messages)
         llm_messages.append({"role": "user", "content": user_prompt})
-        completion = await client.chat.completions.create(
-            model=model_name,
+        completion, used_target = await run_chat_completion_with_fallback(
+            purpose="chat",
             messages=llm_messages,
             temperature=0.1,
             max_tokens=max(256, settings.llm_max_tokens),
+            client_factory=openai.AsyncOpenAI,
         )
+        logger.info("research_synthesis_complete", model=used_target.model, target=used_target.name)
         answer_text = completion.choices[0].message.content or ""
         usage = completion.usage
         total_tokens = usage.total_tokens if usage else 0

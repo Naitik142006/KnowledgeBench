@@ -29,9 +29,15 @@ End-to-end guide for deploying **KnowledgeBench** using either **Cloud PaaS (Ver
 | `CELERY_RESULT_BACKEND` | Celery result backend URL | `redis://default:pass@redis-host:6379/2` |
 | `USE_CELERY_WORKER` | Enable Celery worker dispatch | `true` |
 | `GROQ_API_KEY` | Groq API key | `gsk_...` |
-| `LLM_MODEL` | Synthesis & extraction model | `qwen/qwen3.8-27b` |
+| `LLM_MODEL` | Primary synthesis model | `qwen/qwen3.8-27b` |
+| `OKF_MODEL` | Optional separate model for background concept extraction (saves chat quota) | `llama-3.1-8b-instant` |
+| `FALLBACK_LLM_MODEL` | Optional fallback model triggered automatically on HTTP `429`/5xx | `llama-3.3-70b-versatile` |
+| `FALLBACK_LLM_BASE_URL` | Optional secondary OpenAI-compatible provider URL | *(blank = same provider)* |
+| `FALLBACK_LLM_API_KEY` | Optional secondary provider API key | *(blank = same key)* |
 | `LLM_MAX_TOKENS` | Max output tokens per answer (`850` fits Groq 1,000 OTPM cap) | `850` |
-| `OKF_MAX_TOKENS` | Max output tokens per extracted section | `850` |
+| `OKF_MAX_TOKENS` | Max output tokens per extracted section | `750` |
+| `OKF_MAX_SECTIONS` | Evenly sampled full-span sections per paper during extraction | `3` |
+| `OKF_EXTRACTION_CONCURRENCY` | Max parallel background PDF extractions (prevents 429 bursts) | `1` |
 | `EMBEDDING_MODEL` | FastEmbed model | `BAAI/bge-small-en-v1.5` |
 | `EMBEDDING_DIMS` | Embedding dimension | `384` |
 | `UPLOAD_STORAGE_DIR` | Persistent directory for uploaded/imported PDFs | `/uploads/storage` |
