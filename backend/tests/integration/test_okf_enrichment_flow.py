@@ -190,3 +190,27 @@ async def test_okf_enrichment_cross_paper_fallback_and_research_honesty():
             assert "[1]" not in r_empty["answer"]  # phantom citation stripped!
             assert r_empty["knowledge_enrichment"]["is_enriched"] is False
             assert r_empty["diagnostics"]["chunks_retrieved"] == 0
+
+        # 6. Provider 429 error must return sanitized HTTP 429, NEVER leak org/billing URL, and NEVER save to history
+        from fastapi import HTTPException
+        from app.db.models.research import ResearchSession
+        before_sessions = len((await db.execute(select(ResearchSession).where(ResearchSession.user_id == user_b.id))).scalars().all())
+        with patch("app.services.research.service.embed_query", new=AsyncMock(return_value=_unit_vec(0))), \
+             patch("app.services.research.service.openai.AsyncOpenAI") as mock_openai:
+            mock_openai.return_value.chat.completions.create = AsyncMock(
+                side_effect=RuntimeError("Error code: 429 rate_limit_exceeded org_secret_123 https://console.groq.com/settings/billing")
+            )
+            with pytest.raises(HTTPException) as exc_info:
+                await execute_unified_research(
+                    question="Trigger 429",
+                    user_id=user_b.id,
+                    collection_id=empty_col.id,
+                    session_id=None,
+                    enable_web_discovery=False,
+                    db=db,
+                )
+            assert exc_info.value.status_code == 429
+            assert "org_secret_123" not in exc_info.value.detail
+            assert "console.groq.com" not in exc_info.value.detail
+        after_sessions = len((await db.execute(select(ResearchSession).where(ResearchSession.user_id == user_b.id))).scalars().all())
+        assert after_sessions == before_sessions

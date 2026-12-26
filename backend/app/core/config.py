@@ -9,7 +9,8 @@ class Settings(BaseSettings):
     groq_base_url: str = "https://api.groq.com/openai/v1"
     llm_model: str = "qwen/qwen3.8-27b"
     llm_max_tokens: int = 850
-    okf_max_tokens: int = 850
+    okf_max_tokens: int = 750
+    okf_max_sections: int = 3
     openai_api_key: str = ""
     openai_llm_model: str = "gpt-4o-mini"
     embedding_model: str = "BAAI/bge-small-en-v1.5"

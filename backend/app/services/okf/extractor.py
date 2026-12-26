@@ -89,11 +89,13 @@ def split_corpus_into_sections(
     corpus_text: str,
     section_chars: int = 6000,
     overlap_chars: int = 400,
-    max_sections: int = 10,
+    max_sections: int | None = None,
 ) -> List[str]:
     """Splits a full document into overlapping sections covering start, middle, results, and conclusion.
-    Avoids truncating papers to only the first ~8,000 characters.
+    Defaults to settings.okf_max_sections (3 evenly sampled full-span sections) so extraction stays fast
+    and polite under rate limits; increase OKF_MAX_SECTIONS on higher LLM tiers.
     """
+    effective_max = max(1, max_sections if max_sections is not None else settings.okf_max_sections)
     text = (corpus_text or "").strip()
     if not text:
         return []
@@ -110,11 +112,14 @@ def split_corpus_into_sections(
             break
         start += step
 
-    if len(raw_sections) <= max_sections:
+    if len(raw_sections) <= effective_max:
         return raw_sections
 
+    if effective_max == 1:
+        return [raw_sections[0]]
+
     # Evenly sample across the entire paper so intro, methodology, results & limitations are all covered
-    indices = [round(i * (len(raw_sections) - 1) / (max_sections - 1)) for i in range(max_sections)]
+    indices = [round(i * (len(raw_sections) - 1) / (effective_max - 1)) for i in range(effective_max)]
     unique_indices = list(dict.fromkeys(indices))
     return [raw_sections[idx] for idx in unique_indices]
 
@@ -147,7 +152,7 @@ async def _extract_section_json(
     )
     max_tok = max(256, min(settings.okf_max_tokens, 2500))
     last_err = None
-    for attempt in range(3):
+    for attempt in range(2):
         try:
             completion = await client.chat.completions.create(
                 model=model_name,
@@ -165,8 +170,9 @@ async def _extract_section_json(
             last_err = e
             err_str = str(e)
             if "429" in err_str or "rate_limit" in err_str.lower():
-                await asyncio.sleep(2.5 * (attempt + 1))
-                continue
+                if attempt == 0:
+                    await asyncio.sleep(3.0)
+                    continue
             raise
     raise last_err
 
@@ -264,7 +270,12 @@ async def extract_okf_bundle(
                     )
         except Exception as sec_err:
             section_errors += 1
+            err_str = str(sec_err)
             logger.warning(f"okf_section_extraction_failed section={label} error={sec_err}")
+            # Fail fast on rate limits so document becomes Ready for RAG without stalling for minutes
+            if "429" in err_str or "rate_limit" in err_str.lower():
+                logger.warning("okf_extraction_stopped_early_rate_limit")
+                break
 
     if not concepts_by_id:
         return OKFBundleExtractionResult(

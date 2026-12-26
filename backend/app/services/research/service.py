@@ -3,6 +3,7 @@ import re
 import uuid
 from typing import List, Dict, Any, Optional
 import openai
+from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -20,9 +21,9 @@ arxiv_connector = ArxivConnector()
 RESEARCH_SYSTEM_PROMPT = """You are KnowledgeBench, a world-class academic research intelligence assistant.
 Your task is to synthesize an authoritative, comprehensive, evidence-backed answer to the user's research question using the provided source evidence passages and structured knowledge graph connections.
 
-Format your response cleanly:
+Format your response cleanly (target 250-450 words so the answer always finishes completely with no trailing cutoff):
 1. An opening synthesis paragraph summarizing the core answer.
-2. "## Key Findings" with 2-4 numbered points detailing mechanisms, empirical results, or architectural approaches.
+2. "## Key Findings" with 2-4 concise numbered points detailing mechanisms, empirical results, or architectural approaches.
 3. "## Limitations & Open Challenges" highlighting documented constraints, assumptions, or contradictory findings.
 
 Rules:
@@ -200,12 +201,23 @@ async def execute_unified_research(
         usage = completion.usage
         total_tokens = usage.total_tokens if usage else 0
     except Exception as e:
-        logger.error(f"llm_synthesis_failed error={e}")
-        answer_text = f"An error occurred while synthesizing the research answer from your library: {str(e)}"
-        total_tokens = 0
+        err_str = str(e)
+        logger.error(f"llm_synthesis_failed error={err_str}")
+        if "429" in err_str or "rate_limit" in err_str.lower():
+            raise HTTPException(
+                status_code=429,
+                detail="The AI service is temporarily busy. Please wait a few seconds and try again.",
+            )
+        raise HTTPException(
+            status_code=502,
+            detail="Unable to generate a research answer right now. Please try again.",
+        )
 
     synthesis_latency_ms = round((time.perf_counter() - t_gen_start) * 1000, 2)
     total_latency_ms = round((time.perf_counter() - start_total) * 1000, 2)
+
+    # Strip any trailing incomplete bracket (e.g. truncated "[1," or "[") if generation hit token limit
+    answer_text = re.sub(r"\s*\[[\d,\s]*$", "", answer_text).strip()
 
     # Step 7: Parse Verified Citation Numbers (supports both [1] and [1, 2])
     # Also strip any phantom/ungrounded bracketed numbers (e.g. [1] when 0 sources were retrieved)
