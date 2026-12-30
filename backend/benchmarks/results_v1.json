@@ -1,0 +1,2414 @@
+{
+  "benchmark_version": "v1.0",
+  "timestamp_utc": "2026-12-28T07:08:07Z",
+  "settings": {
+    "k": 5,
+    "fair_fixed_k": true,
+    "warm_trials": 3,
+    "bootstrap_resamples": 10000,
+    "permutation_trials": 10000,
+    "random_seed": 42,
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "db_dialect": "sqlite",
+    "retrieval_mode": "sqlite_hybrid_rrf",
+    "prod_okf_gate": "sim >= 0.80 OR (sim >= 0.72 AND lex >= 0.30)",
+    "prod_expanded_chunk_floor": 0.65,
+    "deterministic_across_warm_trials": true
+  },
+  "cold_start": {
+    "first_query_id": "df_01",
+    "embed_cold_ms": 2102.993,
+    "baseline_rag_cold_ms": 105.143,
+    "okf_overhead_cold_ms": 18.475,
+    "okf_total_cold_ms": 123.618
+  },
+  "latency_summary": {
+    "warm_observations": 84,
+    "baseline_rag": {
+      "mean_ms": 89.576,
+      "median_ms": 94.723,
+      "p95_ms": 101.2999
+    },
+    "okf_enriched_rag": {
+      "mean_ms": 122.396,
+      "median_ms": 121.906,
+      "p95_ms": 146.0691
+    },
+    "okf_overhead": {
+      "mean_ms": 32.82,
+      "median_ms": 33.89,
+      "p95_ms": 49.1503
+    },
+    "latency_increase_pct": 36.64
+  },
+  "okf_diagnostics": {
+    "total_documents": 6,
+    "total_chunks": 183,
+    "concepts_extracted": 50,
+    "concepts_kept": 50,
+    "relations_raw": 50,
+    "relations_validated": 50,
+    "relations_weak_evidence": 0,
+    "relations_unvalidated": 0,
+    "relations_dropped": 0,
+    "intra_document_relations": 50,
+    "cross_document_relations": 0,
+    "manifest_extraction_errors": [],
+    "validation_warnings_count": 0,
+    "queries_enriched": 17,
+    "queries_okf_expanded_candidates_gt0": 17,
+    "queries_okf_retained_in_top_k": 0,
+    "queries_okf_added_relevant": 0,
+    "queries_okf_added_irrelevant": 0
+  },
+  "overall_chunk_summary": {
+    "baseline_rag": {
+      "avg_precision_at_k": 0.3143,
+      "avg_recall_at_k": 0.681,
+      "hit_rate_at_k": 0.9286,
+      "mrr": 0.7143,
+      "avg_ndcg_at_k": 0.5904,
+      "avg_latency_ms": 86.769,
+      "median_latency_ms": 86.2055,
+      "p95_latency_ms": 98.7926
+    },
+    "okf_enriched_rag": {
+      "avg_precision_at_k": 0.3143,
+      "avg_recall_at_k": 0.681,
+      "hit_rate_at_k": 0.9286,
+      "mrr": 0.7143,
+      "avg_ndcg_at_k": 0.5904,
+      "avg_latency_ms": 117.233,
+      "median_latency_ms": 116.3915,
+      "p95_latency_ms": 134.1489
+    },
+    "paired_comparison": {
+      "precision_at_k": {
+        "baseline_mean": 0.3143,
+        "okf_mean": 0.3143,
+        "abs_diff": 0.0,
+        "pct_improvement": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "permutation_p": 1.0,
+        "statistically_significant_p05": false,
+        "wins": 0,
+        "losses": 0,
+        "ties": 28,
+        "nonzero_pairs": 0
+      },
+      "recall_at_k": {
+        "baseline_mean": 0.681,
+        "okf_mean": 0.681,
+        "abs_diff": 0.0,
+        "pct_improvement": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "permutation_p": 1.0,
+        "statistically_significant_p05": false,
+        "wins": 0,
+        "losses": 0,
+        "ties": 28,
+        "nonzero_pairs": 0
+      },
+      "hit_rate_at_k": {
+        "baseline_mean": 0.9286,
+        "okf_mean": 0.9286,
+        "abs_diff": 0.0,
+        "pct_improvement": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "permutation_p": 1.0,
+        "statistically_significant_p05": false,
+        "wins": 0,
+        "losses": 0,
+        "ties": 28,
+        "nonzero_pairs": 0
+      },
+      "mrr": {
+        "baseline_mean": 0.7143,
+        "okf_mean": 0.7143,
+        "abs_diff": 0.0,
+        "pct_improvement": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "permutation_p": 1.0,
+        "statistically_significant_p05": false,
+        "wins": 0,
+        "losses": 0,
+        "ties": 28,
+        "nonzero_pairs": 0
+      },
+      "ndcg_at_k": {
+        "baseline_mean": 0.5904,
+        "okf_mean": 0.5904,
+        "abs_diff": 0.0,
+        "pct_improvement": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "permutation_p": 1.0,
+        "statistically_significant_p05": false,
+        "wins": 0,
+        "losses": 0,
+        "ties": 28,
+        "nonzero_pairs": 0
+      }
+    }
+  },
+  "overall_doc_summary": {
+    "baseline_rag": {
+      "avg_precision_at_k": 0.9583,
+      "avg_recall_at_k": 0.9286,
+      "hit_rate_at_k": 1.0,
+      "mrr": 1.0,
+      "avg_ndcg_at_k": 0.9447,
+      "avg_latency_ms": 86.769,
+      "median_latency_ms": 86.2055,
+      "p95_latency_ms": 98.7926
+    },
+    "okf_enriched_rag": {
+      "avg_precision_at_k": 0.9583,
+      "avg_recall_at_k": 0.9286,
+      "hit_rate_at_k": 1.0,
+      "mrr": 1.0,
+      "avg_ndcg_at_k": 0.9447,
+      "avg_latency_ms": 117.233,
+      "median_latency_ms": 116.3915,
+      "p95_latency_ms": 134.1489
+    },
+    "paired_comparison": {
+      "precision_at_k": {
+        "baseline_mean": 0.9583,
+        "okf_mean": 0.9583,
+        "abs_diff": 0.0,
+        "pct_improvement": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "permutation_p": 1.0,
+        "statistically_significant_p05": false,
+        "wins": 0,
+        "losses": 0,
+        "ties": 28,
+        "nonzero_pairs": 0
+      },
+      "recall_at_k": {
+        "baseline_mean": 0.9286,
+        "okf_mean": 0.9286,
+        "abs_diff": 0.0,
+        "pct_improvement": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "permutation_p": 1.0,
+        "statistically_significant_p05": false,
+        "wins": 0,
+        "losses": 0,
+        "ties": 28,
+        "nonzero_pairs": 0
+      },
+      "hit_rate_at_k": {
+        "baseline_mean": 1.0,
+        "okf_mean": 1.0,
+        "abs_diff": 0.0,
+        "pct_improvement": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "permutation_p": 1.0,
+        "statistically_significant_p05": false,
+        "wins": 0,
+        "losses": 0,
+        "ties": 28,
+        "nonzero_pairs": 0
+      },
+      "mrr": {
+        "baseline_mean": 1.0,
+        "okf_mean": 1.0,
+        "abs_diff": 0.0,
+        "pct_improvement": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "permutation_p": 1.0,
+        "statistically_significant_p05": false,
+        "wins": 0,
+        "losses": 0,
+        "ties": 28,
+        "nonzero_pairs": 0
+      },
+      "ndcg_at_k": {
+        "baseline_mean": 0.9447,
+        "okf_mean": 0.9447,
+        "abs_diff": 0.0,
+        "pct_improvement": 0.0,
+        "ci_95_low": 0.0,
+        "ci_95_high": 0.0,
+        "permutation_p": 1.0,
+        "statistically_significant_p05": false,
+        "wins": 0,
+        "losses": 0,
+        "ties": 28,
+        "nonzero_pairs": 0
+      }
+    }
+  },
+  "by_category": {
+    "direct_factual": {
+      "count": 5,
+      "okf_enriched": 2,
+      "okf_retained_in_top_k_cases": 0,
+      "okf_added_relevant_cases": 0,
+      "okf_added_irrelevant_cases": 0,
+      "chunk_baseline": {
+        "precision_at_k": 0.2,
+        "recall_at_k": 0.9,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.9,
+        "ndcg_at_k": 0.9043
+      },
+      "chunk_okf": {
+        "precision_at_k": 0.2,
+        "recall_at_k": 0.9,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.9,
+        "ndcg_at_k": 0.9043
+      },
+      "doc_baseline": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0
+      },
+      "doc_okf": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0
+      }
+    },
+    "semantic": {
+      "count": 5,
+      "okf_enriched": 1,
+      "okf_retained_in_top_k_cases": 0,
+      "okf_added_relevant_cases": 0,
+      "okf_added_irrelevant_cases": 0,
+      "chunk_baseline": {
+        "precision_at_k": 0.24,
+        "recall_at_k": 0.5333,
+        "hit_rate_at_k": 0.8,
+        "mrr": 0.3667,
+        "ndcg_at_k": 0.2903
+      },
+      "chunk_okf": {
+        "precision_at_k": 0.24,
+        "recall_at_k": 0.5333,
+        "hit_rate_at_k": 0.8,
+        "mrr": 0.3667,
+        "ndcg_at_k": 0.2903
+      },
+      "doc_baseline": {
+        "precision_at_k": 0.8667,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0
+      },
+      "doc_okf": {
+        "precision_at_k": 0.8667,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0
+      }
+    },
+    "relationship": {
+      "count": 10,
+      "okf_enriched": 8,
+      "okf_retained_in_top_k_cases": 0,
+      "okf_added_relevant_cases": 0,
+      "okf_added_irrelevant_cases": 0,
+      "chunk_baseline": {
+        "precision_at_k": 0.4,
+        "recall_at_k": 0.8333,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.7667,
+        "ndcg_at_k": 0.7062
+      },
+      "chunk_okf": {
+        "precision_at_k": 0.4,
+        "recall_at_k": 0.8333,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.7667,
+        "ndcg_at_k": 0.7062
+      },
+      "doc_baseline": {
+        "precision_at_k": 0.95,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0
+      },
+      "doc_okf": {
+        "precision_at_k": 0.95,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0
+      }
+    },
+    "multi_hop": {
+      "count": 8,
+      "okf_enriched": 6,
+      "okf_retained_in_top_k_cases": 0,
+      "okf_added_relevant_cases": 0,
+      "okf_added_irrelevant_cases": 0,
+      "chunk_baseline": {
+        "precision_at_k": 0.325,
+        "recall_at_k": 0.4458,
+        "hit_rate_at_k": 0.875,
+        "mrr": 0.75,
+        "ndcg_at_k": 0.4371
+      },
+      "chunk_okf": {
+        "precision_at_k": 0.325,
+        "recall_at_k": 0.4458,
+        "hit_rate_at_k": 0.875,
+        "mrr": 0.75,
+        "ndcg_at_k": 0.4371
+      },
+      "doc_baseline": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 0.75,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.8065
+      },
+      "doc_okf": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 0.75,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.8065
+      }
+    }
+  },
+  "by_scope": {
+    "single_paper": {
+      "count": 24,
+      "okf_enriched": 14,
+      "okf_added_relevant_cases": 0,
+      "okf_added_irrelevant_cases": 0,
+      "chunk_baseline": {
+        "precision_at_k": 0.3333,
+        "recall_at_k": 0.7569,
+        "hit_rate_at_k": 0.9583,
+        "mrr": 0.7292,
+        "ndcg_at_k": 0.643
+      },
+      "chunk_okf": {
+        "precision_at_k": 0.3333,
+        "recall_at_k": 0.7569,
+        "hit_rate_at_k": 0.9583,
+        "mrr": 0.7292,
+        "ndcg_at_k": 0.643
+      },
+      "doc_baseline": {
+        "precision_at_k": 0.9514,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0
+      },
+      "doc_okf": {
+        "precision_at_k": 0.9514,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0
+      }
+    },
+    "cross_paper": {
+      "count": 4,
+      "okf_enriched": 3,
+      "okf_added_relevant_cases": 0,
+      "okf_added_irrelevant_cases": 0,
+      "chunk_baseline": {
+        "precision_at_k": 0.2,
+        "recall_at_k": 0.225,
+        "hit_rate_at_k": 0.75,
+        "mrr": 0.625,
+        "ndcg_at_k": 0.2751
+      },
+      "chunk_okf": {
+        "precision_at_k": 0.2,
+        "recall_at_k": 0.225,
+        "hit_rate_at_k": 0.75,
+        "mrr": 0.625,
+        "ndcg_at_k": 0.2751
+      },
+      "doc_baseline": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 0.5,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.6131
+      },
+      "doc_okf": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 0.5,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.6131
+      }
+    }
+  },
+  "ablation_study": {
+    "vector_only": {
+      "chunk": {
+        "precision_at_k": 0.2786,
+        "recall_at_k": 0.6155,
+        "hit_rate_at_k": 0.8571,
+        "mrr": 0.6726,
+        "ndcg_at_k": 0.5283
+      },
+      "doc": {
+        "precision_at_k": 0.9226,
+        "recall_at_k": 0.9286,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.9447
+      },
+      "okf_enriched_queries": 0,
+      "queries_with_okf_retained_in_top_k": 0,
+      "queries_added_relevant": 0,
+      "queries_added_irrelevant": 0,
+      "mean_latency_ms": 17.875,
+      "median_latency_ms": 18.659
+    },
+    "keyword_only": {
+      "chunk": {
+        "precision_at_k": 0.2714,
+        "recall_at_k": 0.5935,
+        "hit_rate_at_k": 0.8929,
+        "mrr": 0.6351,
+        "ndcg_at_k": 0.5091
+      },
+      "doc": {
+        "precision_at_k": 0.8958,
+        "recall_at_k": 0.9821,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.9862
+      },
+      "okf_enriched_queries": 0,
+      "queries_with_okf_retained_in_top_k": 0,
+      "queries_added_relevant": 0,
+      "queries_added_irrelevant": 0,
+      "mean_latency_ms": 15.699,
+      "median_latency_ms": 15.818
+    },
+    "hybrid_rrf_baseline": {
+      "chunk": {
+        "precision_at_k": 0.3143,
+        "recall_at_k": 0.681,
+        "hit_rate_at_k": 0.9286,
+        "mrr": 0.7143,
+        "ndcg_at_k": 0.5904
+      },
+      "doc": {
+        "precision_at_k": 0.9583,
+        "recall_at_k": 0.9286,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.9447
+      },
+      "okf_enriched_queries": 0,
+      "queries_with_okf_retained_in_top_k": 0,
+      "queries_added_relevant": 0,
+      "queries_added_irrelevant": 0,
+      "mean_latency_ms": 63.571,
+      "median_latency_ms": 61.798
+    },
+    "okf_lexical_only": {
+      "chunk": {
+        "precision_at_k": 0.3143,
+        "recall_at_k": 0.681,
+        "hit_rate_at_k": 0.9286,
+        "mrr": 0.7143,
+        "ndcg_at_k": 0.5904
+      },
+      "doc": {
+        "precision_at_k": 0.9583,
+        "recall_at_k": 0.9286,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.9447
+      },
+      "okf_enriched_queries": 19,
+      "queries_with_okf_retained_in_top_k": 0,
+      "queries_added_relevant": 0,
+      "queries_added_irrelevant": 0,
+      "mean_latency_ms": 75.751,
+      "median_latency_ms": 70.149
+    },
+    "okf_sem_052": {
+      "chunk": {
+        "precision_at_k": 0.3143,
+        "recall_at_k": 0.681,
+        "hit_rate_at_k": 0.9286,
+        "mrr": 0.7143,
+        "ndcg_at_k": 0.5904
+      },
+      "doc": {
+        "precision_at_k": 0.9583,
+        "recall_at_k": 0.9286,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.9447
+      },
+      "okf_enriched_queries": 28,
+      "queries_with_okf_retained_in_top_k": 0,
+      "queries_added_relevant": 0,
+      "queries_added_irrelevant": 0,
+      "mean_latency_ms": 71.213,
+      "median_latency_ms": 71.452
+    },
+    "okf_sem_072": {
+      "chunk": {
+        "precision_at_k": 0.3143,
+        "recall_at_k": 0.681,
+        "hit_rate_at_k": 0.9286,
+        "mrr": 0.7143,
+        "ndcg_at_k": 0.5904
+      },
+      "doc": {
+        "precision_at_k": 0.9583,
+        "recall_at_k": 0.9286,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.9447
+      },
+      "okf_enriched_queries": 25,
+      "queries_with_okf_retained_in_top_k": 0,
+      "queries_added_relevant": 0,
+      "queries_added_irrelevant": 0,
+      "mean_latency_ms": 69.339,
+      "median_latency_ms": 67.549
+    },
+    "okf_prod_gated": {
+      "chunk": {
+        "precision_at_k": 0.3143,
+        "recall_at_k": 0.681,
+        "hit_rate_at_k": 0.9286,
+        "mrr": 0.7143,
+        "ndcg_at_k": 0.5904
+      },
+      "doc": {
+        "precision_at_k": 0.9583,
+        "recall_at_k": 0.9286,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.9447
+      },
+      "okf_enriched_queries": 17,
+      "queries_with_okf_retained_in_top_k": 0,
+      "queries_added_relevant": 0,
+      "queries_added_irrelevant": 0,
+      "mean_latency_ms": 66.314,
+      "median_latency_ms": 66.206
+    },
+    "okf_prod_validated_only": {
+      "chunk": {
+        "precision_at_k": 0.3143,
+        "recall_at_k": 0.681,
+        "hit_rate_at_k": 0.9286,
+        "mrr": 0.7143,
+        "ndcg_at_k": 0.5904
+      },
+      "doc": {
+        "precision_at_k": 0.9583,
+        "recall_at_k": 0.9286,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.9447
+      },
+      "okf_enriched_queries": 17,
+      "queries_with_okf_retained_in_top_k": 0,
+      "queries_added_relevant": 0,
+      "queries_added_irrelevant": 0,
+      "mean_latency_ms": 67.554,
+      "median_latency_ms": 67.709
+    }
+  },
+  "per_query_results": [
+    {
+      "question": "Which public test ledger and underlying technology does the DID and Verifiable Credential AI agent prototype use?",
+      "category": "direct_factual",
+      "retrieval_mode": "sqlite_hybrid_rrf",
+      "okf_enriched": false,
+      "okf_expanded_candidates": 0,
+      "okf_retained_in_top_k": 0,
+      "okf_added_relevant": 0,
+      "okf_added_irrelevant": 0,
+      "standard_rag_doc_ids": [
+        "3c704958-106a-4e13-b9ea-7d8a1a829c12"
+      ],
+      "rag_plus_okf_doc_ids": [
+        "3c704958-106a-4e13-b9ea-7d8a1a829c12"
+      ],
+      "standard_rag_chunk_ids": [
+        "ff97a04c-bac3-45f2-a5e3-f86c8c0aed3c",
+        "f0a7bb43-d12c-4e40-8a3f-e7f1cca71e86",
+        "22012626-a39a-47d7-bc42-1b336d9b70ea",
+        "5a1dc850-aca7-43f7-bd8b-858d4d821221",
+        "9a687e11-54f5-4680-99a2-0330de96f69d"
+      ],
+      "rag_plus_okf_chunk_ids": [
+        "ff97a04c-bac3-45f2-a5e3-f86c8c0aed3c",
+        "f0a7bb43-d12c-4e40-8a3f-e7f1cca71e86",
+        "22012626-a39a-47d7-bc42-1b336d9b70ea",
+        "5a1dc850-aca7-43f7-bd8b-858d4d821221",
+        "9a687e11-54f5-4680-99a2-0330de96f69d"
+      ],
+      "standard_rag": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 96.473
+      },
+      "rag_plus_okf": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 113.679,
+        "okf_overhead_ms": 17.206
+      },
+      "standard_rag_chunk": {
+        "precision_at_k": 0.2,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0
+      },
+      "rag_plus_okf_chunk": {
+        "precision_at_k": 0.2,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0
+      },
+      "id": "df_01",
+      "scope": "single_paper"
+    },
+    {
+      "question": "In the MultiHop-RAG dataset, approximately what percentages of queries require two, three, or four pieces of evidence?",
+      "category": "direct_factual",
+      "retrieval_mode": "sqlite_hybrid_rrf",
+      "okf_enriched": false,
+      "okf_expanded_candidates": 0,
+      "okf_retained_in_top_k": 0,
+      "okf_added_relevant": 0,
+      "okf_added_irrelevant": 0,
+      "standard_rag_doc_ids": [
+        "7e281847-e6cb-42b3-83dc-dd039d0f1e01"
+      ],
+      "rag_plus_okf_doc_ids": [
+        "7e281847-e6cb-42b3-83dc-dd039d0f1e01"
+      ],
+      "standard_rag_chunk_ids": [
+        "02f1269b-b769-41bf-9a2d-f1833dfdae60",
+        "62fb2519-e1fc-40cb-ad57-4b3ceac6e16e",
+        "85e06d95-a9fb-45b4-a6aa-001122da4fc2",
+        "8cbea64d-bdb7-4844-80d5-d01cbf6597e2",
+        "6dcda0e0-e869-44a2-abc0-f7c0c0dd6f8a"
+      ],
+      "rag_plus_okf_chunk_ids": [
+        "02f1269b-b769-41bf-9a2d-f1833dfdae60",
+        "62fb2519-e1fc-40cb-ad57-4b3ceac6e16e",
+        "85e06d95-a9fb-45b4-a6aa-001122da4fc2",
+        "8cbea64d-bdb7-4844-80d5-d01cbf6597e2",
+        "6dcda0e0-e869-44a2-abc0-f7c0c0dd6f8a"
+      ],
+      "standard_rag": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 94.851
+      },
+      "rag_plus_okf": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 111.952,
+        "okf_overhead_ms": 17.101
+      },
+      "standard_rag_chunk": {
+        "precision_at_k": 0.2,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0
+      },
+      "rag_plus_okf_chunk": {
+        "precision_at_k": 0.2,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0
+      },
+      "id": "df_02",
+      "scope": "single_paper"
+    },
+    {
+      "question": "Which ProbDreamer configuration achieved the best performance on MPE SimpleTag, and what were its particle count K and beam count N?",
+      "category": "direct_factual",
+      "retrieval_mode": "sqlite_hybrid_rrf",
+      "okf_enriched": false,
+      "okf_expanded_candidates": 0,
+      "okf_retained_in_top_k": 0,
+      "okf_added_relevant": 0,
+      "okf_added_irrelevant": 0,
+      "standard_rag_doc_ids": [
+        "5e835668-3531-484d-bf13-ea727ed2fbb3"
+      ],
+      "rag_plus_okf_doc_ids": [
+        "5e835668-3531-484d-bf13-ea727ed2fbb3"
+      ],
+      "standard_rag_chunk_ids": [
+        "f09b3076-ec54-41ce-baa9-79092b810a3c",
+        "8c97b69d-da06-458e-8343-4470f18fb14a",
+        "9a3daf10-a7d2-466f-890e-661ed7ff4b59",
+        "9f7e41c9-bdb4-4eef-8367-43cd51d16503",
+        "f78ab567-1134-426e-821e-4bbaf0f6a6da"
+      ],
+      "rag_plus_okf_chunk_ids": [
+        "f09b3076-ec54-41ce-baa9-79092b810a3c",
+        "8c97b69d-da06-458e-8343-4470f18fb14a",
+        "9a3daf10-a7d2-466f-890e-661ed7ff4b59",
+        "9f7e41c9-bdb4-4eef-8367-43cd51d16503",
+        "f78ab567-1134-426e-821e-4bbaf0f6a6da"
+      ],
+      "standard_rag": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 84.871
+      },
+      "rag_plus_okf": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 101.298,
+        "okf_overhead_ms": 16.427
+      },
+      "standard_rag_chunk": {
+        "precision_at_k": 0.2,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0
+      },
+      "rag_plus_okf_chunk": {
+        "precision_at_k": 0.2,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0
+      },
+      "id": "df_03",
+      "scope": "single_paper"
+    },
+    {
+      "question": "What function signature defines the data verifier that authorizes merging an agent branch in the Bauplan lakehouse prototype?",
+      "category": "direct_factual",
+      "retrieval_mode": "sqlite_hybrid_rrf",
+      "okf_enriched": true,
+      "okf_expanded_candidates": 3,
+      "okf_retained_in_top_k": 0,
+      "okf_added_relevant": 0,
+      "okf_added_irrelevant": 0,
+      "standard_rag_doc_ids": [
+        "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b"
+      ],
+      "rag_plus_okf_doc_ids": [
+        "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b"
+      ],
+      "standard_rag_chunk_ids": [
+        "270e0e08-6083-48fc-bfd6-561dc5136840",
+        "a9f0668e-8693-49aa-82b6-9010714c3c58",
+        "43cdcdec-8cd2-4527-888e-399db505c9db",
+        "ccd62b91-95f9-423a-9cd5-952dbee1818e",
+        "ae03ddb2-faad-43fb-9b3b-51c9d29f92fa"
+      ],
+      "rag_plus_okf_chunk_ids": [
+        "270e0e08-6083-48fc-bfd6-561dc5136840",
+        "a9f0668e-8693-49aa-82b6-9010714c3c58",
+        "43cdcdec-8cd2-4527-888e-399db505c9db",
+        "ccd62b91-95f9-423a-9cd5-952dbee1818e",
+        "ae03ddb2-faad-43fb-9b3b-51c9d29f92fa"
+      ],
+      "standard_rag": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 74.18
+      },
+      "rag_plus_okf": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 105.568,
+        "okf_overhead_ms": 31.388
+      },
+      "standard_rag_chunk": {
+        "precision_at_k": 0.2,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0
+      },
+      "rag_plus_okf_chunk": {
+        "precision_at_k": 0.2,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0
+      },
+      "id": "df_04",
+      "scope": "single_paper"
+    },
+    {
+      "question": "What two quantities does differential retention report separately when evaluating continual adaptation of world models?",
+      "category": "direct_factual",
+      "retrieval_mode": "sqlite_hybrid_rrf",
+      "okf_enriched": true,
+      "okf_expanded_candidates": 3,
+      "okf_retained_in_top_k": 0,
+      "okf_added_relevant": 0,
+      "okf_added_irrelevant": 0,
+      "standard_rag_doc_ids": [
+        "d8973e77-a1ce-440d-8d91-b20660249123"
+      ],
+      "rag_plus_okf_doc_ids": [
+        "d8973e77-a1ce-440d-8d91-b20660249123"
+      ],
+      "standard_rag_chunk_ids": [
+        "b2b66ccc-9b91-4214-94df-2506358b5419",
+        "c9e49eaa-f9c6-4f45-a440-f8228da96831",
+        "7338a5cd-024f-49a4-911b-43ee55eaad5b",
+        "c9d054a3-7c73-4753-8264-d6729f302fb3",
+        "9e4d86e7-5555-42bc-9f59-10ebe4db21d8"
+      ],
+      "rag_plus_okf_chunk_ids": [
+        "b2b66ccc-9b91-4214-94df-2506358b5419",
+        "c9e49eaa-f9c6-4f45-a440-f8228da96831",
+        "7338a5cd-024f-49a4-911b-43ee55eaad5b",
+        "c9d054a3-7c73-4753-8264-d6729f302fb3",
+        "9e4d86e7-5555-42bc-9f59-10ebe4db21d8"
+      ],
+      "standard_rag": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 85.101
+      },
+      "rag_plus_okf": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 129.008,
+        "okf_overhead_ms": 43.907
+      },
+      "standard_rag_chunk": {
+        "precision_at_k": 0.2,
+        "recall_at_k": 0.5,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.5,
+        "ndcg_at_k": 0.5213
+      },
+      "rag_plus_okf_chunk": {
+        "precision_at_k": 0.2,
+        "recall_at_k": 0.5,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.5,
+        "ndcg_at_k": 0.5213
+      },
+      "id": "df_05",
+      "scope": "single_paper"
+    },
+    {
+      "question": "Why does a conventional single-Gaussian dreamer hesitate briefly instead of committing to an evasive maneuver?",
+      "category": "semantic",
+      "retrieval_mode": "sqlite_hybrid_rrf",
+      "okf_enriched": false,
+      "okf_expanded_candidates": 0,
+      "okf_retained_in_top_k": 0,
+      "okf_added_relevant": 0,
+      "okf_added_irrelevant": 0,
+      "standard_rag_doc_ids": [
+        "5e835668-3531-484d-bf13-ea727ed2fbb3"
+      ],
+      "rag_plus_okf_doc_ids": [
+        "5e835668-3531-484d-bf13-ea727ed2fbb3"
+      ],
+      "standard_rag_chunk_ids": [
+        "b05ed0b5-3451-49c2-a4c8-b5a96e1a81e2",
+        "b496e0c7-44e5-4a75-ad38-cd4aebd26ae0",
+        "f78ab567-1134-426e-821e-4bbaf0f6a6da",
+        "9a3daf10-a7d2-466f-890e-661ed7ff4b59",
+        "184d90ff-dc01-4af1-a6a4-761a26be2d0c"
+      ],
+      "rag_plus_okf_chunk_ids": [
+        "b05ed0b5-3451-49c2-a4c8-b5a96e1a81e2",
+        "b496e0c7-44e5-4a75-ad38-cd4aebd26ae0",
+        "f78ab567-1134-426e-821e-4bbaf0f6a6da",
+        "9a3daf10-a7d2-466f-890e-661ed7ff4b59",
+        "184d90ff-dc01-4af1-a6a4-761a26be2d0c"
+      ],
+      "standard_rag": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 95.965
+      },
+      "rag_plus_okf": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 113.657,
+        "okf_overhead_ms": 17.692
+      },
+      "standard_rag_chunk": {
+        "precision_at_k": 0.2,
+        "recall_at_k": 0.5,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.25,
+        "ndcg_at_k": 0.3558
+      },
+      "rag_plus_okf_chunk": {
+        "precision_at_k": 0.2,
+        "recall_at_k": 0.5,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.25,
+        "ndcg_at_k": 0.3558
+      },
+      "id": "sem_01",
+      "scope": "single_paper"
+    },
+    {
+      "question": "How can an adapting world model pass physics consistency checks and quickly update a relocated item yet still suffer a hidden regression?",
+      "category": "semantic",
+      "retrieval_mode": "sqlite_hybrid_rrf",
+      "okf_enriched": false,
+      "okf_expanded_candidates": 0,
+      "okf_retained_in_top_k": 0,
+      "okf_added_relevant": 0,
+      "okf_added_irrelevant": 0,
+      "standard_rag_doc_ids": [
+        "d8973e77-a1ce-440d-8d91-b20660249123"
+      ],
+      "rag_plus_okf_doc_ids": [
+        "d8973e77-a1ce-440d-8d91-b20660249123"
+      ],
+      "standard_rag_chunk_ids": [
+        "633bc82f-f0cd-4a09-b6df-1d7c042465b5",
+        "98aabd78-bb15-407b-a513-afc823d3a19b",
+        "9e4d86e7-5555-42bc-9f59-10ebe4db21d8",
+        "7617a3c9-130f-43cf-a922-c35c091c5b11",
+        "b2b66ccc-9b91-4214-94df-2506358b5419"
+      ],
+      "rag_plus_okf_chunk_ids": [
+        "633bc82f-f0cd-4a09-b6df-1d7c042465b5",
+        "98aabd78-bb15-407b-a513-afc823d3a19b",
+        "9e4d86e7-5555-42bc-9f59-10ebe4db21d8",
+        "7617a3c9-130f-43cf-a922-c35c091c5b11",
+        "b2b66ccc-9b91-4214-94df-2506358b5419"
+      ],
+      "standard_rag": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 98.088
+      },
+      "rag_plus_okf": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 120.196,
+        "okf_overhead_ms": 22.108
+      },
+      "standard_rag_chunk": {
+        "precision_at_k": 0.2,
+        "recall_at_k": 0.5,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.2754
+      },
+      "rag_plus_okf_chunk": {
+        "precision_at_k": 0.2,
+        "recall_at_k": 0.5,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.2754
+      },
+      "id": "sem_02",
+      "scope": "single_paper"
+    },
+    {
+      "question": "Why do strict prompt-size budgets expose weaknesses in similarity-only search on complex questions?",
+      "category": "semantic",
+      "retrieval_mode": "sqlite_hybrid_rrf",
+      "okf_enriched": false,
+      "okf_expanded_candidates": 0,
+      "okf_retained_in_top_k": 0,
+      "okf_added_relevant": 0,
+      "okf_added_irrelevant": 0,
+      "standard_rag_doc_ids": [
+        "7e281847-e6cb-42b3-83dc-dd039d0f1e01"
+      ],
+      "rag_plus_okf_doc_ids": [
+        "7e281847-e6cb-42b3-83dc-dd039d0f1e01"
+      ],
+      "standard_rag_chunk_ids": [
+        "f59a1bb4-4860-4958-a2c2-eb4a4315872a",
+        "fd004a63-b792-43ba-982c-f6554f6eb6dc",
+        "9db55d9e-67b1-45c6-a014-ff6262a06ad1",
+        "58d7dda1-489e-4f8d-95fa-6cf92b0c43b6",
+        "8cbea64d-bdb7-4844-80d5-d01cbf6597e2"
+      ],
+      "rag_plus_okf_chunk_ids": [
+        "f59a1bb4-4860-4958-a2c2-eb4a4315872a",
+        "fd004a63-b792-43ba-982c-f6554f6eb6dc",
+        "9db55d9e-67b1-45c6-a014-ff6262a06ad1",
+        "58d7dda1-489e-4f8d-95fa-6cf92b0c43b6",
+        "8cbea64d-bdb7-4844-80d5-d01cbf6597e2"
+      ],
+      "standard_rag": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 76.024
+      },
+      "rag_plus_okf": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 93.691,
+        "okf_overhead_ms": 17.667
+      },
+      "standard_rag_chunk": {
+        "precision_at_k": 0.4,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.25,
+        "ndcg_at_k": 0.4624
+      },
+      "rag_plus_okf_chunk": {
+        "precision_at_k": 0.4,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.25,
+        "ndcg_at_k": 0.4624
+      },
+      "id": "sem_03",
+      "scope": "single_paper"
+    },
+    {
+      "question": "How do isolated copy-on-write workspaces protect live analytics tables during automated pipeline repair attempts?",
+      "category": "semantic",
+      "retrieval_mode": "sqlite_hybrid_rrf",
+      "okf_enriched": true,
+      "okf_expanded_candidates": 3,
+      "okf_retained_in_top_k": 0,
+      "okf_added_relevant": 0,
+      "okf_added_irrelevant": 0,
+      "standard_rag_doc_ids": [
+        "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b"
+      ],
+      "rag_plus_okf_doc_ids": [
+        "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b"
+      ],
+      "standard_rag_chunk_ids": [
+        "c6b56f79-3398-4d4f-99e7-7ef06e7539e8",
+        "a9f0668e-8693-49aa-82b6-9010714c3c58",
+        "e3888c2d-b2be-4eb1-aab4-55ea1df94b07",
+        "402602a2-8342-47e9-8a95-15cb5af5605d",
+        "ccd62b91-95f9-423a-9cd5-952dbee1818e"
+      ],
+      "rag_plus_okf_chunk_ids": [
+        "c6b56f79-3398-4d4f-99e7-7ef06e7539e8",
+        "a9f0668e-8693-49aa-82b6-9010714c3c58",
+        "e3888c2d-b2be-4eb1-aab4-55ea1df94b07",
+        "402602a2-8342-47e9-8a95-15cb5af5605d",
+        "ccd62b91-95f9-423a-9cd5-952dbee1818e"
+      ],
+      "standard_rag": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 81.745
+      },
+      "rag_plus_okf": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 113.059,
+        "okf_overhead_ms": 31.314
+      },
+      "standard_rag_chunk": {
+        "precision_at_k": 0.4,
+        "recall_at_k": 0.6667,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.3333,
+        "ndcg_at_k": 0.358
+      },
+      "rag_plus_okf_chunk": {
+        "precision_at_k": 0.4,
+        "recall_at_k": 0.6667,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.3333,
+        "ndcg_at_k": 0.358
+      },
+      "id": "sem_04",
+      "scope": "single_paper"
+    },
+    {
+      "question": "What unintended mutations can occur when a language model directly handles structured cryptographic identity payloads?",
+      "category": "semantic",
+      "retrieval_mode": "sqlite_hybrid_rrf",
+      "okf_enriched": false,
+      "okf_expanded_candidates": 0,
+      "okf_retained_in_top_k": 0,
+      "okf_added_relevant": 0,
+      "okf_added_irrelevant": 0,
+      "standard_rag_doc_ids": [
+        "3c704958-106a-4e13-b9ea-7d8a1a829c12",
+        "d8973e77-a1ce-440d-8d91-b20660249123",
+        "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b"
+      ],
+      "rag_plus_okf_doc_ids": [
+        "3c704958-106a-4e13-b9ea-7d8a1a829c12",
+        "d8973e77-a1ce-440d-8d91-b20660249123",
+        "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b"
+      ],
+      "standard_rag_chunk_ids": [
+        "f0a7bb43-d12c-4e40-8a3f-e7f1cca71e86",
+        "03d46ee2-355a-4b45-a449-1718831baddc",
+        "b157e55b-e308-466d-8039-f6a97db0b36f",
+        "e9f19488-ed65-48d2-87d3-16f7d7993c4a",
+        "7c354e61-9b18-40b2-8be0-6ecf71176194"
+      ],
+      "rag_plus_okf_chunk_ids": [
+        "f0a7bb43-d12c-4e40-8a3f-e7f1cca71e86",
+        "03d46ee2-355a-4b45-a449-1718831baddc",
+        "b157e55b-e308-466d-8039-f6a97db0b36f",
+        "e9f19488-ed65-48d2-87d3-16f7d7993c4a",
+        "7c354e61-9b18-40b2-8be0-6ecf71176194"
+      ],
+      "standard_rag": {
+        "precision_at_k": 0.3333,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 92.542
+      },
+      "rag_plus_okf": {
+        "precision_at_k": 0.3333,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 113.774,
+        "okf_overhead_ms": 21.232
+      },
+      "standard_rag_chunk": {
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "hit_rate_at_k": 0.0,
+        "mrr": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      "rag_plus_okf_chunk": {
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "hit_rate_at_k": 0.0,
+        "mrr": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      "id": "sem_05",
+      "scope": "single_paper"
+    },
+    {
+      "question": "How are the posterior encoder and the prior trained relative to each other in ProbDreamer?",
+      "category": "relationship",
+      "retrieval_mode": "sqlite_hybrid_rrf",
+      "okf_enriched": false,
+      "okf_expanded_candidates": 0,
+      "okf_retained_in_top_k": 0,
+      "okf_added_relevant": 0,
+      "okf_added_irrelevant": 0,
+      "standard_rag_doc_ids": [
+        "5e835668-3531-484d-bf13-ea727ed2fbb3",
+        "d8973e77-a1ce-440d-8d91-b20660249123"
+      ],
+      "rag_plus_okf_doc_ids": [
+        "5e835668-3531-484d-bf13-ea727ed2fbb3",
+        "d8973e77-a1ce-440d-8d91-b20660249123"
+      ],
+      "standard_rag_chunk_ids": [
+        "f78ab567-1134-426e-821e-4bbaf0f6a6da",
+        "117e8055-6197-42aa-ab9c-41c4dfc15997",
+        "87ff0520-6da6-4be3-97cd-8eafb3187876",
+        "9a79a959-55a3-4a53-bc96-5567e5390a62",
+        "7837eb68-174d-4a13-92d3-fc17f9567e6d"
+      ],
+      "rag_plus_okf_chunk_ids": [
+        "f78ab567-1134-426e-821e-4bbaf0f6a6da",
+        "117e8055-6197-42aa-ab9c-41c4dfc15997",
+        "87ff0520-6da6-4be3-97cd-8eafb3187876",
+        "9a79a959-55a3-4a53-bc96-5567e5390a62",
+        "7837eb68-174d-4a13-92d3-fc17f9567e6d"
+      ],
+      "standard_rag": {
+        "precision_at_k": 0.5,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 92.886
+      },
+      "rag_plus_okf": {
+        "precision_at_k": 0.5,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 113.797,
+        "okf_overhead_ms": 20.911
+      },
+      "standard_rag_chunk": {
+        "precision_at_k": 0.4,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0
+      },
+      "rag_plus_okf_chunk": {
+        "precision_at_k": 0.4,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0
+      },
+      "id": "rel_01",
+      "scope": "single_paper"
+    },
+    {
+      "question": "How does ensemble disagreement connect to the free-energy curiosity term in ProbDreamer, and what happened when it collapsed?",
+      "category": "relationship",
+      "retrieval_mode": "sqlite_hybrid_rrf",
+      "okf_enriched": true,
+      "okf_expanded_candidates": 3,
+      "okf_retained_in_top_k": 0,
+      "okf_added_relevant": 0,
+      "okf_added_irrelevant": 0,
+      "standard_rag_doc_ids": [
+        "5e835668-3531-484d-bf13-ea727ed2fbb3"
+      ],
+      "rag_plus_okf_doc_ids": [
+        "5e835668-3531-484d-bf13-ea727ed2fbb3"
+      ],
+      "standard_rag_chunk_ids": [
+        "b496e0c7-44e5-4a75-ad38-cd4aebd26ae0",
+        "287859e1-9c85-486d-8820-173cd931112a",
+        "9f7e41c9-bdb4-4eef-8367-43cd51d16503",
+        "f09b3076-ec54-41ce-baa9-79092b810a3c",
+        "f78ab567-1134-426e-821e-4bbaf0f6a6da"
+      ],
+      "rag_plus_okf_chunk_ids": [
+        "b496e0c7-44e5-4a75-ad38-cd4aebd26ae0",
+        "287859e1-9c85-486d-8820-173cd931112a",
+        "9f7e41c9-bdb4-4eef-8367-43cd51d16503",
+        "f09b3076-ec54-41ce-baa9-79092b810a3c",
+        "f78ab567-1134-426e-821e-4bbaf0f6a6da"
+      ],
+      "standard_rag": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 97.991
+      },
+      "rag_plus_okf": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 131.127,
+        "okf_overhead_ms": 33.136
+      },
+      "standard_rag_chunk": {
+        "precision_at_k": 0.4,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0
+      },
+      "rag_plus_okf_chunk": {
+        "precision_at_k": 0.4,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0
+      },
+      "id": "rel_02",
+      "scope": "single_paper"
+    },
+    {
+      "question": "How does the invariance timescale strata table connect to held-out regression probes for measuring invariant retention?",
+      "category": "relationship",
+      "retrieval_mode": "sqlite_hybrid_rrf",
+      "okf_enriched": true,
+      "okf_expanded_candidates": 3,
+      "okf_retained_in_top_k": 0,
+      "okf_added_relevant": 0,
+      "okf_added_irrelevant": 0,
+      "standard_rag_doc_ids": [
+        "d8973e77-a1ce-440d-8d91-b20660249123"
+      ],
+      "rag_plus_okf_doc_ids": [
+        "d8973e77-a1ce-440d-8d91-b20660249123"
+      ],
+      "standard_rag_chunk_ids": [
+        "633bc82f-f0cd-4a09-b6df-1d7c042465b5",
+        "3fa44aa4-c248-45d4-8bc9-2b3332375a1d",
+        "c9d054a3-7c73-4753-8264-d6729f302fb3",
+        "9a79a959-55a3-4a53-bc96-5567e5390a62",
+        "b157e55b-e308-466d-8039-f6a97db0b36f"
+      ],
+      "rag_plus_okf_chunk_ids": [
+        "633bc82f-f0cd-4a09-b6df-1d7c042465b5",
+        "3fa44aa4-c248-45d4-8bc9-2b3332375a1d",
+        "c9d054a3-7c73-4753-8264-d6729f302fb3",
+        "9a79a959-55a3-4a53-bc96-5567e5390a62",
+        "b157e55b-e308-466d-8039-f6a97db0b36f"
+      ],
+      "standard_rag": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 84.517
+      },
+      "rag_plus_okf": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 118.824,
+        "okf_overhead_ms": 34.307
+      },
+      "standard_rag_chunk": {
+        "precision_at_k": 0.4,
+        "recall_at_k": 0.6667,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.9073
+      },
+      "rag_plus_okf_chunk": {
+        "precision_at_k": 0.4,
+        "recall_at_k": 0.6667,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.9073
+      },
+      "id": "rel_03",
+      "scope": "single_paper"
+    },
+    {
+      "question": "Why do standard continual-learning forgetting metrics misclassify correct revision in non-stationary world models?",
+      "category": "relationship",
+      "retrieval_mode": "sqlite_hybrid_rrf",
+      "okf_enriched": true,
+      "okf_expanded_candidates": 3,
+      "okf_retained_in_top_k": 0,
+      "okf_added_relevant": 0,
+      "okf_added_irrelevant": 0,
+      "standard_rag_doc_ids": [
+        "d8973e77-a1ce-440d-8d91-b20660249123"
+      ],
+      "rag_plus_okf_doc_ids": [
+        "d8973e77-a1ce-440d-8d91-b20660249123"
+      ],
+      "standard_rag_chunk_ids": [
+        "7338a5cd-024f-49a4-911b-43ee55eaad5b",
+        "c9e49eaa-f9c6-4f45-a440-f8228da96831",
+        "9e4d86e7-5555-42bc-9f59-10ebe4db21d8",
+        "9ed3c5d1-3980-4977-ab3c-8f7f8d1a4c0c",
+        "b2b66ccc-9b91-4214-94df-2506358b5419"
+      ],
+      "rag_plus_okf_chunk_ids": [
+        "7338a5cd-024f-49a4-911b-43ee55eaad5b",
+        "c9e49eaa-f9c6-4f45-a440-f8228da96831",
+        "9e4d86e7-5555-42bc-9f59-10ebe4db21d8",
+        "9ed3c5d1-3980-4977-ab3c-8f7f8d1a4c0c",
+        "b2b66ccc-9b91-4214-94df-2506358b5419"
+      ],
+      "standard_rag": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 77.305
+      },
+      "rag_plus_okf": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 116.197,
+        "okf_overhead_ms": 38.892
+      },
+      "standard_rag_chunk": {
+        "precision_at_k": 0.2,
+        "recall_at_k": 0.3333,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.5,
+        "ndcg_at_k": 0.117
+      },
+      "rag_plus_okf_chunk": {
+        "precision_at_k": 0.2,
+        "recall_at_k": 0.3333,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.5,
+        "ndcg_at_k": 0.117
+      },
+      "id": "rel_04",
+      "scope": "single_paper"
+    },
+    {
+      "question": "How do bridge-entities and bridge-topics connect separate claims when constructing multi-hop benchmark questions?",
+      "category": "relationship",
+      "retrieval_mode": "sqlite_hybrid_rrf",
+      "okf_enriched": true,
+      "okf_expanded_candidates": 3,
+      "okf_retained_in_top_k": 0,
+      "okf_added_relevant": 0,
+      "okf_added_irrelevant": 0,
+      "standard_rag_doc_ids": [
+        "7e281847-e6cb-42b3-83dc-dd039d0f1e01"
+      ],
+      "rag_plus_okf_doc_ids": [
+        "7e281847-e6cb-42b3-83dc-dd039d0f1e01"
+      ],
+      "standard_rag_chunk_ids": [
+        "cc5783a4-17f9-4ea6-8fc1-e3c0136754d5",
+        "e54d234e-6acf-4e2c-a166-2b71fd3bb53e",
+        "ef1da566-fb15-443d-87bd-c3b6a3d25ec7",
+        "a0ea5f68-c11c-441c-b052-fd0d876f7696",
+        "0c402ee5-5e57-492b-a22d-f412733f15bf"
+      ],
+      "rag_plus_okf_chunk_ids": [
+        "cc5783a4-17f9-4ea6-8fc1-e3c0136754d5",
+        "e54d234e-6acf-4e2c-a166-2b71fd3bb53e",
+        "ef1da566-fb15-443d-87bd-c3b6a3d25ec7",
+        "a0ea5f68-c11c-441c-b052-fd0d876f7696",
+        "0c402ee5-5e57-492b-a22d-f412733f15bf"
+      ],
+      "standard_rag": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 73.591
+      },
+      "rag_plus_okf": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 115.625,
+        "okf_overhead_ms": 42.034
+      },
+      "standard_rag_chunk": {
+        "precision_at_k": 0.4,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.3333,
+        "ndcg_at_k": 0.5706
+      },
+      "rag_plus_okf_chunk": {
+        "precision_at_k": 0.4,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.3333,
+        "ndcg_at_k": 0.5706
+      },
+      "id": "rel_05",
+      "scope": "single_paper"
+    },
+    {
+      "question": "How does LLM generation accuracy compare between open-source models and GPT-4 when given ground-truth evidence, and what affects temporal queries?",
+      "category": "relationship",
+      "retrieval_mode": "sqlite_hybrid_rrf",
+      "okf_enriched": true,
+      "okf_expanded_candidates": 3,
+      "okf_retained_in_top_k": 0,
+      "okf_added_relevant": 0,
+      "okf_added_irrelevant": 0,
+      "standard_rag_doc_ids": [
+        "7e281847-e6cb-42b3-83dc-dd039d0f1e01"
+      ],
+      "rag_plus_okf_doc_ids": [
+        "7e281847-e6cb-42b3-83dc-dd039d0f1e01"
+      ],
+      "standard_rag_chunk_ids": [
+        "bd1a3608-6882-4766-9caa-0783f554e7cd",
+        "89374898-8315-4443-9378-a48c1b114cd5",
+        "dca68487-6c98-41cb-b41c-5dd6059f0785",
+        "a8851372-1f9f-43ed-9c44-bf2f310d23e4",
+        "d9bdbf6b-24a7-4330-8b50-972f8e80c68e"
+      ],
+      "rag_plus_okf_chunk_ids": [
+        "bd1a3608-6882-4766-9caa-0783f554e7cd",
+        "89374898-8315-4443-9378-a48c1b114cd5",
+        "dca68487-6c98-41cb-b41c-5dd6059f0785",
+        "a8851372-1f9f-43ed-9c44-bf2f310d23e4",
+        "d9bdbf6b-24a7-4330-8b50-972f8e80c68e"
+      ],
+      "standard_rag": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 86.572
+      },
+      "rag_plus_okf": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 134.028,
+        "okf_overhead_ms": 47.456
+      },
+      "standard_rag_chunk": {
+        "precision_at_k": 0.4,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.8503
+      },
+      "rag_plus_okf_chunk": {
+        "precision_at_k": 0.4,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.8503
+      },
+      "id": "rel_06",
+      "scope": "single_paper"
+    },
+    {
+      "question": "How do knowledge graphs complement LLMs to track evolving user beliefs and support context-aware cognitive augmentation?",
+      "category": "relationship",
+      "retrieval_mode": "sqlite_hybrid_rrf",
+      "okf_enriched": true,
+      "okf_expanded_candidates": 3,
+      "okf_retained_in_top_k": 0,
+      "okf_added_relevant": 0,
+      "okf_added_irrelevant": 0,
+      "standard_rag_doc_ids": [
+        "13d2f558-6624-41ca-9ced-e489bc8b3bff"
+      ],
+      "rag_plus_okf_doc_ids": [
+        "13d2f558-6624-41ca-9ced-e489bc8b3bff"
+      ],
+      "standard_rag_chunk_ids": [
+        "4aef70b4-bfc0-4c5e-9e3d-d199b24ef270",
+        "3f3d9cfb-c8c2-49f5-96b2-f326f157396a",
+        "fb6eb852-f4b0-4021-b0b4-39a7cd513a51",
+        "9ad0fdc0-35c2-4a3d-841a-a948461eba39",
+        "74c0efb6-f59b-4015-acb2-e3e7ca5d4617"
+      ],
+      "rag_plus_okf_chunk_ids": [
+        "4aef70b4-bfc0-4c5e-9e3d-d199b24ef270",
+        "3f3d9cfb-c8c2-49f5-96b2-f326f157396a",
+        "fb6eb852-f4b0-4021-b0b4-39a7cd513a51",
+        "9ad0fdc0-35c2-4a3d-841a-a948461eba39",
+        "74c0efb6-f59b-4015-acb2-e3e7ca5d4617"
+      ],
+      "standard_rag": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 85.839
+      },
+      "rag_plus_okf": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 121.479,
+        "okf_overhead_ms": 35.64
+      },
+      "standard_rag_chunk": {
+        "precision_at_k": 0.2,
+        "recall_at_k": 0.3333,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.3333,
+        "ndcg_at_k": 0.0927
+      },
+      "rag_plus_okf_chunk": {
+        "precision_at_k": 0.2,
+        "recall_at_k": 0.3333,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.3333,
+        "ndcg_at_k": 0.0927
+      },
+      "id": "rel_07",
+      "scope": "single_paper"
+    },
+    {
+      "question": "How do Git-for-Data branches, immutability, and merge permissions work together to guarantee transactionality and reversibility?",
+      "category": "relationship",
+      "retrieval_mode": "sqlite_hybrid_rrf",
+      "okf_enriched": true,
+      "okf_expanded_candidates": 3,
+      "okf_retained_in_top_k": 0,
+      "okf_added_relevant": 0,
+      "okf_added_irrelevant": 0,
+      "standard_rag_doc_ids": [
+        "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b"
+      ],
+      "rag_plus_okf_doc_ids": [
+        "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b"
+      ],
+      "standard_rag_chunk_ids": [
+        "f836b7d9-ac9f-4107-b7cb-5334f925d1d7",
+        "402602a2-8342-47e9-8a95-15cb5af5605d",
+        "a9f0668e-8693-49aa-82b6-9010714c3c58",
+        "78482f20-f8b4-4677-bfb5-4ba6d68da821",
+        "e3888c2d-b2be-4eb1-aab4-55ea1df94b07"
+      ],
+      "rag_plus_okf_chunk_ids": [
+        "f836b7d9-ac9f-4107-b7cb-5334f925d1d7",
+        "402602a2-8342-47e9-8a95-15cb5af5605d",
+        "a9f0668e-8693-49aa-82b6-9010714c3c58",
+        "78482f20-f8b4-4677-bfb5-4ba6d68da821",
+        "e3888c2d-b2be-4eb1-aab4-55ea1df94b07"
+      ],
+      "standard_rag": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 101.169
+      },
+      "rag_plus_okf": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 134.214,
+        "okf_overhead_ms": 33.045
+      },
+      "standard_rag_chunk": {
+        "precision_at_k": 0.6,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.906
+      },
+      "rag_plus_okf_chunk": {
+        "precision_at_k": 0.6,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.906
+      },
+      "id": "rel_08",
+      "scope": "single_paper"
+    },
+    {
+      "question": "How do a digital wallet, ledger-anchored DIDs, and off-ledger Verifiable Credentials interact across issuer, holder, and verifier roles?",
+      "category": "relationship",
+      "retrieval_mode": "sqlite_hybrid_rrf",
+      "okf_enriched": true,
+      "okf_expanded_candidates": 3,
+      "okf_retained_in_top_k": 0,
+      "okf_added_relevant": 0,
+      "okf_added_irrelevant": 0,
+      "standard_rag_doc_ids": [
+        "3c704958-106a-4e13-b9ea-7d8a1a829c12"
+      ],
+      "rag_plus_okf_doc_ids": [
+        "3c704958-106a-4e13-b9ea-7d8a1a829c12"
+      ],
+      "standard_rag_chunk_ids": [
+        "e2aae78e-66b3-4876-8472-76751707fc57",
+        "5a1dc850-aca7-43f7-bd8b-858d4d821221",
+        "9a687e11-54f5-4680-99a2-0330de96f69d",
+        "cd3ae76b-1257-444d-aa4b-2fb29726cdf1",
+        "22012626-a39a-47d7-bc42-1b336d9b70ea"
+      ],
+      "rag_plus_okf_chunk_ids": [
+        "e2aae78e-66b3-4876-8472-76751707fc57",
+        "5a1dc850-aca7-43f7-bd8b-858d4d821221",
+        "9a687e11-54f5-4680-99a2-0330de96f69d",
+        "cd3ae76b-1257-444d-aa4b-2fb29726cdf1",
+        "22012626-a39a-47d7-bc42-1b336d9b70ea"
+      ],
+      "standard_rag": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 95.463
+      },
+      "rag_plus_okf": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 130.503,
+        "okf_overhead_ms": 35.04
+      },
+      "standard_rag_chunk": {
+        "precision_at_k": 0.6,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.9675
+      },
+      "rag_plus_okf_chunk": {
+        "precision_at_k": 0.6,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.9675
+      },
+      "id": "rel_09",
+      "scope": "single_paper"
+    },
+    {
+      "question": "How does integrating the DIF presentation proof protocol into A2A relate to cross-domain verification of role credentials (rVCs)?",
+      "category": "relationship",
+      "retrieval_mode": "sqlite_hybrid_rrf",
+      "okf_enriched": false,
+      "okf_expanded_candidates": 0,
+      "okf_retained_in_top_k": 0,
+      "okf_added_relevant": 0,
+      "okf_added_irrelevant": 0,
+      "standard_rag_doc_ids": [
+        "3c704958-106a-4e13-b9ea-7d8a1a829c12"
+      ],
+      "rag_plus_okf_doc_ids": [
+        "3c704958-106a-4e13-b9ea-7d8a1a829c12"
+      ],
+      "standard_rag_chunk_ids": [
+        "78f3182e-f1c2-4ab5-bd26-997584e4ba0a",
+        "abab7d5c-06b9-49de-86a6-8d0ab9b5b7e7",
+        "ff97a04c-bac3-45f2-a5e3-f86c8c0aed3c",
+        "810782fa-d489-4299-8b30-74fa663b22a6",
+        "e9f19488-ed65-48d2-87d3-16f7d7993c4a"
+      ],
+      "rag_plus_okf_chunk_ids": [
+        "78f3182e-f1c2-4ab5-bd26-997584e4ba0a",
+        "abab7d5c-06b9-49de-86a6-8d0ab9b5b7e7",
+        "ff97a04c-bac3-45f2-a5e3-f86c8c0aed3c",
+        "810782fa-d489-4299-8b30-74fa663b22a6",
+        "e9f19488-ed65-48d2-87d3-16f7d7993c4a"
+      ],
+      "standard_rag": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 72.182
+      },
+      "rag_plus_okf": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 89.376,
+        "okf_overhead_ms": 17.194
+      },
+      "standard_rag_chunk": {
+        "precision_at_k": 0.4,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.5,
+        "ndcg_at_k": 0.6509
+      },
+      "rag_plus_okf_chunk": {
+        "precision_at_k": 0.4,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.5,
+        "ndcg_at_k": 0.6509
+      },
+      "id": "rel_10",
+      "scope": "single_paper"
+    },
+    {
+      "question": "Which latent imagination modifications were introduced to solve multimodal averaging in ProbDreamer, and why did high particle counts and latent beam search degrade performance?",
+      "category": "multi_hop",
+      "retrieval_mode": "sqlite_hybrid_rrf",
+      "okf_enriched": true,
+      "okf_expanded_candidates": 3,
+      "okf_retained_in_top_k": 0,
+      "okf_added_relevant": 0,
+      "okf_added_irrelevant": 0,
+      "standard_rag_doc_ids": [
+        "5e835668-3531-484d-bf13-ea727ed2fbb3"
+      ],
+      "rag_plus_okf_doc_ids": [
+        "5e835668-3531-484d-bf13-ea727ed2fbb3"
+      ],
+      "standard_rag_chunk_ids": [
+        "be3243b0-d866-41ab-beb2-cc39cc808b58",
+        "f09b3076-ec54-41ce-baa9-79092b810a3c",
+        "9a3daf10-a7d2-466f-890e-661ed7ff4b59",
+        "f78ab567-1134-426e-821e-4bbaf0f6a6da",
+        "117e8055-6197-42aa-ab9c-41c4dfc15997"
+      ],
+      "rag_plus_okf_chunk_ids": [
+        "be3243b0-d866-41ab-beb2-cc39cc808b58",
+        "f09b3076-ec54-41ce-baa9-79092b810a3c",
+        "9a3daf10-a7d2-466f-890e-661ed7ff4b59",
+        "f78ab567-1134-426e-821e-4bbaf0f6a6da",
+        "117e8055-6197-42aa-ab9c-41c4dfc15997"
+      ],
+      "standard_rag": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 94.927
+      },
+      "rag_plus_okf": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 121.409,
+        "okf_overhead_ms": 26.482
+      },
+      "standard_rag_chunk": {
+        "precision_at_k": 0.4,
+        "recall_at_k": 0.6667,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.6733
+      },
+      "rag_plus_okf_chunk": {
+        "precision_at_k": 0.4,
+        "recall_at_k": 0.6667,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.6733
+      },
+      "id": "mh_01",
+      "scope": "single_paper"
+    },
+    {
+      "question": "What two explanations exist when a world model performs worse on previously seen data, and how does differential retention separate them without collapsing into a single score?",
+      "category": "multi_hop",
+      "retrieval_mode": "sqlite_hybrid_rrf",
+      "okf_enriched": true,
+      "okf_expanded_candidates": 3,
+      "okf_retained_in_top_k": 0,
+      "okf_added_relevant": 0,
+      "okf_added_irrelevant": 0,
+      "standard_rag_doc_ids": [
+        "d8973e77-a1ce-440d-8d91-b20660249123"
+      ],
+      "rag_plus_okf_doc_ids": [
+        "d8973e77-a1ce-440d-8d91-b20660249123"
+      ],
+      "standard_rag_chunk_ids": [
+        "7617a3c9-130f-43cf-a922-c35c091c5b11",
+        "b2b66ccc-9b91-4214-94df-2506358b5419",
+        "9e4d86e7-5555-42bc-9f59-10ebe4db21d8",
+        "c9e49eaa-f9c6-4f45-a440-f8228da96831",
+        "7338a5cd-024f-49a4-911b-43ee55eaad5b"
+      ],
+      "rag_plus_okf_chunk_ids": [
+        "7617a3c9-130f-43cf-a922-c35c091c5b11",
+        "b2b66ccc-9b91-4214-94df-2506358b5419",
+        "9e4d86e7-5555-42bc-9f59-10ebe4db21d8",
+        "c9e49eaa-f9c6-4f45-a440-f8228da96831",
+        "7338a5cd-024f-49a4-911b-43ee55eaad5b"
+      ],
+      "standard_rag": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 74.349
+      },
+      "rag_plus_okf": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 120.728,
+        "okf_overhead_ms": 46.379
+      },
+      "standard_rag_chunk": {
+        "precision_at_k": 0.2,
+        "recall_at_k": 0.3333,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.4693
+      },
+      "rag_plus_okf_chunk": {
+        "precision_at_k": 0.2,
+        "recall_at_k": 0.3333,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.4693
+      },
+      "id": "mh_02",
+      "scope": "single_paper"
+    },
+    {
+      "question": "How does the Bauplan self-repairing pipeline agent combine DAG pipeline definitions, MCP tools inside smolagents, and an outer-loop deterministic verifier?",
+      "category": "multi_hop",
+      "retrieval_mode": "sqlite_hybrid_rrf",
+      "okf_enriched": true,
+      "okf_expanded_candidates": 3,
+      "okf_retained_in_top_k": 0,
+      "okf_added_relevant": 0,
+      "okf_added_irrelevant": 0,
+      "standard_rag_doc_ids": [
+        "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b"
+      ],
+      "rag_plus_okf_doc_ids": [
+        "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b"
+      ],
+      "standard_rag_chunk_ids": [
+        "43cdcdec-8cd2-4527-888e-399db505c9db",
+        "c6b56f79-3398-4d4f-99e7-7ef06e7539e8",
+        "270e0e08-6083-48fc-bfd6-561dc5136840",
+        "ae03ddb2-faad-43fb-9b3b-51c9d29f92fa",
+        "b6ba04c9-fe37-4844-b17e-1d2a76201351"
+      ],
+      "rag_plus_okf_chunk_ids": [
+        "43cdcdec-8cd2-4527-888e-399db505c9db",
+        "c6b56f79-3398-4d4f-99e7-7ef06e7539e8",
+        "270e0e08-6083-48fc-bfd6-561dc5136840",
+        "ae03ddb2-faad-43fb-9b3b-51c9d29f92fa",
+        "b6ba04c9-fe37-4844-b17e-1d2a76201351"
+      ],
+      "standard_rag": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 99.172
+      },
+      "rag_plus_okf": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 132.956,
+        "okf_overhead_ms": 33.784
+      },
+      "standard_rag_chunk": {
+        "precision_at_k": 0.8,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.922
+      },
+      "rag_plus_okf_chunk": {
+        "precision_at_k": 0.8,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.922
+      },
+      "id": "mh_03",
+      "scope": "single_paper"
+    },
+    {
+      "question": "How do bootstrap credentials (bVCs) enable freshly deployed agents to obtain role credentials (rVCs), and what two roots of trust are required for cross-domain authentication?",
+      "category": "multi_hop",
+      "retrieval_mode": "sqlite_hybrid_rrf",
+      "okf_enriched": false,
+      "okf_expanded_candidates": 0,
+      "okf_retained_in_top_k": 0,
+      "okf_added_relevant": 0,
+      "okf_added_irrelevant": 0,
+      "standard_rag_doc_ids": [
+        "3c704958-106a-4e13-b9ea-7d8a1a829c12"
+      ],
+      "rag_plus_okf_doc_ids": [
+        "3c704958-106a-4e13-b9ea-7d8a1a829c12"
+      ],
+      "standard_rag_chunk_ids": [
+        "dedf1c61-5b87-485c-9591-2580182d5c40",
+        "810782fa-d489-4299-8b30-74fa663b22a6",
+        "78f3182e-f1c2-4ab5-bd26-997584e4ba0a",
+        "ff97a04c-bac3-45f2-a5e3-f86c8c0aed3c",
+        "1af7bc73-d73f-47a7-9b27-bcdfed023369"
+      ],
+      "rag_plus_okf_chunk_ids": [
+        "dedf1c61-5b87-485c-9591-2580182d5c40",
+        "810782fa-d489-4299-8b30-74fa663b22a6",
+        "78f3182e-f1c2-4ab5-bd26-997584e4ba0a",
+        "ff97a04c-bac3-45f2-a5e3-f86c8c0aed3c",
+        "1af7bc73-d73f-47a7-9b27-bcdfed023369"
+      ],
+      "standard_rag": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 95.162
+      },
+      "rag_plus_okf": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 1.0,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "latency_ms": 116.586,
+        "okf_overhead_ms": 21.424
+      },
+      "standard_rag_chunk": {
+        "precision_at_k": 0.4,
+        "recall_at_k": 0.6667,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.5,
+        "ndcg_at_k": 0.3322
+      },
+      "rag_plus_okf_chunk": {
+        "precision_at_k": 0.4,
+        "recall_at_k": 0.6667,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.5,
+        "ndcg_at_k": 0.3322
+      },
+      "id": "mh_04",
+      "scope": "single_paper"
+    },
+    {
+      "question": "Compare how the two world-model papers identify failure modes: ensemble collapse during imagined rollouts versus damaged invariants during continual adaptation.",
+      "category": "multi_hop",
+      "retrieval_mode": "sqlite_hybrid_rrf",
+      "okf_enriched": true,
+      "okf_expanded_candidates": 3,
+      "okf_retained_in_top_k": 0,
+      "okf_added_relevant": 0,
+      "okf_added_irrelevant": 0,
+      "standard_rag_doc_ids": [
+        "d8973e77-a1ce-440d-8d91-b20660249123"
+      ],
+      "rag_plus_okf_doc_ids": [
+        "d8973e77-a1ce-440d-8d91-b20660249123"
+      ],
+      "standard_rag_chunk_ids": [
+        "9e4d86e7-5555-42bc-9f59-10ebe4db21d8",
+        "d54c5e46-d04a-4621-94a7-631eeacc1aca",
+        "b2b66ccc-9b91-4214-94df-2506358b5419",
+        "7338a5cd-024f-49a4-911b-43ee55eaad5b",
+        "7617a3c9-130f-43cf-a922-c35c091c5b11"
+      ],
+      "rag_plus_okf_chunk_ids": [
+        "9e4d86e7-5555-42bc-9f59-10ebe4db21d8",
+        "d54c5e46-d04a-4621-94a7-631eeacc1aca",
+        "b2b66ccc-9b91-4214-94df-2506358b5419",
+        "7338a5cd-024f-49a4-911b-43ee55eaad5b",
+        "7617a3c9-130f-43cf-a922-c35c091c5b11"
+      ],
+      "standard_rag": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 0.5,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.6131,
+        "latency_ms": 95.542
+      },
+      "rag_plus_okf": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 0.5,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.6131,
+        "latency_ms": 144.698,
+        "okf_overhead_ms": 49.156
+      },
+      "standard_rag_chunk": {
+        "precision_at_k": 0.2,
+        "recall_at_k": 0.25,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.5,
+        "ndcg_at_k": 0.1083
+      },
+      "rag_plus_okf_chunk": {
+        "precision_at_k": 0.2,
+        "recall_at_k": 0.25,
+        "hit_rate_at_k": 1.0,
+        "mrr": 0.5,
+        "ndcg_at_k": 0.1083
+      },
+      "id": "mh_05",
+      "scope": "cross_paper"
+    },
+    {
+      "question": "How can structured knowledge graphs and bridge-entity linking address limitations of single-passage similarity retrieval for evolving multi-hop reasoning?",
+      "category": "multi_hop",
+      "retrieval_mode": "sqlite_hybrid_rrf",
+      "okf_enriched": true,
+      "okf_expanded_candidates": 3,
+      "okf_retained_in_top_k": 0,
+      "okf_added_relevant": 0,
+      "okf_added_irrelevant": 0,
+      "standard_rag_doc_ids": [
+        "7e281847-e6cb-42b3-83dc-dd039d0f1e01"
+      ],
+      "rag_plus_okf_doc_ids": [
+        "7e281847-e6cb-42b3-83dc-dd039d0f1e01"
+      ],
+      "standard_rag_chunk_ids": [
+        "8cbea64d-bdb7-4844-80d5-d01cbf6597e2",
+        "cc5783a4-17f9-4ea6-8fc1-e3c0136754d5",
+        "85e06d95-a9fb-45b4-a6aa-001122da4fc2",
+        "6dcda0e0-e869-44a2-abc0-f7c0c0dd6f8a",
+        "e54d234e-6acf-4e2c-a166-2b71fd3bb53e"
+      ],
+      "rag_plus_okf_chunk_ids": [
+        "8cbea64d-bdb7-4844-80d5-d01cbf6597e2",
+        "cc5783a4-17f9-4ea6-8fc1-e3c0136754d5",
+        "85e06d95-a9fb-45b4-a6aa-001122da4fc2",
+        "6dcda0e0-e869-44a2-abc0-f7c0c0dd6f8a",
+        "e54d234e-6acf-4e2c-a166-2b71fd3bb53e"
+      ],
+      "standard_rag": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 0.5,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.6131,
+        "latency_ms": 72.712
+      },
+      "rag_plus_okf": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 0.5,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.6131,
+        "latency_ms": 119.56,
+        "okf_overhead_ms": 46.848
+      },
+      "standard_rag_chunk": {
+        "precision_at_k": 0.2,
+        "recall_at_k": 0.25,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.4397
+      },
+      "rag_plus_okf_chunk": {
+        "precision_at_k": 0.2,
+        "recall_at_k": 0.25,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.4397
+      },
+      "id": "mh_06",
+      "scope": "cross_paper"
+    },
+    {
+      "question": "Why do both AI agent papers move critical safety and verification logic out of the LLM into deterministic components such as branch verifiers or VC/VP routers?",
+      "category": "multi_hop",
+      "retrieval_mode": "sqlite_hybrid_rrf",
+      "okf_enriched": true,
+      "okf_expanded_candidates": 3,
+      "okf_retained_in_top_k": 0,
+      "okf_added_relevant": 0,
+      "okf_added_irrelevant": 0,
+      "standard_rag_doc_ids": [
+        "3c704958-106a-4e13-b9ea-7d8a1a829c12"
+      ],
+      "rag_plus_okf_doc_ids": [
+        "3c704958-106a-4e13-b9ea-7d8a1a829c12"
+      ],
+      "standard_rag_chunk_ids": [
+        "6ae293c1-16de-40b0-8b3f-2237be914c59",
+        "e9f19488-ed65-48d2-87d3-16f7d7993c4a",
+        "810782fa-d489-4299-8b30-74fa663b22a6",
+        "cfd5cabb-0586-474a-9152-1de5b506d6b3",
+        "9a687e11-54f5-4680-99a2-0330de96f69d"
+      ],
+      "rag_plus_okf_chunk_ids": [
+        "6ae293c1-16de-40b0-8b3f-2237be914c59",
+        "e9f19488-ed65-48d2-87d3-16f7d7993c4a",
+        "810782fa-d489-4299-8b30-74fa663b22a6",
+        "cfd5cabb-0586-474a-9152-1de5b506d6b3",
+        "9a687e11-54f5-4680-99a2-0330de96f69d"
+      ],
+      "standard_rag": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 0.5,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.6131,
+        "latency_ms": 75.35
+      },
+      "rag_plus_okf": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 0.5,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.6131,
+        "latency_ms": 113.872,
+        "okf_overhead_ms": 38.522
+      },
+      "standard_rag_chunk": {
+        "precision_at_k": 0.4,
+        "recall_at_k": 0.4,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.5524
+      },
+      "rag_plus_okf_chunk": {
+        "precision_at_k": 0.4,
+        "recall_at_k": 0.4,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.5524
+      },
+      "id": "mh_07",
+      "scope": "cross_paper"
+    },
+    {
+      "question": "What reliability weaknesses do both MultiHop-RAG temporal reasoning experiments and A2A agent attestation benchmarks expose in current LLMs?",
+      "category": "multi_hop",
+      "retrieval_mode": "sqlite_hybrid_rrf",
+      "okf_enriched": false,
+      "okf_expanded_candidates": 0,
+      "okf_retained_in_top_k": 0,
+      "okf_added_relevant": 0,
+      "okf_added_irrelevant": 0,
+      "standard_rag_doc_ids": [
+        "7e281847-e6cb-42b3-83dc-dd039d0f1e01"
+      ],
+      "rag_plus_okf_doc_ids": [
+        "7e281847-e6cb-42b3-83dc-dd039d0f1e01"
+      ],
+      "standard_rag_chunk_ids": [
+        "7423bf5b-feaf-4829-91ab-087551f46088",
+        "8cbea64d-bdb7-4844-80d5-d01cbf6597e2",
+        "bd1a3608-6882-4766-9caa-0783f554e7cd",
+        "764f5846-831d-4afa-932b-6dbeea2667d6",
+        "85e06d95-a9fb-45b4-a6aa-001122da4fc2"
+      ],
+      "rag_plus_okf_chunk_ids": [
+        "7423bf5b-feaf-4829-91ab-087551f46088",
+        "8cbea64d-bdb7-4844-80d5-d01cbf6597e2",
+        "bd1a3608-6882-4766-9caa-0783f554e7cd",
+        "764f5846-831d-4afa-932b-6dbeea2667d6",
+        "85e06d95-a9fb-45b4-a6aa-001122da4fc2"
+      ],
+      "standard_rag": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 0.5,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.6131,
+        "latency_ms": 74.962
+      },
+      "rag_plus_okf": {
+        "precision_at_k": 1.0,
+        "recall_at_k": 0.5,
+        "hit_rate_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 0.6131,
+        "latency_ms": 91.662,
+        "okf_overhead_ms": 16.7
+      },
+      "standard_rag_chunk": {
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "hit_rate_at_k": 0.0,
+        "mrr": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      "rag_plus_okf_chunk": {
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "hit_rate_at_k": 0.0,
+        "mrr": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      "id": "mh_08",
+      "scope": "cross_paper"
+    }
+  ]
+}

@@ -38,6 +38,14 @@ End-to-end guide for deploying **KnowledgeBench** using either **Cloud PaaS (Ver
 | `OKF_MAX_TOKENS` | Max output tokens per extracted section | `750` |
 | `OKF_MAX_SECTIONS` | Evenly sampled full-span sections per paper during extraction | `3` |
 | `OKF_EXTRACTION_CONCURRENCY` | Max parallel background PDF extractions (prevents 429 bursts) | `1` |
+| `OKF_CROSS_DOC_MIN_SIM` | Cosine threshold for cross-document concept linking | `0.80` |
+| `OKF_CROSS_DOC_MIN_LEXICAL` | Distinctive lexical overlap threshold for cross-doc linking | `0.25` |
+| `OKF_PROVENANCE_MIN_SCORE` | Minimum grounding score to attach a chunk ID to a concept/relation | `0.32` |
+| `OKF_PROVENANCE_MAX_CHUNKS` | Max verified provenance chunk IDs per concept/relation | `3` |
+| `RETRIEVAL_DIVERSITY_MODE` | `auto` (V3 intent-gated), `always` (unconditional), or `off` | `auto` |
+| `RETRIEVAL_MAX_CHUNKS_PER_DOC` | Soft-cap per document when diversity is active | `3` |
+| `RETRIEVAL_DOC_DIVERSITY_PENALTY` | Per-repeat-document score penalty on competitive candidates | `0.08` |
+| `RETRIEVAL_DIVERSITY_MIN_SCORE_RATIO` | Minimum fraction of top score eligible for diversity penalty | `0.72` |
 | `SESSION_SUMMARY_WINDOW` | Recent chat messages kept verbatim in follow-up context | `6` |
 | `SESSION_SUMMARY_TRIGGER` | Older messages required before refreshing rolling summary | `4` |
 | `SESSION_SUMMARY_MAX_TOKENS` | Max output tokens for rolling conversation summary | `300` |

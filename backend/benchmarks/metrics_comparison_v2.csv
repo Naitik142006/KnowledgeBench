@@ -1,0 +1,6 @@
+config,chunk_p5,chunk_r5,chunk_hr5,chunk_mrr,chunk_ndcg5,doc_p5,doc_r5,doc_hr5,doc_mrr,doc_ndcg5,single_paper_chunk_ndcg5,cross_paper_chunk_ndcg5,cross_paper_doc_r5,cross_paper_doc_ndcg5,mean_latency_ms,median_latency_ms,p95_latency_ms,okf_overhead_mean_ms,okf_queries_enriched,okf_cross_doc_queries,okf_expanded_total,okf_expanded_rel,okf_expanded_irrel,okf_retained_in_top5_queries,okf_added_rel_queries,okf_added_irrel_queries
+orig_baseline_rag,0.3143,0.681,0.9286,0.7143,0.5904,0.9583,0.9286,1.0,1.0,0.9447,0.643,0.2751,0.5,0.6131,169.79,166.999,249.9978,0.0,0,0,0,0,0,0,0,0
+orig_okf_rag,0.3143,0.681,0.9286,0.7143,0.5904,0.9583,0.9286,1.0,1.0,0.9447,0.643,0.2751,0.5,0.6131,207.36,199.183,298.0262,10.327,17,0,51,3,48,0,0,0
+baseline_rag_diversity,0.2571,0.5423,0.8214,0.6845,0.5084,0.5179,1.0,1.0,1.0,0.9956,0.5279,0.3913,1.0,0.9693,159.563,151.066,222.4407,0.0,0,0,0,0,0,0,0,0
+improved_okf_prov_only,0.3143,0.681,0.9286,0.7143,0.5904,0.9583,0.9286,1.0,1.0,0.9447,0.643,0.2751,0.5,0.6131,183.361,179.661,237.1922,23.974,17,3,50,3,47,0,0,0
+improved_okf_full,0.2571,0.5423,0.8214,0.6845,0.5084,0.5179,1.0,1.0,1.0,0.9956,0.5279,0.3913,1.0,0.9693,185.637,179.682,241.9394,24.589,17,3,51,2,49,1,0,1

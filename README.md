@@ -14,9 +14,10 @@
 ## Core Architecture
 
 1. **Standard Hybrid RAG is the foundation** — combines dense cosine similarity (`BAAI/bge-small-en-v1.5`, 384-d) with keyword search via **Reciprocal Rank Fusion (RRF)** and **reranking + deduplication** (`pgvector` + PostgreSQL FTS in prod, SQLite hybrid fallback locally).
-2. **OKF enriches RAG (never replaces it)** — full-document section-based extraction identifies concepts, facts, limitations, and typed relationships (`relates_to`, `depends_on`, `contradicts`, `subconcept_of`, `applies_to`), validated against schema and lexical grounding rules, versioned in Git, and embedded for **semantic matching + 1-hop cross-paper chunk expansion**.
-3. **Graceful fallback** — when no relevant OKF relations exist, standard Hybrid RAG answers normally without degraded quality or invented concepts.
-4. **One unified cited answer** — single LLM call synthesizes one answer with inline citations `[1]`, `[2]` strictly mapped to real retrieved passages (hallucinated citation numbers are filtered out).
+2. **OKF enriches RAG (never replaces it)** — full-document section-based extraction identifies concepts, facts, limitations, and typed relationships (`relates_to`, `depends_on`, `contradicts`, `subconcept_of`, `applies_to`, `same_as`), validates schema and lexical grounding, resolves **verified chunk-level provenance** (`provenance.py`), **links equivalent concepts across documents** (`linker.py`), and traverses traceable evidence chunks rather than blindly re-scanning whole documents.
+3. **Query-intent-gated diversity (V3)** — deterministic, zero-LLM gating (`intent_gate.py`, `RETRIEVAL_DIVERSITY_MODE=auto`) activates per-document diversity balancing only when a query exhibits comparative/multi-paper intent or spans cross-document OKF concepts, preserving single-document relevance while boosting cross-paper coverage.
+4. **Graceful fallback** — when no relevant OKF relations exist, standard Hybrid RAG answers normally without degraded quality or invented concepts.
+5. **One unified cited answer** — single LLM call synthesizes one answer with inline citations `[1]`, `[2]` strictly mapped to real retrieved passages (hallucinated citation numbers are filtered out).
 
 ---
 
@@ -79,17 +80,22 @@ npm run build
 
 ---
 
-## Measured Benchmark (6 Full-PDF arXiv Papers, 193 Chunks)
+## Fair Retrieval Benchmark (V1 → V2 → V3, 6 Full-PDF arXiv Papers, 183 Chunks, 28 Queries, Strict `K=5`)
 
-Evaluated via `compare_rag_vs_okf()` across 3 topics (*World Models*, *MultiHop-RAG*, *Speculative Decoding*) using `BAAI/bge-small-en-v1.5` embeddings (384-d) and 10 queries (2 directly targeting the concept-extracted paper, 8 distractor/other-topic queries):
+Evaluated independently with zero ground-truth leakage using `BAAI/bge-small-en-v1.5` (384-d) and paired bootstrap/permutation testing (`10,000` trials). Full reports and charts live in [`backend/benchmarks/`](backend/benchmarks/).
 
-| Configuration | Enriched Cases | Precision@3 | Recall@3 | MRR | Avg Retrieval Latency |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| Before tuning (`min_sim=0.52`, no lexical gate) | 10 / 10 *(8 false)* | `0.9167` → `0.5833` | `0.85` | `0.95` | `71.4` → `84.2 ms` |
-| Mid-tune (`min_sim=0.68`, no lexical gate) | 7 / 10 *(5 false)* | `0.8667` → `0.6833` | `0.85` | `0.95` | `77.9` → `85.7 ms` |
-| **Final (`>=0.80` or `>=0.72` + lexical gate)** | **2 / 10 *(0 false)*** | **`0.8667` → `0.8667`** | **`0.85`** | **`0.95`** | **`68.7` → `72.6 ms`** |
+| Pipeline | Act. | Chunk P@5 | Chunk R@5 | Chunk MRR | Chunk nDCG@5 | Doc R@5 | Cross-Paper D-R@5 (`n=4`) | Mean / P95 ms |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Original Hybrid RAG** | 0/28 | `0.3143` | `0.6810` | `0.7143` | `0.5904` | `0.9286` | `0.5000` | `149.6 / 209.8` |
+| **Original OKF (v1)** | 0/28 | `0.3143` | `0.6810` | `0.7143` | `0.5904` | `0.9286` | `0.5000` | `143.1 / 189.8` |
+| **V2 OKF (no diversity)** | 0/28 | `0.3143` | `0.6810` | `0.7143` | `0.5904` | `0.9286` | `0.5000` | `140.2 / 183.3` |
+| **V2 Unconditional Diversity** | 28/28 | `0.2571` | `0.5423` | `0.6845` | `0.5084` | **`1.0000`** | **`1.0000`** | `141.5 / 186.5` |
+| **V3 Intent-Gated OKF (`auto`)** | **5/28** | **`0.3286`** | **`0.6881`** | **`0.7143`** | **`0.5986`** | `0.9821` | `0.8750` | `142.6 / 182.2` |
 
-Live synthesis check (`qwen/qwen3.8-27b`, `max_tokens=850` inside Groq `1,000 OTPM` cap): **23/23 valid citations (`1.00`)**, **80.0% claim citation coverage**, **87.6 ms retrieval latency**, zero HTTP 429 errors.
+- **Provenance & linking:** **50/50** concepts (`100%`) and **52/52** relations (`100%`, incl. **2/2** zero-false-merge cross-paper links) are chunk-level traceable.
+- **V3 statistical picture:** Significantly recovers V2 unconditional diversity's single-paper regression (`P@5 +27.8%`, `p=0.0068`; `R@5 +26.9%`, `p=0.0068`; `nDCG@5 +17.7%`, `p=0.0022`; gate overhead `0.035 ms`). Against Original Hybrid RAG, `K=5` gains are directional (`nDCG@5 +1.4%`, `p=0.6186`, not statistically significant at `n=28`).
+- **Live synthesis check** (`qwen/qwen3.8-27b`, `max_tokens=850`): **23/23 valid citations (`1.00`)**, **80.0% claim citation coverage**, zero HTTP 429 errors.
+- **Automated suite:** `53/53` backend pytest passing + clean Vite production build.
 
 ---
 

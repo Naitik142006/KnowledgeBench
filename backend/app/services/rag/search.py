@@ -7,6 +7,7 @@ from typing import Any, Dict, List, Optional, Sequence
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.core.logging import logger
 from app.db.models.library import DocumentChunk
 
@@ -107,12 +108,40 @@ def rerank_and_deduplicate(
     top_k: int = 8,
     min_vector_score: float = 0.18,
     min_keyword_score: float = 0.25,
+    max_chunks_per_doc: Optional[int] = None,
+    doc_diversity_penalty: Optional[float] = None,
+    diversity_min_score_ratio: Optional[float] = None,
 ) -> List[RankedChunk]:
     """Reranks fused candidates using semantic similarity, exact phrase/bigram overlap,
-    and coverage, then removes near-duplicate overlapping chunks.
+    and coverage, removes near-duplicate overlapping chunks, and optionally applies
+    relevance-gated per-document diversity balancing.
+
+    When `max_chunks_per_doc` is > 0, Pass 1 greedily selects up to `max_chunks_per_doc`
+    chunks per document while applying a soft `doc_diversity_penalty * count_for_doc`
+    to competitive candidates (final_score >= diversity_min_score_ratio * best_score).
+    Pass 2 backfills remaining slots up to `top_k` in pure score order so no slot is wasted.
+    Set `max_chunks_per_doc=0` and `doc_diversity_penalty=0.0` for pure relevance ranking.
     """
     if not candidates:
         return []
+
+    # Only default to active diversity when mode == "always"; "auto" applies it via intent_gate.
+    default_div_active = (settings.retrieval_diversity_mode or "auto").strip().lower() == "always"
+    eff_max_per_doc = (
+        (settings.retrieval_max_chunks_per_doc if default_div_active else 0)
+        if max_chunks_per_doc is None
+        else max_chunks_per_doc
+    )
+    eff_penalty = (
+        (settings.retrieval_doc_diversity_penalty if default_div_active else 0.0)
+        if doc_diversity_penalty is None
+        else doc_diversity_penalty
+    )
+    eff_ratio = (
+        settings.retrieval_diversity_min_score_ratio
+        if diversity_min_score_ratio is None
+        else diversity_min_score_ratio
+    )
 
     q_lower = question.lower().strip()
     q_tokens = _tokenize(q_lower)
@@ -139,13 +168,54 @@ def rerank_and_deduplicate(
 
     filtered.sort(key=lambda x: x.final_score, reverse=True)
 
-    selected: List[RankedChunk] = []
+    # First deduplicate overlapping chunks in pure relevance order
+    deduped: List[RankedChunk] = []
     for rc in filtered:
-        if any(_jaccard_similarity(rc.chunk.content, prev.chunk.content) > 0.78 for prev in selected):
+        if any(_jaccard_similarity(rc.chunk.content, prev.chunk.content) > 0.78 for prev in deduped):
             continue
-        selected.append(rc)
-        if len(selected) >= top_k:
+        deduped.append(rc)
+
+    if not deduped or (eff_max_per_doc <= 0 and eff_penalty <= 0.0):
+        return deduped[:top_k]
+
+    best_score = deduped[0].final_score
+    relevance_floor = best_score * eff_ratio
+
+    selected: List[RankedChunk] = []
+    deferred: List[RankedChunk] = []
+    doc_counts: Dict[uuid.UUID, int] = {}
+    remaining = list(deduped)
+
+    # Pass 1: relevance-gated greedy selection with soft per-doc penalty and optional cap
+    while remaining and len(selected) < top_k:
+        best_idx = -1
+        best_adj = -1.0
+        for i, rc in enumerate(remaining):
+            did = getattr(rc.chunk, "document_id", None)
+            cnt = doc_counts.get(did, 0) if did is not None else 0
+            if did is not None and eff_max_per_doc > 0 and cnt >= eff_max_per_doc:
+                continue
+            penalty = eff_penalty * cnt if (did is not None and eff_penalty > 0.0 and rc.final_score >= relevance_floor) else 0.0
+            # Keep penalty from letting weak noise outrank a strongly superior chunk
+            adj = rc.final_score - penalty
+            if adj > best_adj:
+                best_adj = adj
+                best_idx = i
+        if best_idx < 0:
             break
+        chosen = remaining.pop(best_idx)
+        selected.append(chosen)
+        chosen_did = getattr(chosen.chunk, "document_id", None)
+        if chosen_did is not None:
+            doc_counts[chosen_did] = doc_counts.get(chosen_did, 0) + 1
+
+    # Pass 2: backfill any remaining slots in pure relevance order (never starve single-paper queries)
+    if len(selected) < top_k and remaining:
+        for rc in remaining:
+            selected.append(rc)
+            if len(selected) >= top_k:
+                break
+
     return selected
 
 
@@ -207,6 +277,9 @@ async def hybrid_retrieve_chunks(
     db: AsyncSession,
     top_k: int = 8,
     candidate_k: int = 24,
+    max_chunks_per_doc: Optional[int] = None,
+    doc_diversity_penalty: Optional[float] = None,
+    diversity_min_score_ratio: Optional[float] = None,
 ) -> tuple[List[RankedChunk], str]:
     """Hybrid dense vector + keyword retrieval with RRF fusion and reranking.
     Uses native pgvector + PostgreSQL FTS when connected to Postgres; falls back cleanly on SQLite.
@@ -265,4 +338,14 @@ async def hybrid_retrieve_chunks(
         )
         for c in chunks
     ]
-    return rerank_and_deduplicate(question, candidates, top_k=top_k), retrieval_mode
+    return (
+        rerank_and_deduplicate(
+            question,
+            candidates,
+            top_k=top_k,
+            max_chunks_per_doc=max_chunks_per_doc,
+            doc_diversity_penalty=doc_diversity_penalty,
+            diversity_min_score_ratio=diversity_min_score_ratio,
+        ),
+        retrieval_mode,
+    )

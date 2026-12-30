@@ -2,6 +2,7 @@ import uuid
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.core.logging import logger
 from app.db.models.library import Document, DocumentChunk
 from app.db.models.okf import OKFConcept, OKFRelation, OKFBundle
@@ -10,6 +11,12 @@ from app.services.rag.chunker import chunk_document_pages
 from app.services.rag.embedder import embed_texts
 from app.services.okf.extractor import extract_okf_bundle, generate_concept_markdown
 from app.services.okf.validator import validate_okf_bundle
+from app.services.okf.provenance import (
+    build_concept_grounding_text,
+    build_relation_grounding_text,
+    resolve_chunk_provenance,
+)
+from app.services.okf.linker import link_cross_document_concepts
 from app.services.okf.git_store import save_and_commit_okf_bundle
 
 
@@ -125,7 +132,19 @@ async def process_document_ingestion(
                 await db.flush()
 
                 concept_map = {}
+                concept_chunks_map = {}
+                concept_emb_map = {}
                 for c_schema, c_emb in zip(okf_bundle_result.concepts, concept_embeddings):
+                    g_text = build_concept_grounding_text(
+                        c_schema.title, c_schema.description, c_schema.key_facts
+                    )
+                    src_chunk_ids = resolve_chunk_provenance(
+                        query_text=g_text,
+                        doc_chunks=chunk_objects,
+                        query_embedding=c_emb,
+                        max_chunks=settings.okf_provenance_max_chunks,
+                        min_score=settings.okf_provenance_min_score,
+                    )
                     c_db = OKFConcept(
                         document_id=doc.id,
                         bundle_id=bundle_db.id,
@@ -138,12 +157,16 @@ async def process_document_ingestion(
                         limitations=c_schema.limitations,
                         confidence_score=c_schema.confidence_score,
                         provenance_sources=c_schema.provenance_source_ids,
+                        source_chunk_ids=src_chunk_ids,
                         embedding=c_emb,
                     )
                     db.add(c_db)
                     await db.flush()
                     concept_map[c_schema.identifier] = c_db.id
+                    concept_chunks_map[c_schema.identifier] = src_chunk_ids
+                    concept_emb_map[c_schema.identifier] = c_emb
 
+                concept_title_map = {c.identifier: c.title for c in okf_bundle_result.concepts}
                 for c_schema in okf_bundle_result.concepts:
                     for r_schema in c_schema.relations:
                         edge_key = (
@@ -152,12 +175,35 @@ async def process_document_ingestion(
                             r_schema.relation_type,
                         )
                         status = report.relation_statuses.get(edge_key, "unvalidated")
+                        rel_text = build_relation_grounding_text(
+                            concept_title_map.get(r_schema.source_identifier, r_schema.source_identifier),
+                            concept_title_map.get(r_schema.target_identifier, r_schema.target_identifier),
+                            r_schema.description,
+                        )
+                        ev_chunk_ids = resolve_chunk_provenance(
+                            query_text=rel_text,
+                            doc_chunks=chunk_objects,
+                            query_embedding=concept_emb_map.get(r_schema.source_identifier),
+                            max_chunks=settings.okf_provenance_max_chunks,
+                            min_score=settings.okf_provenance_min_score,
+                        )
+                        if not ev_chunk_ids:
+                            ev_chunk_ids = list(
+                                dict.fromkeys(
+                                    (concept_chunks_map.get(r_schema.source_identifier) or [])
+                                    + (concept_chunks_map.get(r_schema.target_identifier) or [])
+                                )
+                            )[: settings.okf_provenance_max_chunks]
+
                         rel_db = OKFRelation(
                             bundle_id=bundle_db.id,
                             source_concept_id=concept_map.get(r_schema.source_identifier),
                             target_concept_id=concept_map.get(r_schema.target_identifier),
                             source_identifier=r_schema.source_identifier,
                             target_identifier=r_schema.target_identifier,
+                            source_document_id=doc.id,
+                            target_document_id=doc.id,
+                            evidence_chunk_ids=ev_chunk_ids,
                             relation_type=r_schema.relation_type,
                             weight=r_schema.weight,
                             description=r_schema.description,
@@ -173,6 +219,17 @@ async def process_document_ingestion(
                     logger.warning(f"git_commit_warning error={git_err}")
 
                 await db.commit()
+
+                # Link equivalent/aligned concepts across this owner's documents (non-fatal)
+                try:
+                    owner_doc_ids = list(
+                        (await db.execute(select(Document.id).where(Document.owner_id == doc.owner_id))).scalars().all()
+                    )
+                    if len(owner_doc_ids) >= 2:
+                        link_stats = await link_cross_document_concepts(owner_doc_ids, db)
+                        logger.info(f"okf_cross_doc_linked doc_id={doc.id} stats={link_stats}")
+                except Exception as link_err:
+                    logger.warning(f"okf_cross_doc_link_warning error={link_err}")
         except Exception as okf_err:
             # OKF failure must NEVER block standard RAG indexing!
             logger.warning(f"okf_extraction_skipped_or_failed error={okf_err}")

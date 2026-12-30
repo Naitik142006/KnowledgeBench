@@ -1,0 +1,1189 @@
+{
+  "version": "1.0",
+  "corpus_papers": 6,
+  "corpus_chunks": 183,
+  "total_queries": 28,
+  "category_counts": {
+    "direct_factual": 5,
+    "semantic": 5,
+    "relationship": 10,
+    "multi_hop": 8
+  },
+  "scope_counts": {
+    "single_paper": 24,
+    "cross_paper": 4
+  },
+  "grading_rubric": {
+    "2": "Direct core answer chunk required to answer the question accurately.",
+    "1": "Supporting context chunk adding helpful detail or secondary hop context.",
+    "0": "Not designated relevant in independent source verification."
+  },
+  "queries": [
+    {
+      "id": "df_01",
+      "category": "direct_factual",
+      "scope": "single_paper",
+      "question": "Which public test ledger and underlying technology does the DID and Verifiable Credential AI agent prototype use?",
+      "relevant_document_ids": [
+        "3c704958-106a-4e13-b9ea-7d8a1a829c12"
+      ],
+      "relevant_chunk_ids": [
+        "ff97a04c-bac3-45f2-a5e3-f86c8c0aed3c"
+      ],
+      "relevance_grades": {
+        "3c704958-106a-4e13-b9ea-7d8a1a829c12": 2,
+        "ff97a04c-bac3-45f2-a5e3-f86c8c0aed3c": 2
+      },
+      "evidence_refs": [
+        {
+          "arxiv_id": "2511.02841v2",
+          "chunk_index": 19,
+          "page_number": 5,
+          "chunk_id": "ff97a04c-bac3-45f2-a5e3-f86c8c0aed3c",
+          "document_id": "3c704958-106a-4e13-b9ea-7d8a1a829c12",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "df_02",
+      "category": "direct_factual",
+      "scope": "single_paper",
+      "question": "In the MultiHop-RAG dataset, approximately what percentages of queries require two, three, or four pieces of evidence?",
+      "relevant_document_ids": [
+        "7e281847-e6cb-42b3-83dc-dd039d0f1e01"
+      ],
+      "relevant_chunk_ids": [
+        "02f1269b-b769-41bf-9a2d-f1833dfdae60"
+      ],
+      "relevance_grades": {
+        "7e281847-e6cb-42b3-83dc-dd039d0f1e01": 2,
+        "02f1269b-b769-41bf-9a2d-f1833dfdae60": 2
+      },
+      "evidence_refs": [
+        {
+          "arxiv_id": "2401.15391v1",
+          "chunk_index": 17,
+          "page_number": 5,
+          "chunk_id": "02f1269b-b769-41bf-9a2d-f1833dfdae60",
+          "document_id": "7e281847-e6cb-42b3-83dc-dd039d0f1e01",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "df_03",
+      "category": "direct_factual",
+      "scope": "single_paper",
+      "question": "Which ProbDreamer configuration achieved the best performance on MPE SimpleTag, and what were its particle count K and beam count N?",
+      "relevant_document_ids": [
+        "5e835668-3531-484d-bf13-ea727ed2fbb3"
+      ],
+      "relevant_chunk_ids": [
+        "f09b3076-ec54-41ce-baa9-79092b810a3c"
+      ],
+      "relevance_grades": {
+        "5e835668-3531-484d-bf13-ea727ed2fbb3": 2,
+        "f09b3076-ec54-41ce-baa9-79092b810a3c": 2
+      },
+      "evidence_refs": [
+        {
+          "arxiv_id": "2603.04715v1",
+          "chunk_index": 7,
+          "page_number": 3,
+          "chunk_id": "f09b3076-ec54-41ce-baa9-79092b810a3c",
+          "document_id": "5e835668-3531-484d-bf13-ea727ed2fbb3",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "df_04",
+      "category": "direct_factual",
+      "scope": "single_paper",
+      "question": "What function signature defines the data verifier that authorizes merging an agent branch in the Bauplan lakehouse prototype?",
+      "relevant_document_ids": [
+        "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b"
+      ],
+      "relevant_chunk_ids": [
+        "270e0e08-6083-48fc-bfd6-561dc5136840"
+      ],
+      "relevance_grades": {
+        "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b": 2,
+        "270e0e08-6083-48fc-bfd6-561dc5136840": 2
+      },
+      "evidence_refs": [
+        {
+          "arxiv_id": "2510.09567v1",
+          "chunk_index": 12,
+          "page_number": 3,
+          "chunk_id": "270e0e08-6083-48fc-bfd6-561dc5136840",
+          "document_id": "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "df_05",
+      "category": "direct_factual",
+      "scope": "single_paper",
+      "question": "What two quantities does differential retention report separately when evaluating continual adaptation of world models?",
+      "relevant_document_ids": [
+        "d8973e77-a1ce-440d-8d91-b20660249123"
+      ],
+      "relevant_chunk_ids": [
+        "c9e49eaa-f9c6-4f45-a440-f8228da96831",
+        "d54c5e46-d04a-4621-94a7-631eeacc1aca"
+      ],
+      "relevance_grades": {
+        "d8973e77-a1ce-440d-8d91-b20660249123": 2,
+        "c9e49eaa-f9c6-4f45-a440-f8228da96831": 2,
+        "d54c5e46-d04a-4621-94a7-631eeacc1aca": 1
+      },
+      "evidence_refs": [
+        {
+          "arxiv_id": "2610.03713v2",
+          "chunk_index": 1,
+          "page_number": 1,
+          "chunk_id": "c9e49eaa-f9c6-4f45-a440-f8228da96831",
+          "document_id": "d8973e77-a1ce-440d-8d91-b20660249123",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2610.03713v2",
+          "chunk_index": 13,
+          "page_number": 4,
+          "chunk_id": "d54c5e46-d04a-4621-94a7-631eeacc1aca",
+          "document_id": "d8973e77-a1ce-440d-8d91-b20660249123",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "sem_01",
+      "category": "semantic",
+      "scope": "single_paper",
+      "question": "Why does a conventional single-Gaussian dreamer hesitate briefly instead of committing to an evasive maneuver?",
+      "relevant_document_ids": [
+        "5e835668-3531-484d-bf13-ea727ed2fbb3"
+      ],
+      "relevant_chunk_ids": [
+        "9a3daf10-a7d2-466f-890e-661ed7ff4b59",
+        "be3243b0-d866-41ab-beb2-cc39cc808b58"
+      ],
+      "relevance_grades": {
+        "5e835668-3531-484d-bf13-ea727ed2fbb3": 2,
+        "9a3daf10-a7d2-466f-890e-661ed7ff4b59": 2,
+        "be3243b0-d866-41ab-beb2-cc39cc808b58": 1
+      },
+      "evidence_refs": [
+        {
+          "arxiv_id": "2603.04715v1",
+          "chunk_index": 8,
+          "page_number": 3,
+          "chunk_id": "9a3daf10-a7d2-466f-890e-661ed7ff4b59",
+          "document_id": "5e835668-3531-484d-bf13-ea727ed2fbb3",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2603.04715v1",
+          "chunk_index": 2,
+          "page_number": 1,
+          "chunk_id": "be3243b0-d866-41ab-beb2-cc39cc808b58",
+          "document_id": "5e835668-3531-484d-bf13-ea727ed2fbb3",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "sem_02",
+      "category": "semantic",
+      "scope": "single_paper",
+      "question": "How can an adapting world model pass physics consistency checks and quickly update a relocated item yet still suffer a hidden regression?",
+      "relevant_document_ids": [
+        "d8973e77-a1ce-440d-8d91-b20660249123"
+      ],
+      "relevant_chunk_ids": [
+        "9a79a959-55a3-4a53-bc96-5567e5390a62",
+        "633bc82f-f0cd-4a09-b6df-1d7c042465b5"
+      ],
+      "relevance_grades": {
+        "d8973e77-a1ce-440d-8d91-b20660249123": 2,
+        "9a79a959-55a3-4a53-bc96-5567e5390a62": 2,
+        "633bc82f-f0cd-4a09-b6df-1d7c042465b5": 1
+      },
+      "evidence_refs": [
+        {
+          "arxiv_id": "2610.03713v2",
+          "chunk_index": 40,
+          "page_number": 12,
+          "chunk_id": "9a79a959-55a3-4a53-bc96-5567e5390a62",
+          "document_id": "d8973e77-a1ce-440d-8d91-b20660249123",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2610.03713v2",
+          "chunk_index": 12,
+          "page_number": 4,
+          "chunk_id": "633bc82f-f0cd-4a09-b6df-1d7c042465b5",
+          "document_id": "d8973e77-a1ce-440d-8d91-b20660249123",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "sem_03",
+      "category": "semantic",
+      "scope": "single_paper",
+      "question": "Why do strict prompt-size budgets expose weaknesses in similarity-only search on complex questions?",
+      "relevant_document_ids": [
+        "7e281847-e6cb-42b3-83dc-dd039d0f1e01"
+      ],
+      "relevant_chunk_ids": [
+        "58d7dda1-489e-4f8d-95fa-6cf92b0c43b6",
+        "8cbea64d-bdb7-4844-80d5-d01cbf6597e2"
+      ],
+      "relevance_grades": {
+        "7e281847-e6cb-42b3-83dc-dd039d0f1e01": 2,
+        "58d7dda1-489e-4f8d-95fa-6cf92b0c43b6": 2,
+        "8cbea64d-bdb7-4844-80d5-d01cbf6597e2": 1
+      },
+      "evidence_refs": [
+        {
+          "arxiv_id": "2401.15391v1",
+          "chunk_index": 20,
+          "page_number": 6,
+          "chunk_id": "58d7dda1-489e-4f8d-95fa-6cf92b0c43b6",
+          "document_id": "7e281847-e6cb-42b3-83dc-dd039d0f1e01",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2401.15391v1",
+          "chunk_index": 4,
+          "page_number": 2,
+          "chunk_id": "8cbea64d-bdb7-4844-80d5-d01cbf6597e2",
+          "document_id": "7e281847-e6cb-42b3-83dc-dd039d0f1e01",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "sem_04",
+      "category": "semantic",
+      "scope": "single_paper",
+      "question": "How do isolated copy-on-write workspaces protect live analytics tables during automated pipeline repair attempts?",
+      "relevant_document_ids": [
+        "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b"
+      ],
+      "relevant_chunk_ids": [
+        "e3888c2d-b2be-4eb1-aab4-55ea1df94b07",
+        "78482f20-f8b4-4677-bfb5-4ba6d68da821",
+        "402602a2-8342-47e9-8a95-15cb5af5605d"
+      ],
+      "relevance_grades": {
+        "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b": 2,
+        "e3888c2d-b2be-4eb1-aab4-55ea1df94b07": 2,
+        "78482f20-f8b4-4677-bfb5-4ba6d68da821": 2,
+        "402602a2-8342-47e9-8a95-15cb5af5605d": 1
+      },
+      "evidence_refs": [
+        {
+          "arxiv_id": "2510.09567v1",
+          "chunk_index": 7,
+          "page_number": 2,
+          "chunk_id": "e3888c2d-b2be-4eb1-aab4-55ea1df94b07",
+          "document_id": "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2510.09567v1",
+          "chunk_index": 8,
+          "page_number": 2,
+          "chunk_id": "78482f20-f8b4-4677-bfb5-4ba6d68da821",
+          "document_id": "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2510.09567v1",
+          "chunk_index": 6,
+          "page_number": 2,
+          "chunk_id": "402602a2-8342-47e9-8a95-15cb5af5605d",
+          "document_id": "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "sem_05",
+      "category": "semantic",
+      "scope": "single_paper",
+      "question": "What unintended mutations can occur when a language model directly handles structured cryptographic identity payloads?",
+      "relevant_document_ids": [
+        "3c704958-106a-4e13-b9ea-7d8a1a829c12"
+      ],
+      "relevant_chunk_ids": [
+        "e621de6d-a09a-4899-86bf-fd041afe0064"
+      ],
+      "relevance_grades": {
+        "3c704958-106a-4e13-b9ea-7d8a1a829c12": 2,
+        "e621de6d-a09a-4899-86bf-fd041afe0064": 2
+      },
+      "evidence_refs": [
+        {
+          "arxiv_id": "2511.02841v2",
+          "chunk_index": 23,
+          "page_number": 6,
+          "chunk_id": "e621de6d-a09a-4899-86bf-fd041afe0064",
+          "document_id": "3c704958-106a-4e13-b9ea-7d8a1a829c12",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "rel_01",
+      "category": "relationship",
+      "scope": "single_paper",
+      "question": "How are the posterior encoder and the prior trained relative to each other in ProbDreamer?",
+      "relevant_document_ids": [
+        "5e835668-3531-484d-bf13-ea727ed2fbb3"
+      ],
+      "relevant_chunk_ids": [
+        "f78ab567-1134-426e-821e-4bbaf0f6a6da",
+        "117e8055-6197-42aa-ab9c-41c4dfc15997"
+      ],
+      "relevance_grades": {
+        "5e835668-3531-484d-bf13-ea727ed2fbb3": 2,
+        "f78ab567-1134-426e-821e-4bbaf0f6a6da": 2,
+        "117e8055-6197-42aa-ab9c-41c4dfc15997": 2
+      },
+      "evidence_refs": [
+        {
+          "arxiv_id": "2603.04715v1",
+          "chunk_index": 4,
+          "page_number": 2,
+          "chunk_id": "f78ab567-1134-426e-821e-4bbaf0f6a6da",
+          "document_id": "5e835668-3531-484d-bf13-ea727ed2fbb3",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2603.04715v1",
+          "chunk_index": 6,
+          "page_number": 3,
+          "chunk_id": "117e8055-6197-42aa-ab9c-41c4dfc15997",
+          "document_id": "5e835668-3531-484d-bf13-ea727ed2fbb3",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "rel_02",
+      "category": "relationship",
+      "scope": "single_paper",
+      "question": "How does ensemble disagreement connect to the free-energy curiosity term in ProbDreamer, and what happened when it collapsed?",
+      "relevant_document_ids": [
+        "5e835668-3531-484d-bf13-ea727ed2fbb3"
+      ],
+      "relevant_chunk_ids": [
+        "287859e1-9c85-486d-8820-173cd931112a",
+        "b496e0c7-44e5-4a75-ad38-cd4aebd26ae0"
+      ],
+      "relevance_grades": {
+        "5e835668-3531-484d-bf13-ea727ed2fbb3": 2,
+        "287859e1-9c85-486d-8820-173cd931112a": 2,
+        "b496e0c7-44e5-4a75-ad38-cd4aebd26ae0": 2
+      },
+      "evidence_refs": [
+        {
+          "arxiv_id": "2603.04715v1",
+          "chunk_index": 5,
+          "page_number": 2,
+          "chunk_id": "287859e1-9c85-486d-8820-173cd931112a",
+          "document_id": "5e835668-3531-484d-bf13-ea727ed2fbb3",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2603.04715v1",
+          "chunk_index": 10,
+          "page_number": 4,
+          "chunk_id": "b496e0c7-44e5-4a75-ad38-cd4aebd26ae0",
+          "document_id": "5e835668-3531-484d-bf13-ea727ed2fbb3",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "rel_03",
+      "category": "relationship",
+      "scope": "single_paper",
+      "question": "How does the invariance timescale strata table connect to held-out regression probes for measuring invariant retention?",
+      "relevant_document_ids": [
+        "d8973e77-a1ce-440d-8d91-b20660249123"
+      ],
+      "relevant_chunk_ids": [
+        "3fa44aa4-c248-45d4-8bc9-2b3332375a1d",
+        "633bc82f-f0cd-4a09-b6df-1d7c042465b5",
+        "52e52302-ae50-4c00-896f-2fdd0664491e"
+      ],
+      "relevance_grades": {
+        "d8973e77-a1ce-440d-8d91-b20660249123": 2,
+        "3fa44aa4-c248-45d4-8bc9-2b3332375a1d": 2,
+        "633bc82f-f0cd-4a09-b6df-1d7c042465b5": 2,
+        "52e52302-ae50-4c00-896f-2fdd0664491e": 1
+      },
+      "evidence_refs": [
+        {
+          "arxiv_id": "2610.03713v2",
+          "chunk_index": 7,
+          "page_number": 3,
+          "chunk_id": "3fa44aa4-c248-45d4-8bc9-2b3332375a1d",
+          "document_id": "d8973e77-a1ce-440d-8d91-b20660249123",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2610.03713v2",
+          "chunk_index": 12,
+          "page_number": 4,
+          "chunk_id": "633bc82f-f0cd-4a09-b6df-1d7c042465b5",
+          "document_id": "d8973e77-a1ce-440d-8d91-b20660249123",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2610.03713v2",
+          "chunk_index": 35,
+          "page_number": 11,
+          "chunk_id": "52e52302-ae50-4c00-896f-2fdd0664491e",
+          "document_id": "d8973e77-a1ce-440d-8d91-b20660249123",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "rel_04",
+      "category": "relationship",
+      "scope": "single_paper",
+      "question": "Why do standard continual-learning forgetting metrics misclassify correct revision in non-stationary world models?",
+      "relevant_document_ids": [
+        "d8973e77-a1ce-440d-8d91-b20660249123"
+      ],
+      "relevant_chunk_ids": [
+        "00ec602b-5b36-4319-8253-901ce5b25855",
+        "d54c5e46-d04a-4621-94a7-631eeacc1aca",
+        "c9e49eaa-f9c6-4f45-a440-f8228da96831"
+      ],
+      "relevance_grades": {
+        "d8973e77-a1ce-440d-8d91-b20660249123": 2,
+        "00ec602b-5b36-4319-8253-901ce5b25855": 2,
+        "d54c5e46-d04a-4621-94a7-631eeacc1aca": 2,
+        "c9e49eaa-f9c6-4f45-a440-f8228da96831": 1
+      },
+      "evidence_refs": [
+        {
+          "arxiv_id": "2610.03713v2",
+          "chunk_index": 10,
+          "page_number": 3,
+          "chunk_id": "00ec602b-5b36-4319-8253-901ce5b25855",
+          "document_id": "d8973e77-a1ce-440d-8d91-b20660249123",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2610.03713v2",
+          "chunk_index": 13,
+          "page_number": 4,
+          "chunk_id": "d54c5e46-d04a-4621-94a7-631eeacc1aca",
+          "document_id": "d8973e77-a1ce-440d-8d91-b20660249123",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2610.03713v2",
+          "chunk_index": 1,
+          "page_number": 1,
+          "chunk_id": "c9e49eaa-f9c6-4f45-a440-f8228da96831",
+          "document_id": "d8973e77-a1ce-440d-8d91-b20660249123",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "rel_05",
+      "category": "relationship",
+      "scope": "single_paper",
+      "question": "How do bridge-entities and bridge-topics connect separate claims when constructing multi-hop benchmark questions?",
+      "relevant_document_ids": [
+        "7e281847-e6cb-42b3-83dc-dd039d0f1e01"
+      ],
+      "relevant_chunk_ids": [
+        "ef1da566-fb15-443d-87bd-c3b6a3d25ec7",
+        "a0ea5f68-c11c-441c-b052-fd0d876f7696"
+      ],
+      "relevance_grades": {
+        "7e281847-e6cb-42b3-83dc-dd039d0f1e01": 2,
+        "ef1da566-fb15-443d-87bd-c3b6a3d25ec7": 2,
+        "a0ea5f68-c11c-441c-b052-fd0d876f7696": 2
+      },
+      "evidence_refs": [
+        {
+          "arxiv_id": "2401.15391v1",
+          "chunk_index": 13,
+          "page_number": 4,
+          "chunk_id": "ef1da566-fb15-443d-87bd-c3b6a3d25ec7",
+          "document_id": "7e281847-e6cb-42b3-83dc-dd039d0f1e01",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2401.15391v1",
+          "chunk_index": 14,
+          "page_number": 5,
+          "chunk_id": "a0ea5f68-c11c-441c-b052-fd0d876f7696",
+          "document_id": "7e281847-e6cb-42b3-83dc-dd039d0f1e01",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "rel_06",
+      "category": "relationship",
+      "scope": "single_paper",
+      "question": "How does LLM generation accuracy compare between open-source models and GPT-4 when given ground-truth evidence, and what affects temporal queries?",
+      "relevant_document_ids": [
+        "7e281847-e6cb-42b3-83dc-dd039d0f1e01"
+      ],
+      "relevant_chunk_ids": [
+        "bd1a3608-6882-4766-9caa-0783f554e7cd",
+        "d9bdbf6b-24a7-4330-8b50-972f8e80c68e"
+      ],
+      "relevance_grades": {
+        "7e281847-e6cb-42b3-83dc-dd039d0f1e01": 2,
+        "bd1a3608-6882-4766-9caa-0783f554e7cd": 2,
+        "d9bdbf6b-24a7-4330-8b50-972f8e80c68e": 2
+      },
+      "evidence_refs": [
+        {
+          "arxiv_id": "2401.15391v1",
+          "chunk_index": 23,
+          "page_number": 7,
+          "chunk_id": "bd1a3608-6882-4766-9caa-0783f554e7cd",
+          "document_id": "7e281847-e6cb-42b3-83dc-dd039d0f1e01",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2401.15391v1",
+          "chunk_index": 24,
+          "page_number": 7,
+          "chunk_id": "d9bdbf6b-24a7-4330-8b50-972f8e80c68e",
+          "document_id": "7e281847-e6cb-42b3-83dc-dd039d0f1e01",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "rel_07",
+      "category": "relationship",
+      "scope": "single_paper",
+      "question": "How do knowledge graphs complement LLMs to track evolving user beliefs and support context-aware cognitive augmentation?",
+      "relevant_document_ids": [
+        "13d2f558-6624-41ca-9ced-e489bc8b3bff"
+      ],
+      "relevant_chunk_ids": [
+        "00b0ba2e-a2df-423a-b46c-5fe3215fef72",
+        "d138c548-4a28-416c-a932-376c50b920e3",
+        "fb6eb852-f4b0-4021-b0b4-39a7cd513a51"
+      ],
+      "relevance_grades": {
+        "13d2f558-6624-41ca-9ced-e489bc8b3bff": 2,
+        "00b0ba2e-a2df-423a-b46c-5fe3215fef72": 2,
+        "d138c548-4a28-416c-a932-376c50b920e3": 2,
+        "fb6eb852-f4b0-4021-b0b4-39a7cd513a51": 1
+      },
+      "evidence_refs": [
+        {
+          "arxiv_id": "2504.13684v1",
+          "chunk_index": 7,
+          "page_number": 2,
+          "chunk_id": "00b0ba2e-a2df-423a-b46c-5fe3215fef72",
+          "document_id": "13d2f558-6624-41ca-9ced-e489bc8b3bff",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2504.13684v1",
+          "chunk_index": 17,
+          "page_number": 6,
+          "chunk_id": "d138c548-4a28-416c-a932-376c50b920e3",
+          "document_id": "13d2f558-6624-41ca-9ced-e489bc8b3bff",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2504.13684v1",
+          "chunk_index": 18,
+          "page_number": 6,
+          "chunk_id": "fb6eb852-f4b0-4021-b0b4-39a7cd513a51",
+          "document_id": "13d2f558-6624-41ca-9ced-e489bc8b3bff",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "rel_08",
+      "category": "relationship",
+      "scope": "single_paper",
+      "question": "How do Git-for-Data branches, immutability, and merge permissions work together to guarantee transactionality and reversibility?",
+      "relevant_document_ids": [
+        "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b"
+      ],
+      "relevant_chunk_ids": [
+        "78482f20-f8b4-4677-bfb5-4ba6d68da821",
+        "f836b7d9-ac9f-4107-b7cb-5334f925d1d7",
+        "a9f0668e-8693-49aa-82b6-9010714c3c58"
+      ],
+      "relevance_grades": {
+        "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b": 2,
+        "78482f20-f8b4-4677-bfb5-4ba6d68da821": 2,
+        "f836b7d9-ac9f-4107-b7cb-5334f925d1d7": 2,
+        "a9f0668e-8693-49aa-82b6-9010714c3c58": 2
+      },
+      "evidence_refs": [
+        {
+          "arxiv_id": "2510.09567v1",
+          "chunk_index": 8,
+          "page_number": 2,
+          "chunk_id": "78482f20-f8b4-4677-bfb5-4ba6d68da821",
+          "document_id": "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2510.09567v1",
+          "chunk_index": 9,
+          "page_number": 3,
+          "chunk_id": "f836b7d9-ac9f-4107-b7cb-5334f925d1d7",
+          "document_id": "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2510.09567v1",
+          "chunk_index": 11,
+          "page_number": 3,
+          "chunk_id": "a9f0668e-8693-49aa-82b6-9010714c3c58",
+          "document_id": "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "rel_09",
+      "category": "relationship",
+      "scope": "single_paper",
+      "question": "How do a digital wallet, ledger-anchored DIDs, and off-ledger Verifiable Credentials interact across issuer, holder, and verifier roles?",
+      "relevant_document_ids": [
+        "3c704958-106a-4e13-b9ea-7d8a1a829c12"
+      ],
+      "relevant_chunk_ids": [
+        "5a1dc850-aca7-43f7-bd8b-858d4d821221",
+        "cd3ae76b-1257-444d-aa4b-2fb29726cdf1",
+        "e2aae78e-66b3-4876-8472-76751707fc57"
+      ],
+      "relevance_grades": {
+        "3c704958-106a-4e13-b9ea-7d8a1a829c12": 2,
+        "5a1dc850-aca7-43f7-bd8b-858d4d821221": 2,
+        "cd3ae76b-1257-444d-aa4b-2fb29726cdf1": 2,
+        "e2aae78e-66b3-4876-8472-76751707fc57": 2
+      },
+      "evidence_refs": [
+        {
+          "arxiv_id": "2511.02841v2",
+          "chunk_index": 5,
+          "page_number": 2,
+          "chunk_id": "5a1dc850-aca7-43f7-bd8b-858d4d821221",
+          "document_id": "3c704958-106a-4e13-b9ea-7d8a1a829c12",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2511.02841v2",
+          "chunk_index": 7,
+          "page_number": 2,
+          "chunk_id": "cd3ae76b-1257-444d-aa4b-2fb29726cdf1",
+          "document_id": "3c704958-106a-4e13-b9ea-7d8a1a829c12",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2511.02841v2",
+          "chunk_index": 12,
+          "page_number": 3,
+          "chunk_id": "e2aae78e-66b3-4876-8472-76751707fc57",
+          "document_id": "3c704958-106a-4e13-b9ea-7d8a1a829c12",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "rel_10",
+      "category": "relationship",
+      "scope": "single_paper",
+      "question": "How does integrating the DIF presentation proof protocol into A2A relate to cross-domain verification of role credentials (rVCs)?",
+      "relevant_document_ids": [
+        "3c704958-106a-4e13-b9ea-7d8a1a829c12"
+      ],
+      "relevant_chunk_ids": [
+        "abab7d5c-06b9-49de-86a6-8d0ab9b5b7e7",
+        "810782fa-d489-4299-8b30-74fa663b22a6"
+      ],
+      "relevance_grades": {
+        "3c704958-106a-4e13-b9ea-7d8a1a829c12": 2,
+        "abab7d5c-06b9-49de-86a6-8d0ab9b5b7e7": 2,
+        "810782fa-d489-4299-8b30-74fa663b22a6": 2
+      },
+      "evidence_refs": [
+        {
+          "arxiv_id": "2511.02841v2",
+          "chunk_index": 11,
+          "page_number": 3,
+          "chunk_id": "abab7d5c-06b9-49de-86a6-8d0ab9b5b7e7",
+          "document_id": "3c704958-106a-4e13-b9ea-7d8a1a829c12",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2511.02841v2",
+          "chunk_index": 15,
+          "page_number": 4,
+          "chunk_id": "810782fa-d489-4299-8b30-74fa663b22a6",
+          "document_id": "3c704958-106a-4e13-b9ea-7d8a1a829c12",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "mh_01",
+      "category": "multi_hop",
+      "scope": "single_paper",
+      "question": "Which latent imagination modifications were introduced to solve multimodal averaging in ProbDreamer, and why did high particle counts and latent beam search degrade performance?",
+      "relevant_document_ids": [
+        "5e835668-3531-484d-bf13-ea727ed2fbb3"
+      ],
+      "relevant_chunk_ids": [
+        "be3243b0-d866-41ab-beb2-cc39cc808b58",
+        "f09b3076-ec54-41ce-baa9-79092b810a3c",
+        "8c97b69d-da06-458e-8343-4470f18fb14a"
+      ],
+      "relevance_grades": {
+        "5e835668-3531-484d-bf13-ea727ed2fbb3": 2,
+        "be3243b0-d866-41ab-beb2-cc39cc808b58": 2,
+        "f09b3076-ec54-41ce-baa9-79092b810a3c": 1,
+        "8c97b69d-da06-458e-8343-4470f18fb14a": 2
+      },
+      "evidence_refs": [
+        {
+          "arxiv_id": "2603.04715v1",
+          "chunk_index": 2,
+          "page_number": 1,
+          "chunk_id": "be3243b0-d866-41ab-beb2-cc39cc808b58",
+          "document_id": "5e835668-3531-484d-bf13-ea727ed2fbb3",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2603.04715v1",
+          "chunk_index": 7,
+          "page_number": 3,
+          "chunk_id": "f09b3076-ec54-41ce-baa9-79092b810a3c",
+          "document_id": "5e835668-3531-484d-bf13-ea727ed2fbb3",
+          "grade": 1
+        },
+        {
+          "arxiv_id": "2603.04715v1",
+          "chunk_index": 9,
+          "page_number": 4,
+          "chunk_id": "8c97b69d-da06-458e-8343-4470f18fb14a",
+          "document_id": "5e835668-3531-484d-bf13-ea727ed2fbb3",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "mh_02",
+      "category": "multi_hop",
+      "scope": "single_paper",
+      "question": "What two explanations exist when a world model performs worse on previously seen data, and how does differential retention separate them without collapsing into a single score?",
+      "relevant_document_ids": [
+        "d8973e77-a1ce-440d-8d91-b20660249123"
+      ],
+      "relevant_chunk_ids": [
+        "7617a3c9-130f-43cf-a922-c35c091c5b11",
+        "633bc82f-f0cd-4a09-b6df-1d7c042465b5",
+        "d54c5e46-d04a-4621-94a7-631eeacc1aca"
+      ],
+      "relevance_grades": {
+        "d8973e77-a1ce-440d-8d91-b20660249123": 2,
+        "7617a3c9-130f-43cf-a922-c35c091c5b11": 2,
+        "633bc82f-f0cd-4a09-b6df-1d7c042465b5": 2,
+        "d54c5e46-d04a-4621-94a7-631eeacc1aca": 2
+      },
+      "evidence_refs": [
+        {
+          "arxiv_id": "2610.03713v2",
+          "chunk_index": 5,
+          "page_number": 2,
+          "chunk_id": "7617a3c9-130f-43cf-a922-c35c091c5b11",
+          "document_id": "d8973e77-a1ce-440d-8d91-b20660249123",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2610.03713v2",
+          "chunk_index": 12,
+          "page_number": 4,
+          "chunk_id": "633bc82f-f0cd-4a09-b6df-1d7c042465b5",
+          "document_id": "d8973e77-a1ce-440d-8d91-b20660249123",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2610.03713v2",
+          "chunk_index": 13,
+          "page_number": 4,
+          "chunk_id": "d54c5e46-d04a-4621-94a7-631eeacc1aca",
+          "document_id": "d8973e77-a1ce-440d-8d91-b20660249123",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "mh_03",
+      "category": "multi_hop",
+      "scope": "single_paper",
+      "question": "How does the Bauplan self-repairing pipeline agent combine DAG pipeline definitions, MCP tools inside smolagents, and an outer-loop deterministic verifier?",
+      "relevant_document_ids": [
+        "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b"
+      ],
+      "relevant_chunk_ids": [
+        "b6ba04c9-fe37-4844-b17e-1d2a76201351",
+        "270e0e08-6083-48fc-bfd6-561dc5136840",
+        "43cdcdec-8cd2-4527-888e-399db505c9db",
+        "c6b56f79-3398-4d4f-99e7-7ef06e7539e8"
+      ],
+      "relevance_grades": {
+        "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b": 2,
+        "b6ba04c9-fe37-4844-b17e-1d2a76201351": 2,
+        "270e0e08-6083-48fc-bfd6-561dc5136840": 2,
+        "43cdcdec-8cd2-4527-888e-399db505c9db": 2,
+        "c6b56f79-3398-4d4f-99e7-7ef06e7539e8": 1
+      },
+      "evidence_refs": [
+        {
+          "arxiv_id": "2510.09567v1",
+          "chunk_index": 4,
+          "page_number": 2,
+          "chunk_id": "b6ba04c9-fe37-4844-b17e-1d2a76201351",
+          "document_id": "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2510.09567v1",
+          "chunk_index": 12,
+          "page_number": 3,
+          "chunk_id": "270e0e08-6083-48fc-bfd6-561dc5136840",
+          "document_id": "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2510.09567v1",
+          "chunk_index": 13,
+          "page_number": 3,
+          "chunk_id": "43cdcdec-8cd2-4527-888e-399db505c9db",
+          "document_id": "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2510.09567v1",
+          "chunk_index": 14,
+          "page_number": 4,
+          "chunk_id": "c6b56f79-3398-4d4f-99e7-7ef06e7539e8",
+          "document_id": "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "mh_04",
+      "category": "multi_hop",
+      "scope": "single_paper",
+      "question": "How do bootstrap credentials (bVCs) enable freshly deployed agents to obtain role credentials (rVCs), and what two roots of trust are required for cross-domain authentication?",
+      "relevant_document_ids": [
+        "3c704958-106a-4e13-b9ea-7d8a1a829c12"
+      ],
+      "relevant_chunk_ids": [
+        "1af7bc73-d73f-47a7-9b27-bcdfed023369",
+        "810782fa-d489-4299-8b30-74fa663b22a6",
+        "b3dd2a6e-9a73-4abc-b615-e696cce0999a"
+      ],
+      "relevance_grades": {
+        "3c704958-106a-4e13-b9ea-7d8a1a829c12": 2,
+        "1af7bc73-d73f-47a7-9b27-bcdfed023369": 2,
+        "810782fa-d489-4299-8b30-74fa663b22a6": 1,
+        "b3dd2a6e-9a73-4abc-b615-e696cce0999a": 2
+      },
+      "evidence_refs": [
+        {
+          "arxiv_id": "2511.02841v2",
+          "chunk_index": 13,
+          "page_number": 3,
+          "chunk_id": "1af7bc73-d73f-47a7-9b27-bcdfed023369",
+          "document_id": "3c704958-106a-4e13-b9ea-7d8a1a829c12",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2511.02841v2",
+          "chunk_index": 15,
+          "page_number": 4,
+          "chunk_id": "810782fa-d489-4299-8b30-74fa663b22a6",
+          "document_id": "3c704958-106a-4e13-b9ea-7d8a1a829c12",
+          "grade": 1
+        },
+        {
+          "arxiv_id": "2511.02841v2",
+          "chunk_index": 27,
+          "page_number": 7,
+          "chunk_id": "b3dd2a6e-9a73-4abc-b615-e696cce0999a",
+          "document_id": "3c704958-106a-4e13-b9ea-7d8a1a829c12",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "mh_05",
+      "category": "multi_hop",
+      "scope": "cross_paper",
+      "question": "Compare how the two world-model papers identify failure modes: ensemble collapse during imagined rollouts versus damaged invariants during continual adaptation.",
+      "relevant_document_ids": [
+        "5e835668-3531-484d-bf13-ea727ed2fbb3",
+        "d8973e77-a1ce-440d-8d91-b20660249123"
+      ],
+      "relevant_chunk_ids": [
+        "287859e1-9c85-486d-8820-173cd931112a",
+        "b496e0c7-44e5-4a75-ad38-cd4aebd26ae0",
+        "633bc82f-f0cd-4a09-b6df-1d7c042465b5",
+        "d54c5e46-d04a-4621-94a7-631eeacc1aca"
+      ],
+      "relevance_grades": {
+        "5e835668-3531-484d-bf13-ea727ed2fbb3": 2,
+        "d8973e77-a1ce-440d-8d91-b20660249123": 2,
+        "287859e1-9c85-486d-8820-173cd931112a": 1,
+        "b496e0c7-44e5-4a75-ad38-cd4aebd26ae0": 2,
+        "633bc82f-f0cd-4a09-b6df-1d7c042465b5": 2,
+        "d54c5e46-d04a-4621-94a7-631eeacc1aca": 1
+      },
+      "evidence_refs": [
+        {
+          "arxiv_id": "2603.04715v1",
+          "chunk_index": 5,
+          "page_number": 2,
+          "chunk_id": "287859e1-9c85-486d-8820-173cd931112a",
+          "document_id": "5e835668-3531-484d-bf13-ea727ed2fbb3",
+          "grade": 1
+        },
+        {
+          "arxiv_id": "2603.04715v1",
+          "chunk_index": 10,
+          "page_number": 4,
+          "chunk_id": "b496e0c7-44e5-4a75-ad38-cd4aebd26ae0",
+          "document_id": "5e835668-3531-484d-bf13-ea727ed2fbb3",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2610.03713v2",
+          "chunk_index": 12,
+          "page_number": 4,
+          "chunk_id": "633bc82f-f0cd-4a09-b6df-1d7c042465b5",
+          "document_id": "d8973e77-a1ce-440d-8d91-b20660249123",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2610.03713v2",
+          "chunk_index": 13,
+          "page_number": 4,
+          "chunk_id": "d54c5e46-d04a-4621-94a7-631eeacc1aca",
+          "document_id": "d8973e77-a1ce-440d-8d91-b20660249123",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "mh_06",
+      "category": "multi_hop",
+      "scope": "cross_paper",
+      "question": "How can structured knowledge graphs and bridge-entity linking address limitations of single-passage similarity retrieval for evolving multi-hop reasoning?",
+      "relevant_document_ids": [
+        "7e281847-e6cb-42b3-83dc-dd039d0f1e01",
+        "13d2f558-6624-41ca-9ced-e489bc8b3bff"
+      ],
+      "relevant_chunk_ids": [
+        "8cbea64d-bdb7-4844-80d5-d01cbf6597e2",
+        "ef1da566-fb15-443d-87bd-c3b6a3d25ec7",
+        "00b0ba2e-a2df-423a-b46c-5fe3215fef72",
+        "fb6eb852-f4b0-4021-b0b4-39a7cd513a51"
+      ],
+      "relevance_grades": {
+        "7e281847-e6cb-42b3-83dc-dd039d0f1e01": 2,
+        "13d2f558-6624-41ca-9ced-e489bc8b3bff": 2,
+        "8cbea64d-bdb7-4844-80d5-d01cbf6597e2": 2,
+        "ef1da566-fb15-443d-87bd-c3b6a3d25ec7": 2,
+        "00b0ba2e-a2df-423a-b46c-5fe3215fef72": 2,
+        "fb6eb852-f4b0-4021-b0b4-39a7cd513a51": 1
+      },
+      "evidence_refs": [
+        {
+          "arxiv_id": "2401.15391v1",
+          "chunk_index": 4,
+          "page_number": 2,
+          "chunk_id": "8cbea64d-bdb7-4844-80d5-d01cbf6597e2",
+          "document_id": "7e281847-e6cb-42b3-83dc-dd039d0f1e01",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2401.15391v1",
+          "chunk_index": 13,
+          "page_number": 4,
+          "chunk_id": "ef1da566-fb15-443d-87bd-c3b6a3d25ec7",
+          "document_id": "7e281847-e6cb-42b3-83dc-dd039d0f1e01",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2504.13684v1",
+          "chunk_index": 7,
+          "page_number": 2,
+          "chunk_id": "00b0ba2e-a2df-423a-b46c-5fe3215fef72",
+          "document_id": "13d2f558-6624-41ca-9ced-e489bc8b3bff",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2504.13684v1",
+          "chunk_index": 18,
+          "page_number": 6,
+          "chunk_id": "fb6eb852-f4b0-4021-b0b4-39a7cd513a51",
+          "document_id": "13d2f558-6624-41ca-9ced-e489bc8b3bff",
+          "grade": 1
+        }
+      ]
+    },
+    {
+      "id": "mh_07",
+      "category": "multi_hop",
+      "scope": "cross_paper",
+      "question": "Why do both AI agent papers move critical safety and verification logic out of the LLM into deterministic components such as branch verifiers or VC/VP routers?",
+      "relevant_document_ids": [
+        "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b",
+        "3c704958-106a-4e13-b9ea-7d8a1a829c12"
+      ],
+      "relevant_chunk_ids": [
+        "a9f0668e-8693-49aa-82b6-9010714c3c58",
+        "270e0e08-6083-48fc-bfd6-561dc5136840",
+        "c6b56f79-3398-4d4f-99e7-7ef06e7539e8",
+        "cfd5cabb-0586-474a-9152-1de5b506d6b3",
+        "6ae293c1-16de-40b0-8b3f-2237be914c59"
+      ],
+      "relevance_grades": {
+        "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b": 2,
+        "3c704958-106a-4e13-b9ea-7d8a1a829c12": 2,
+        "a9f0668e-8693-49aa-82b6-9010714c3c58": 1,
+        "270e0e08-6083-48fc-bfd6-561dc5136840": 2,
+        "c6b56f79-3398-4d4f-99e7-7ef06e7539e8": 1,
+        "cfd5cabb-0586-474a-9152-1de5b506d6b3": 1,
+        "6ae293c1-16de-40b0-8b3f-2237be914c59": 2
+      },
+      "evidence_refs": [
+        {
+          "arxiv_id": "2510.09567v1",
+          "chunk_index": 11,
+          "page_number": 3,
+          "chunk_id": "a9f0668e-8693-49aa-82b6-9010714c3c58",
+          "document_id": "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b",
+          "grade": 1
+        },
+        {
+          "arxiv_id": "2510.09567v1",
+          "chunk_index": 12,
+          "page_number": 3,
+          "chunk_id": "270e0e08-6083-48fc-bfd6-561dc5136840",
+          "document_id": "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2510.09567v1",
+          "chunk_index": 14,
+          "page_number": 4,
+          "chunk_id": "c6b56f79-3398-4d4f-99e7-7ef06e7539e8",
+          "document_id": "385e5e6a-a1dd-4e26-8b7c-4178bb0d7c8b",
+          "grade": 1
+        },
+        {
+          "arxiv_id": "2511.02841v2",
+          "chunk_index": 28,
+          "page_number": 8,
+          "chunk_id": "cfd5cabb-0586-474a-9152-1de5b506d6b3",
+          "document_id": "3c704958-106a-4e13-b9ea-7d8a1a829c12",
+          "grade": 1
+        },
+        {
+          "arxiv_id": "2511.02841v2",
+          "chunk_index": 29,
+          "page_number": 8,
+          "chunk_id": "6ae293c1-16de-40b0-8b3f-2237be914c59",
+          "document_id": "3c704958-106a-4e13-b9ea-7d8a1a829c12",
+          "grade": 2
+        }
+      ]
+    },
+    {
+      "id": "mh_08",
+      "category": "multi_hop",
+      "scope": "cross_paper",
+      "question": "What reliability weaknesses do both MultiHop-RAG temporal reasoning experiments and A2A agent attestation benchmarks expose in current LLMs?",
+      "relevant_document_ids": [
+        "7e281847-e6cb-42b3-83dc-dd039d0f1e01",
+        "3c704958-106a-4e13-b9ea-7d8a1a829c12"
+      ],
+      "relevant_chunk_ids": [
+        "a8851372-1f9f-43ed-9c44-bf2f310d23e4",
+        "d9bdbf6b-24a7-4330-8b50-972f8e80c68e",
+        "1d16b01a-7138-494a-96d6-59620f34de8f",
+        "e621de6d-a09a-4899-86bf-fd041afe0064"
+      ],
+      "relevance_grades": {
+        "7e281847-e6cb-42b3-83dc-dd039d0f1e01": 2,
+        "3c704958-106a-4e13-b9ea-7d8a1a829c12": 2,
+        "a8851372-1f9f-43ed-9c44-bf2f310d23e4": 1,
+        "d9bdbf6b-24a7-4330-8b50-972f8e80c68e": 2,
+        "1d16b01a-7138-494a-96d6-59620f34de8f": 1,
+        "e621de6d-a09a-4899-86bf-fd041afe0064": 2
+      },
+      "evidence_refs": [
+        {
+          "arxiv_id": "2401.15391v1",
+          "chunk_index": 9,
+          "page_number": 3,
+          "chunk_id": "a8851372-1f9f-43ed-9c44-bf2f310d23e4",
+          "document_id": "7e281847-e6cb-42b3-83dc-dd039d0f1e01",
+          "grade": 1
+        },
+        {
+          "arxiv_id": "2401.15391v1",
+          "chunk_index": 24,
+          "page_number": 7,
+          "chunk_id": "d9bdbf6b-24a7-4330-8b50-972f8e80c68e",
+          "document_id": "7e281847-e6cb-42b3-83dc-dd039d0f1e01",
+          "grade": 2
+        },
+        {
+          "arxiv_id": "2511.02841v2",
+          "chunk_index": 21,
+          "page_number": 6,
+          "chunk_id": "1d16b01a-7138-494a-96d6-59620f34de8f",
+          "document_id": "3c704958-106a-4e13-b9ea-7d8a1a829c12",
+          "grade": 1
+        },
+        {
+          "arxiv_id": "2511.02841v2",
+          "chunk_index": 23,
+          "page_number": 6,
+          "chunk_id": "e621de6d-a09a-4899-86bf-fd041afe0064",
+          "document_id": "3c704958-106a-4e13-b9ea-7d8a1a829c12",
+          "grade": 2
+        }
+      ]
+    }
+  ]
+}

@@ -37,7 +37,8 @@ flowchart TD
         Chunk["Token Chunker (tiktoken 350 / 50 overlap)"]
         Embed["FastEmbed ONNX (bge-small-en-v1.5, 384-d)"]
         Hybrid["Hybrid Search (pgvector + FTS + RRF + Jaccard dedup)"]
-        OKF["OKF Extractor (10 sections), Validator & Precision-Gated Enrichment"]
+        Gate["Intent Gate (V3 zero-LLM query-intent diversity)"]
+        OKF["OKF Extractor, Validator, Provenance Resolver & Cross-Doc Linker"]
         Synth["Unified Synthesis (multi-turn memory, inline [N] citations)"]
     end
 
@@ -66,7 +67,7 @@ Supports user-uploaded **`.pdf`, `.docx`, `.txt`** (up to `MAX_UPLOAD_SIZE_MB=20
    - **TXT:** UTF-8/`latin-1` fallback split on form-feed (`\f`) or ~3,000-char paragraph sections.
 3. Chunk into 350-token segments (50-token overlap) retaining `page_number`.
 4. Compute 384-d embeddings via FastEmbed ONNX (`run_in_executor`).
-5. Run section-based OKF concept & relation extraction (default 3 evenly sampled full-span sections via `OKF_MAX_SECTIONS`, `okf_max_tokens=750`, fast fail on HTTP 429), validate kebab-case IDs/edges/lexical grounding, and embed concepts. Failures in OKF extraction **never block** standard RAG indexing.
+5. Run section-based OKF concept & relation extraction (default 3 evenly sampled full-span sections via `OKF_MAX_SECTIONS`, `okf_max_tokens=750`, fast fail on HTTP 429), validate kebab-case IDs/edges/lexical grounding (`validator.py`, incl. `isinstance(..., dict)` guards), resolve verified chunk-level provenance (`provenance.py`), embed concepts, and run idempotent cross-document concept linking (`linker.py`) across the owner's library. Failures in OKF extraction **never block** standard RAG indexing.
 6. On reprocess, stale concepts for that document are replaced atomically only after new extraction succeeds.
 
 ---
@@ -86,8 +87,11 @@ flowchart TD
 
     EmbedQ --> Match{"Concept Match Gate:\ncosine >= 0.80 OR (cosine >= 0.72 AND lex >= 0.30)"}
     Match -- No --> Pure["Standard Hybrid RAG Context Only"]
-    Match -- Yes --> Expand["Traverse Validated Relations\n+ 1-Hop Chunks (sim >= 0.65, max 3)"]
-    Expand --> Enriched["RAG Passages + Validated OKF Triples"]
+    Match -- Yes --> Expand["Traverse Intra- & Cross-Doc Relations\n+ Verified Provenance Chunks (sim >= 0.65, max 3)"]
+    Expand --> Gate{"V3 Intent Gate (auto):\ncomparative / multi-paper / cross-doc OKF?"}
+    Gate -- Yes --> Div["Per-Doc Diversity Rerank\n(max_per_doc=3, penalty=0.08)"]
+    Gate -- No --> Enriched["RAG Passages + Validated OKF Triples"]
+    Div --> Enriched
 
     TopK --> Synth["Groq LLM Synthesis (last 6 turns, max_tokens=850)"]
     Pure --> Synth

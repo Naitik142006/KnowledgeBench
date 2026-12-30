@@ -73,6 +73,7 @@ async def get_knowledge_graph(
                 "key_facts": c.key_facts[:3] if c.key_facts else [],
                 "limitations": c.limitations[:2] if c.limitations else [],
                 "document_id": str(c.document_id) if c.document_id else None,
+                "source_chunk_ids": list(c.source_chunk_ids or []),
             }
 
     edges = []
@@ -87,6 +88,8 @@ async def get_knowledge_graph(
         ).scalars().all()
         for r in relations:
             if r.source_identifier in nodes_map and r.target_identifier in nodes_map:
+                src_doc = str(r.source_document_id) if r.source_document_id else None
+                tgt_doc = str(r.target_document_id) if r.target_document_id else None
                 edges.append({
                     "id": str(r.id),
                     "source": r.source_identifier,
@@ -96,6 +99,10 @@ async def get_knowledge_graph(
                     "weight": r.weight,
                     "evidence": r.evidence_reference,
                     "validation_status": r.validation_status,
+                    "source_document_id": src_doc,
+                    "target_document_id": tgt_doc,
+                    "evidence_chunk_ids": list(r.evidence_chunk_ids or []),
+                    "is_cross_document": bool(src_doc and tgt_doc and src_doc != tgt_doc),
                 })
 
     commit_sha = None

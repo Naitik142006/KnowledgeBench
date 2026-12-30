@@ -4,7 +4,7 @@ from typing import Dict, List
 from app.schemas.okf import OKFBundleExtractionResult, OKFConceptSchema, OKFRelationSchema
 
 VALID_CONCEPT_TYPES = {"entity", "architecture", "mechanism", "limitation", "theory"}
-VALID_RELATION_TYPES = {"relates_to", "depends_on", "contradicts", "subconcept_of", "applies_to"}
+VALID_RELATION_TYPES = {"relates_to", "depends_on", "contradicts", "subconcept_of", "applies_to", "same_as"}
 KEBAB_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
 

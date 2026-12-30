@@ -12,7 +12,8 @@ from app.core.logging import logger
 from app.db.models.library import Document, CollectionDocument
 from app.db.models.research import ResearchSession, ResearchMessage, EvaluationRecord
 from app.services.rag.embedder import embed_query
-from app.services.rag.search import hybrid_retrieve_chunks, cosine_similarity
+from app.services.rag.intent_gate import evaluate_diversity_gate
+from app.services.rag.search import hybrid_retrieve_chunks, rerank_and_deduplicate, cosine_similarity
 from app.services.okf.enrichment import enrich_with_okf
 from app.services.connectors.arxiv import ArxivConnector
 from app.services.llm import run_chat_completion_with_fallback
@@ -147,19 +148,21 @@ async def execute_unified_research(
         )
     allowed_doc_ids = list((await db.execute(doc_query)).scalars().all())
 
-    # Step 2: Hybrid Dense Vector + Keyword Retrieval with RRF & Reranking
-    ranked_chunks, retrieval_mode = await hybrid_retrieve_chunks(
+    # Step 2: Hybrid Dense Vector + Keyword Retrieval (pure relevance candidate pool)
+    raw_pool, retrieval_mode = await hybrid_retrieve_chunks(
         question=question,
         query_vector=query_vector,
         allowed_doc_ids=allowed_doc_ids,
         db=db,
-        top_k=10,
+        top_k=18,
+        max_chunks_per_doc=0,
+        doc_diversity_penalty=0.0,
     )
 
-    retrieved_items: List[Any] = [rc.chunk for rc in ranked_chunks]
-    existing_chunk_ids = {rc.chunk.id for rc in ranked_chunks}
+    base_top = raw_pool[:10]
+    existing_chunk_ids = {rc.chunk.id for rc in base_top}
 
-    # Step 3: Semantic OKF Enrichment & 1-hop Cross-Paper Chunk Expansion
+    # Step 3: Semantic OKF Enrichment & Traceable Chunk-Level Provenance
     enrichment = await enrich_with_okf(
         question=question,
         query_vector=query_vector,
@@ -167,10 +170,34 @@ async def execute_unified_research(
         existing_chunk_ids=existing_chunk_ids,
         db=db,
     )
-    okf_expanded_count = len(enrichment.expanded_chunks)
+
+    # Step 3b: V3 Query-Intent Gate for Per-Document Diversity
+    diversity_gate = evaluate_diversity_gate(
+        question=question,
+        okf_activated_concepts=enrichment.activated_concepts,
+        okf_cross_doc_relations=enrichment.cross_doc_relations_used,
+    )
+    if diversity_gate.enable_diversity and raw_pool:
+        ranked_chunks = rerank_and_deduplicate(
+            question,
+            raw_pool,
+            top_k=10,
+            max_chunks_per_doc=diversity_gate.max_chunks_per_doc,
+            doc_diversity_penalty=diversity_gate.doc_diversity_penalty,
+            diversity_min_score_ratio=diversity_gate.diversity_min_score_ratio,
+        )
+    else:
+        ranked_chunks = base_top
+
+    retrieved_items: List[Any] = [rc.chunk for rc in ranked_chunks]
+    final_chunk_ids = {rc.chunk.id for rc in ranked_chunks}
+    okf_expanded_count = 0
     for exp_rc in enrichment.expanded_chunks:
+        if exp_rc.chunk.id in final_chunk_ids:
+            continue
         retrieved_items.append(exp_rc.chunk)
-        existing_chunk_ids.add(exp_rc.chunk.id)
+        final_chunk_ids.add(exp_rc.chunk.id)
+        okf_expanded_count += 1
 
     # Step 4: Optional arXiv Discovery Fallback if Library Evidence is Sparse
     web_fallback_used = False
@@ -226,11 +253,14 @@ async def execute_unified_research(
             excerpt = text_snippet.strip()
         citation_source_map[idx] = {
             "number": idx,
+            "chunk_id": None if isinstance(c, dict) else str(c.id),
             "document_id": doc_id,
             "document_title": title,
             "authors": authors,
             "page_number": page,
             "passage": excerpt,
+            "via_okf": (not isinstance(c, dict)) and (str(c.id) in enrichment.provenance_map),
+            "okf_provenance": None if isinstance(c, dict) else enrichment.provenance_map.get(str(c.id)),
         }
 
     assembled_context = "\n".join(passages_context) if passages_context else "No document evidence found in the selected library scope."
@@ -378,6 +408,8 @@ async def execute_unified_research(
             "retrieval_mode": retrieval_mode,
             "chunks_count": len(retrieved_items),
             "okf_expanded_chunks": okf_expanded_count,
+            "diversity_enabled": diversity_gate.enable_diversity,
+            "diversity_reasons": diversity_gate.reasons,
             "latency_ms": total_latency_ms,
             "tokens": total_tokens,
         },
@@ -417,6 +449,8 @@ async def execute_unified_research(
         "diagnostics": {
             "chunks_retrieved": len(retrieved_items),
             "okf_expanded_chunks": okf_expanded_count,
+            "diversity_enabled": diversity_gate.enable_diversity,
+            "diversity_reasons": diversity_gate.reasons,
             "retrieval_mode": retrieval_mode,
             "retrieval_latency_ms": retrieval_latency_ms,
             "synthesis_latency_ms": synthesis_latency_ms,

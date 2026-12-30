@@ -1,0 +1,5087 @@
+{
+  "benchmark_version": "v3.0",
+  "timestamp_utc": "2026-12-28T07:24:50Z",
+  "settings": {
+    "k": 5,
+    "warm_trials": 3,
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "retrieval_diversity_mode": "auto",
+    "retrieval_max_chunks_per_doc": 3,
+    "retrieval_doc_diversity_penalty": 0.08,
+    "retrieval_diversity_min_score_ratio": 0.72,
+    "ground_truth_used_in_gating": false
+  },
+  "provenance_audit": {
+    "concepts_total": 50,
+    "concepts_with_chunk_provenance": 50,
+    "relations_total": 52,
+    "intra_doc_relations": 50,
+    "cross_doc_relations": 2,
+    "relations_with_chunk_provenance": 52,
+    "pct_concepts_traceable": 100.0,
+    "pct_relations_traceable": 100.0
+  },
+  "gate_audit": {
+    "total_activated": 5,
+    "true_positives": [
+      "mh_05",
+      "mh_06",
+      "mh_07",
+      "mh_08"
+    ],
+    "false_negatives_missed": [],
+    "false_positives": [
+      "rel_06"
+    ],
+    "true_negatives_count": 23,
+    "precision": 0.8,
+    "recall": 1.0,
+    "false_positive_details": [
+      {
+        "id": "rel_06",
+        "reasons": [
+          "cross_doc_okf_with_synthesis_cue"
+        ],
+        "question": "How does LLM generation accuracy compare between open-source models and GPT-4 when given ground-truth evidence, and what affects temporal queries?"
+      }
+    ],
+    "false_negative_details": [],
+    "true_positive_details": [
+      {
+        "id": "mh_05",
+        "reasons": [
+          "explicit_multi_paper_phrasing",
+          "comparative_query_spanning_multiple_okf_docs"
+        ],
+        "question": "Compare how the two world-model papers identify failure modes: ensemble collapse during imagined rollouts versus damaged invariants during continual adaptation."
+      },
+      {
+        "id": "mh_06",
+        "reasons": [
+          "cross_doc_okf_with_synthesis_cue"
+        ],
+        "question": "How can structured knowledge graphs and bridge-entity linking address limitations of single-passage similarity retrieval for evolving multi-hop reasoning?"
+      },
+      {
+        "id": "mh_07",
+        "reasons": [
+          "explicit_multi_paper_phrasing",
+          "cross_doc_okf_with_synthesis_cue"
+        ],
+        "question": "Why do both AI agent papers move critical safety and verification logic out of the LLM into deterministic components such as branch verifiers or VC/VP routers?"
+      },
+      {
+        "id": "mh_08",
+        "reasons": [
+          "explicit_multi_paper_phrasing"
+        ],
+        "question": "What reliability weaknesses do both MultiHop-RAG temporal reasoning experiments and A2A agent attestation benchmarks expose in current LLMs?"
+      }
+    ]
+  },
+  "configs": {
+    "orig_baseline_rag": {
+      "name": "orig_baseline_rag",
+      "all": {
+        "count": 28,
+        "diversity_activated": 0,
+        "chunk": {
+          "precision_at_k": 0.3143,
+          "recall_at_k": 0.681,
+          "hit_rate_at_k": 0.9286,
+          "mrr": 0.7143,
+          "ndcg_at_k": 0.5904
+        },
+        "doc": {
+          "precision_at_k": 0.9583,
+          "recall_at_k": 0.9286,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 0.9447
+        }
+      },
+      "single_document": {
+        "count": 24,
+        "diversity_activated": 0,
+        "chunk": {
+          "precision_at_k": 0.3333,
+          "recall_at_k": 0.7569,
+          "hit_rate_at_k": 0.9583,
+          "mrr": 0.7292,
+          "ndcg_at_k": 0.643
+        },
+        "doc": {
+          "precision_at_k": 0.9514,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0
+        }
+      },
+      "cross_document": {
+        "count": 4,
+        "diversity_activated": 0,
+        "chunk": {
+          "precision_at_k": 0.2,
+          "recall_at_k": 0.225,
+          "hit_rate_at_k": 0.75,
+          "mrr": 0.625,
+          "ndcg_at_k": 0.2751
+        },
+        "doc": {
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.5,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 0.6131
+        }
+      },
+      "multi_hop": {
+        "count": 8,
+        "diversity_activated": 0,
+        "chunk": {
+          "precision_at_k": 0.325,
+          "recall_at_k": 0.4458,
+          "hit_rate_at_k": 0.875,
+          "mrr": 0.75,
+          "ndcg_at_k": 0.4371
+        },
+        "doc": {
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.75,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 0.8065
+        }
+      },
+      "latency": {
+        "mean_ms": 149.556,
+        "median_ms": 142.908,
+        "p95_ms": 209.8164,
+        "gate_mean_ms": 0.0
+      },
+      "rows": [
+        {
+          "id": "df_01",
+          "category": "direct_factual",
+          "scope": "single_paper",
+          "question": "Which public test ledger and underlying technology does the DID and Verifiable Credential AI agent prototype use?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 126.458,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "df_02",
+          "category": "direct_factual",
+          "scope": "single_paper",
+          "question": "In the MultiHop-RAG dataset, approximately what percentages of queries require two, three, or four pieces of evidence?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 111.32,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "df_03",
+          "category": "direct_factual",
+          "scope": "single_paper",
+          "question": "Which ProbDreamer configuration achieved the best performance on MPE SimpleTag, and what were its particle count K and beam count N?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 160.285,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "df_04",
+          "category": "direct_factual",
+          "scope": "single_paper",
+          "question": "What function signature defines the data verifier that authorizes merging an agent branch in the Bauplan lakehouse prototype?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 129.858,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "df_05",
+          "category": "direct_factual",
+          "scope": "single_paper",
+          "question": "What two quantities does differential retention report separately when evaluating continual adaptation of world models?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 120.462,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.5,
+            "ndcg_at_k": 0.5213
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "sem_01",
+          "category": "semantic",
+          "scope": "single_paper",
+          "question": "Why does a conventional single-Gaussian dreamer hesitate briefly instead of committing to an evasive maneuver?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 145.746,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.25,
+            "ndcg_at_k": 0.3558
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "sem_02",
+          "category": "semantic",
+          "scope": "single_paper",
+          "question": "How can an adapting world model pass physics consistency checks and quickly update a relocated item yet still suffer a hidden regression?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 141.862,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.2754
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "sem_03",
+          "category": "semantic",
+          "scope": "single_paper",
+          "question": "Why do strict prompt-size budgets expose weaknesses in similarity-only search on complex questions?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 206.555,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.25,
+            "ndcg_at_k": 0.4624
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "sem_04",
+          "category": "semantic",
+          "scope": "single_paper",
+          "question": "How do isolated copy-on-write workspaces protect live analytics tables during automated pipeline repair attempts?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 158.998,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.6667,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.3333,
+            "ndcg_at_k": 0.358
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "sem_05",
+          "category": "semantic",
+          "scope": "single_paper",
+          "question": "What unintended mutations can occur when a language model directly handles structured cryptographic identity payloads?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 3,
+          "latency_ms": 192.904,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "hit_rate_at_k": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_k": 0.0
+          },
+          "doc": {
+            "precision_at_k": 0.3333,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_01",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How are the posterior encoder and the prior trained relative to each other in ProbDreamer?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 2,
+          "latency_ms": 196.666,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          },
+          "doc": {
+            "precision_at_k": 0.5,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_02",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How does ensemble disagreement connect to the free-energy curiosity term in ProbDreamer, and what happened when it collapsed?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 121.304,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_03",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How does the invariance timescale strata table connect to held-out regression probes for measuring invariant retention?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 122.862,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.6667,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.9073
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_04",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "Why do standard continual-learning forgetting metrics misclassify correct revision in non-stationary world models?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 123.534,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.3333,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.5,
+            "ndcg_at_k": 0.117
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_05",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How do bridge-entities and bridge-topics connect separate claims when constructing multi-hop benchmark questions?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 114.755,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.3333,
+            "ndcg_at_k": 0.5706
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_06",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How does LLM generation accuracy compare between open-source models and GPT-4 when given ground-truth evidence, and what affects temporal queries?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 125.11,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.8503
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_07",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How do knowledge graphs complement LLMs to track evolving user beliefs and support context-aware cognitive augmentation?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 100.927,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.3333,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.3333,
+            "ndcg_at_k": 0.0927
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_08",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How do Git-for-Data branches, immutability, and merge permissions work together to guarantee transactionality and reversibility?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 133.307,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.6,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.906
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_09",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How do a digital wallet, ledger-anchored DIDs, and off-ledger Verifiable Credentials interact across issuer, holder, and verifier roles?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 102.35,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.6,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.9675
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_10",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How does integrating the DIF presentation proof protocol into A2A relate to cross-domain verification of role credentials (rVCs)?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 125.516,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.5,
+            "ndcg_at_k": 0.6509
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "mh_01",
+          "category": "multi_hop",
+          "scope": "single_paper",
+          "question": "Which latent imagination modifications were introduced to solve multimodal averaging in ProbDreamer, and why did high particle counts and latent beam search degrade performance?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 145.587,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.6667,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.6733
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "mh_02",
+          "category": "multi_hop",
+          "scope": "single_paper",
+          "question": "What two explanations exist when a world model performs worse on previously seen data, and how does differential retention separate them without collapsing into a single score?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 134.518,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.3333,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.4693
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "mh_03",
+          "category": "multi_hop",
+          "scope": "single_paper",
+          "question": "How does the Bauplan self-repairing pipeline agent combine DAG pipeline definitions, MCP tools inside smolagents, and an outer-loop deterministic verifier?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 144.1,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.8,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.922
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "mh_04",
+          "category": "multi_hop",
+          "scope": "single_paper",
+          "question": "How do bootstrap credentials (bVCs) enable freshly deployed agents to obtain role credentials (rVCs), and what two roots of trust are required for cross-domain authentication?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 128.538,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.6667,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.5,
+            "ndcg_at_k": 0.3322
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "mh_05",
+          "category": "multi_hop",
+          "scope": "cross_paper",
+          "question": "Compare how the two world-model papers identify failure modes: ensemble collapse during imagined rollouts versus damaged invariants during continual adaptation.",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 134.158,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.25,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.5,
+            "ndcg_at_k": 0.1083
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.6131
+          }
+        },
+        {
+          "id": "mh_06",
+          "category": "multi_hop",
+          "scope": "cross_paper",
+          "question": "How can structured knowledge graphs and bridge-entity linking address limitations of single-passage similarity retrieval for evolving multi-hop reasoning?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 135.154,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.25,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.4397
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.6131
+          }
+        },
+        {
+          "id": "mh_07",
+          "category": "multi_hop",
+          "scope": "cross_paper",
+          "question": "Why do both AI agent papers move critical safety and verification logic out of the LLM into deterministic components such as branch verifiers or VC/VP routers?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 176.342,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.4,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.5524
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.6131
+          }
+        },
+        {
+          "id": "mh_08",
+          "category": "multi_hop",
+          "scope": "cross_paper",
+          "question": "What reliability weaknesses do both MultiHop-RAG temporal reasoning experiments and A2A agent attestation benchmarks expose in current LLMs?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 151.944,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "hit_rate_at_k": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_k": 0.0
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.6131
+          }
+        }
+      ]
+    },
+    "orig_okf_rag": {
+      "name": "orig_okf_rag",
+      "all": {
+        "count": 28,
+        "diversity_activated": 0,
+        "chunk": {
+          "precision_at_k": 0.3143,
+          "recall_at_k": 0.681,
+          "hit_rate_at_k": 0.9286,
+          "mrr": 0.7143,
+          "ndcg_at_k": 0.5904
+        },
+        "doc": {
+          "precision_at_k": 0.9583,
+          "recall_at_k": 0.9286,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 0.9447
+        }
+      },
+      "single_document": {
+        "count": 24,
+        "diversity_activated": 0,
+        "chunk": {
+          "precision_at_k": 0.3333,
+          "recall_at_k": 0.7569,
+          "hit_rate_at_k": 0.9583,
+          "mrr": 0.7292,
+          "ndcg_at_k": 0.643
+        },
+        "doc": {
+          "precision_at_k": 0.9514,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0
+        }
+      },
+      "cross_document": {
+        "count": 4,
+        "diversity_activated": 0,
+        "chunk": {
+          "precision_at_k": 0.2,
+          "recall_at_k": 0.225,
+          "hit_rate_at_k": 0.75,
+          "mrr": 0.625,
+          "ndcg_at_k": 0.2751
+        },
+        "doc": {
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.5,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 0.6131
+        }
+      },
+      "multi_hop": {
+        "count": 8,
+        "diversity_activated": 0,
+        "chunk": {
+          "precision_at_k": 0.325,
+          "recall_at_k": 0.4458,
+          "hit_rate_at_k": 0.875,
+          "mrr": 0.75,
+          "ndcg_at_k": 0.4371
+        },
+        "doc": {
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.75,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 0.8065
+        }
+      },
+      "latency": {
+        "mean_ms": 143.066,
+        "median_ms": 135.148,
+        "p95_ms": 189.8145,
+        "gate_mean_ms": 0.0
+      },
+      "rows": [
+        {
+          "id": "df_01",
+          "category": "direct_factual",
+          "scope": "single_paper",
+          "question": "Which public test ledger and underlying technology does the DID and Verifiable Credential AI agent prototype use?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 111.769,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "df_02",
+          "category": "direct_factual",
+          "scope": "single_paper",
+          "question": "In the MultiHop-RAG dataset, approximately what percentages of queries require two, three, or four pieces of evidence?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 98.572,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "df_03",
+          "category": "direct_factual",
+          "scope": "single_paper",
+          "question": "Which ProbDreamer configuration achieved the best performance on MPE SimpleTag, and what were its particle count K and beam count N?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 148.289,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "df_04",
+          "category": "direct_factual",
+          "scope": "single_paper",
+          "question": "What function signature defines the data verifier that authorizes merging an agent branch in the Bauplan lakehouse prototype?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 133.156,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "df_05",
+          "category": "direct_factual",
+          "scope": "single_paper",
+          "question": "What two quantities does differential retention report separately when evaluating continual adaptation of world models?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 128.311,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.5,
+            "ndcg_at_k": 0.5213
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "sem_01",
+          "category": "semantic",
+          "scope": "single_paper",
+          "question": "Why does a conventional single-Gaussian dreamer hesitate briefly instead of committing to an evasive maneuver?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 144.375,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.25,
+            "ndcg_at_k": 0.3558
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "sem_02",
+          "category": "semantic",
+          "scope": "single_paper",
+          "question": "How can an adapting world model pass physics consistency checks and quickly update a relocated item yet still suffer a hidden regression?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 132.303,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.2754
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "sem_03",
+          "category": "semantic",
+          "scope": "single_paper",
+          "question": "Why do strict prompt-size budgets expose weaknesses in similarity-only search on complex questions?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 183.126,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.25,
+            "ndcg_at_k": 0.4624
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "sem_04",
+          "category": "semantic",
+          "scope": "single_paper",
+          "question": "How do isolated copy-on-write workspaces protect live analytics tables during automated pipeline repair attempts?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 152.546,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.6667,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.3333,
+            "ndcg_at_k": 0.358
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "sem_05",
+          "category": "semantic",
+          "scope": "single_paper",
+          "question": "What unintended mutations can occur when a language model directly handles structured cryptographic identity payloads?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 3,
+          "latency_ms": 174.155,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "hit_rate_at_k": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_k": 0.0
+          },
+          "doc": {
+            "precision_at_k": 0.3333,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_01",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How are the posterior encoder and the prior trained relative to each other in ProbDreamer?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 2,
+          "latency_ms": 183.886,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          },
+          "doc": {
+            "precision_at_k": 0.5,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_02",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How does ensemble disagreement connect to the free-energy curiosity term in ProbDreamer, and what happened when it collapsed?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 124.375,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_03",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How does the invariance timescale strata table connect to held-out regression probes for measuring invariant retention?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 126.745,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.6667,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.9073
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_04",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "Why do standard continual-learning forgetting metrics misclassify correct revision in non-stationary world models?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 1,
+          "okf_expanded_irrel": 2,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 129.15,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.3333,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.5,
+            "ndcg_at_k": 0.117
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_05",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How do bridge-entities and bridge-topics connect separate claims when constructing multi-hop benchmark questions?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 121.034,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.3333,
+            "ndcg_at_k": 0.5706
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_06",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How does LLM generation accuracy compare between open-source models and GPT-4 when given ground-truth evidence, and what affects temporal queries?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 135.966,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.8503
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_07",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How do knowledge graphs complement LLMs to track evolving user beliefs and support context-aware cognitive augmentation?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 2,
+          "okf_expanded_irrel": 1,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 110.986,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.3333,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.3333,
+            "ndcg_at_k": 0.0927
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_08",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How do Git-for-Data branches, immutability, and merge permissions work together to guarantee transactionality and reversibility?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 132.844,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.6,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.906
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_09",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How do a digital wallet, ledger-anchored DIDs, and off-ledger Verifiable Credentials interact across issuer, holder, and verifier roles?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 103.012,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.6,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.9675
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_10",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How does integrating the DIF presentation proof protocol into A2A relate to cross-domain verification of role credentials (rVCs)?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 120.199,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.5,
+            "ndcg_at_k": 0.6509
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "mh_01",
+          "category": "multi_hop",
+          "scope": "single_paper",
+          "question": "Which latent imagination modifications were introduced to solve multimodal averaging in ProbDreamer, and why did high particle counts and latent beam search degrade performance?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 135.359,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.6667,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.6733
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "mh_02",
+          "category": "multi_hop",
+          "scope": "single_paper",
+          "question": "What two explanations exist when a world model performs worse on previously seen data, and how does differential retention separate them without collapsing into a single score?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 125.423,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.3333,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.4693
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "mh_03",
+          "category": "multi_hop",
+          "scope": "single_paper",
+          "question": "How does the Bauplan self-repairing pipeline agent combine DAG pipeline definitions, MCP tools inside smolagents, and an outer-loop deterministic verifier?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 131.347,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.8,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.922
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "mh_04",
+          "category": "multi_hop",
+          "scope": "single_paper",
+          "question": "How do bootstrap credentials (bVCs) enable freshly deployed agents to obtain role credentials (rVCs), and what two roots of trust are required for cross-domain authentication?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 114.375,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.6667,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.5,
+            "ndcg_at_k": 0.3322
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "mh_05",
+          "category": "multi_hop",
+          "scope": "cross_paper",
+          "question": "Compare how the two world-model papers identify failure modes: ensemble collapse during imagined rollouts versus damaged invariants during continual adaptation.",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 127.294,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.25,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.5,
+            "ndcg_at_k": 0.1083
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.6131
+          }
+        },
+        {
+          "id": "mh_06",
+          "category": "multi_hop",
+          "scope": "cross_paper",
+          "question": "How can structured knowledge graphs and bridge-entity linking address limitations of single-passage similarity retrieval for evolving multi-hop reasoning?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 130.465,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.25,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.4397
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.6131
+          }
+        },
+        {
+          "id": "mh_07",
+          "category": "multi_hop",
+          "scope": "cross_paper",
+          "question": "Why do both AI agent papers move critical safety and verification logic out of the LLM into deterministic components such as branch verifiers or VC/VP routers?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 159.762,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.4,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.5524
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.6131
+          }
+        },
+        {
+          "id": "mh_08",
+          "category": "multi_hop",
+          "scope": "cross_paper",
+          "question": "What reliability weaknesses do both MultiHop-RAG temporal reasoning experiments and A2A agent attestation benchmarks expose in current LLMs?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 139.049,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "hit_rate_at_k": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_k": 0.0
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.6131
+          }
+        }
+      ]
+    },
+    "v2_okf_no_diversity": {
+      "name": "v2_okf_no_diversity",
+      "all": {
+        "count": 28,
+        "diversity_activated": 0,
+        "chunk": {
+          "precision_at_k": 0.3143,
+          "recall_at_k": 0.681,
+          "hit_rate_at_k": 0.9286,
+          "mrr": 0.7143,
+          "ndcg_at_k": 0.5904
+        },
+        "doc": {
+          "precision_at_k": 0.9583,
+          "recall_at_k": 0.9286,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 0.9447
+        }
+      },
+      "single_document": {
+        "count": 24,
+        "diversity_activated": 0,
+        "chunk": {
+          "precision_at_k": 0.3333,
+          "recall_at_k": 0.7569,
+          "hit_rate_at_k": 0.9583,
+          "mrr": 0.7292,
+          "ndcg_at_k": 0.643
+        },
+        "doc": {
+          "precision_at_k": 0.9514,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0
+        }
+      },
+      "cross_document": {
+        "count": 4,
+        "diversity_activated": 0,
+        "chunk": {
+          "precision_at_k": 0.2,
+          "recall_at_k": 0.225,
+          "hit_rate_at_k": 0.75,
+          "mrr": 0.625,
+          "ndcg_at_k": 0.2751
+        },
+        "doc": {
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.5,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 0.6131
+        }
+      },
+      "multi_hop": {
+        "count": 8,
+        "diversity_activated": 0,
+        "chunk": {
+          "precision_at_k": 0.325,
+          "recall_at_k": 0.4458,
+          "hit_rate_at_k": 0.875,
+          "mrr": 0.75,
+          "ndcg_at_k": 0.4371
+        },
+        "doc": {
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.75,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 0.8065
+        }
+      },
+      "latency": {
+        "mean_ms": 140.167,
+        "median_ms": 136.256,
+        "p95_ms": 183.2581,
+        "gate_mean_ms": 0.0
+      },
+      "rows": [
+        {
+          "id": "df_01",
+          "category": "direct_factual",
+          "scope": "single_paper",
+          "question": "Which public test ledger and underlying technology does the DID and Verifiable Credential AI agent prototype use?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 119.576,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "df_02",
+          "category": "direct_factual",
+          "scope": "single_paper",
+          "question": "In the MultiHop-RAG dataset, approximately what percentages of queries require two, three, or four pieces of evidence?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 107.874,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "df_03",
+          "category": "direct_factual",
+          "scope": "single_paper",
+          "question": "Which ProbDreamer configuration achieved the best performance on MPE SimpleTag, and what were its particle count K and beam count N?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 147.076,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "df_04",
+          "category": "direct_factual",
+          "scope": "single_paper",
+          "question": "What function signature defines the data verifier that authorizes merging an agent branch in the Bauplan lakehouse prototype?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 128.835,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "df_05",
+          "category": "direct_factual",
+          "scope": "single_paper",
+          "question": "What two quantities does differential retention report separately when evaluating continual adaptation of world models?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 126.023,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.5,
+            "ndcg_at_k": 0.5213
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "sem_01",
+          "category": "semantic",
+          "scope": "single_paper",
+          "question": "Why does a conventional single-Gaussian dreamer hesitate briefly instead of committing to an evasive maneuver?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 135.881,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.25,
+            "ndcg_at_k": 0.3558
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "sem_02",
+          "category": "semantic",
+          "scope": "single_paper",
+          "question": "How can an adapting world model pass physics consistency checks and quickly update a relocated item yet still suffer a hidden regression?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 135.973,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.2754
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "sem_03",
+          "category": "semantic",
+          "scope": "single_paper",
+          "question": "Why do strict prompt-size budgets expose weaknesses in similarity-only search on complex questions?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 188.09,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.25,
+            "ndcg_at_k": 0.4624
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "sem_04",
+          "category": "semantic",
+          "scope": "single_paper",
+          "question": "How do isolated copy-on-write workspaces protect live analytics tables during automated pipeline repair attempts?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 160.238,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.6667,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.3333,
+            "ndcg_at_k": 0.358
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "sem_05",
+          "category": "semantic",
+          "scope": "single_paper",
+          "question": "What unintended mutations can occur when a language model directly handles structured cryptographic identity payloads?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 3,
+          "latency_ms": 179.924,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "hit_rate_at_k": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_k": 0.0
+          },
+          "doc": {
+            "precision_at_k": 0.3333,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_01",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How are the posterior encoder and the prior trained relative to each other in ProbDreamer?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 2,
+          "latency_ms": 188.148,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          },
+          "doc": {
+            "precision_at_k": 0.5,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_02",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How does ensemble disagreement connect to the free-energy curiosity term in ProbDreamer, and what happened when it collapsed?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 2,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 2,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 130.594,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_03",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How does the invariance timescale strata table connect to held-out regression probes for measuring invariant retention?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 132.633,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.6667,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.9073
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_04",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "Why do standard continual-learning forgetting metrics misclassify correct revision in non-stationary world models?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 135.804,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.3333,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.5,
+            "ndcg_at_k": 0.117
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_05",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How do bridge-entities and bridge-topics connect separate claims when constructing multi-hop benchmark questions?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 129.019,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.3333,
+            "ndcg_at_k": 0.5706
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_06",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How does LLM generation accuracy compare between open-source models and GPT-4 when given ground-truth evidence, and what affects temporal queries?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 1,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 135.265,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.8503
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_07",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How do knowledge graphs complement LLMs to track evolving user beliefs and support context-aware cognitive augmentation?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 1,
+          "okf_expanded_irrel": 2,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 114.49,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.3333,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.3333,
+            "ndcg_at_k": 0.0927
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_08",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How do Git-for-Data branches, immutability, and merge permissions work together to guarantee transactionality and reversibility?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 140.016,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.6,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.906
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_09",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How do a digital wallet, ledger-anchored DIDs, and off-ledger Verifiable Credentials interact across issuer, holder, and verifier roles?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 113.751,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.6,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.9675
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_10",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How does integrating the DIF presentation proof protocol into A2A relate to cross-domain verification of role credentials (rVCs)?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 130.895,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.5,
+            "ndcg_at_k": 0.6509
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "mh_01",
+          "category": "multi_hop",
+          "scope": "single_paper",
+          "question": "Which latent imagination modifications were introduced to solve multimodal averaging in ProbDreamer, and why did high particle counts and latent beam search degrade performance?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 148.391,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.6667,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.6733
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "mh_02",
+          "category": "multi_hop",
+          "scope": "single_paper",
+          "question": "What two explanations exist when a world model performs worse on previously seen data, and how does differential retention separate them without collapsing into a single score?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 1,
+          "okf_expanded_irrel": 2,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 137.726,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.3333,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.4693
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "mh_03",
+          "category": "multi_hop",
+          "scope": "single_paper",
+          "question": "How does the Bauplan self-repairing pipeline agent combine DAG pipeline definitions, MCP tools inside smolagents, and an outer-loop deterministic verifier?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 141.598,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.8,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.922
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "mh_04",
+          "category": "multi_hop",
+          "scope": "single_paper",
+          "question": "How do bootstrap credentials (bVCs) enable freshly deployed agents to obtain role credentials (rVCs), and what two roots of trust are required for cross-domain authentication?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 118.879,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.6667,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.5,
+            "ndcg_at_k": 0.3322
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "mh_05",
+          "category": "multi_hop",
+          "scope": "cross_paper",
+          "question": "Compare how the two world-model papers identify failure modes: ensemble collapse during imagined rollouts versus damaged invariants during continual adaptation.",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 1,
+          "okf_expanded_irrel": 2,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 129.63,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.25,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.5,
+            "ndcg_at_k": 0.1083
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.6131
+          }
+        },
+        {
+          "id": "mh_06",
+          "category": "multi_hop",
+          "scope": "cross_paper",
+          "question": "How can structured knowledge graphs and bridge-entity linking address limitations of single-passage similarity retrieval for evolving multi-hop reasoning?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 1,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 132.465,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.25,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.4397
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.6131
+          }
+        },
+        {
+          "id": "mh_07",
+          "category": "multi_hop",
+          "scope": "cross_paper",
+          "question": "Why do both AI agent papers move critical safety and verification logic out of the LLM into deterministic components such as branch verifiers or VC/VP routers?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 1,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 157.196,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.4,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.5524
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.6131
+          }
+        },
+        {
+          "id": "mh_08",
+          "category": "multi_hop",
+          "scope": "cross_paper",
+          "question": "What reliability weaknesses do both MultiHop-RAG temporal reasoning experiments and A2A agent attestation benchmarks expose in current LLMs?",
+          "diversity_enabled": false,
+          "diversity_reasons": [],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 144.321,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "hit_rate_at_k": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_k": 0.0
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.6131
+          }
+        }
+      ]
+    },
+    "v2_okf_unconditional_div": {
+      "name": "v2_okf_unconditional_div",
+      "all": {
+        "count": 28,
+        "diversity_activated": 28,
+        "chunk": {
+          "precision_at_k": 0.2571,
+          "recall_at_k": 0.5423,
+          "hit_rate_at_k": 0.8214,
+          "mrr": 0.6845,
+          "ndcg_at_k": 0.5084
+        },
+        "doc": {
+          "precision_at_k": 0.5179,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 0.9956
+        }
+      },
+      "single_document": {
+        "count": 24,
+        "diversity_activated": 24,
+        "chunk": {
+          "precision_at_k": 0.2417,
+          "recall_at_k": 0.566,
+          "hit_rate_at_k": 0.8333,
+          "mrr": 0.6944,
+          "ndcg_at_k": 0.5279
+        },
+        "doc": {
+          "precision_at_k": 0.4583,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0
+        }
+      },
+      "cross_document": {
+        "count": 4,
+        "diversity_activated": 4,
+        "chunk": {
+          "precision_at_k": 0.35,
+          "recall_at_k": 0.4,
+          "hit_rate_at_k": 0.75,
+          "mrr": 0.625,
+          "ndcg_at_k": 0.3913
+        },
+        "doc": {
+          "precision_at_k": 0.875,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 0.9693
+        }
+      },
+      "multi_hop": {
+        "count": 8,
+        "diversity_activated": 8,
+        "chunk": {
+          "precision_at_k": 0.35,
+          "recall_at_k": 0.4604,
+          "hit_rate_at_k": 0.875,
+          "mrr": 0.75,
+          "ndcg_at_k": 0.4433
+        },
+        "doc": {
+          "precision_at_k": 0.6458,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 0.9847
+        }
+      },
+      "latency": {
+        "mean_ms": 141.545,
+        "median_ms": 137.933,
+        "p95_ms": 186.5229,
+        "gate_mean_ms": 0.0
+      },
+      "rows": [
+        {
+          "id": "df_01",
+          "category": "direct_factual",
+          "scope": "single_paper",
+          "question": "Which public test ledger and underlying technology does the DID and Verifiable Credential AI agent prototype use?",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "mode_always"
+          ],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 2,
+          "latency_ms": 118.199,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          },
+          "doc": {
+            "precision_at_k": 0.5,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "df_02",
+          "category": "direct_factual",
+          "scope": "single_paper",
+          "question": "In the MultiHop-RAG dataset, approximately what percentages of queries require two, three, or four pieces of evidence?",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "mode_always"
+          ],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 104.343,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "df_03",
+          "category": "direct_factual",
+          "scope": "single_paper",
+          "question": "Which ProbDreamer configuration achieved the best performance on MPE SimpleTag, and what were its particle count K and beam count N?",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "mode_always"
+          ],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 3,
+          "latency_ms": 149.508,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          },
+          "doc": {
+            "precision_at_k": 0.3333,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "df_04",
+          "category": "direct_factual",
+          "scope": "single_paper",
+          "question": "What function signature defines the data verifier that authorizes merging an agent branch in the Bauplan lakehouse prototype?",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "mode_always"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 2,
+          "latency_ms": 139.183,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          },
+          "doc": {
+            "precision_at_k": 0.5,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "df_05",
+          "category": "direct_factual",
+          "scope": "single_paper",
+          "question": "What two quantities does differential retention report separately when evaluating continual adaptation of world models?",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "mode_always"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 2,
+          "latency_ms": 125.373,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.5,
+            "ndcg_at_k": 0.5213
+          },
+          "doc": {
+            "precision_at_k": 0.5,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "sem_01",
+          "category": "semantic",
+          "scope": "single_paper",
+          "question": "Why does a conventional single-Gaussian dreamer hesitate briefly instead of committing to an evasive maneuver?",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "mode_always"
+          ],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 2,
+          "latency_ms": 139.045,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "hit_rate_at_k": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_k": 0.0
+          },
+          "doc": {
+            "precision_at_k": 0.5,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "sem_02",
+          "category": "semantic",
+          "scope": "single_paper",
+          "question": "How can an adapting world model pass physics consistency checks and quickly update a relocated item yet still suffer a hidden regression?",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "mode_always"
+          ],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 2,
+          "latency_ms": 131.495,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.2754
+          },
+          "doc": {
+            "precision_at_k": 0.5,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "sem_03",
+          "category": "semantic",
+          "scope": "single_paper",
+          "question": "Why do strict prompt-size budgets expose weaknesses in similarity-only search on complex questions?",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "mode_always"
+          ],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 4,
+          "latency_ms": 188.377,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "hit_rate_at_k": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_k": 0.0
+          },
+          "doc": {
+            "precision_at_k": 0.25,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "sem_04",
+          "category": "semantic",
+          "scope": "single_paper",
+          "question": "How do isolated copy-on-write workspaces protect live analytics tables during automated pipeline repair attempts?",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "mode_always"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 3,
+          "latency_ms": 163.048,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "hit_rate_at_k": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_k": 0.0
+          },
+          "doc": {
+            "precision_at_k": 0.3333,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "sem_05",
+          "category": "semantic",
+          "scope": "single_paper",
+          "question": "What unintended mutations can occur when a language model directly handles structured cryptographic identity payloads?",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "mode_always"
+          ],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 4,
+          "latency_ms": 177.687,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "hit_rate_at_k": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_k": 0.0
+          },
+          "doc": {
+            "precision_at_k": 0.25,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_01",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How are the posterior encoder and the prior trained relative to each other in ProbDreamer?",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "mode_always"
+          ],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 2,
+          "latency_ms": 187.313,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.6131
+          },
+          "doc": {
+            "precision_at_k": 0.5,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_02",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How does ensemble disagreement connect to the free-energy curiosity term in ProbDreamer, and what happened when it collapsed?",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "mode_always"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 2,
+          "latency_ms": 130.968,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          },
+          "doc": {
+            "precision_at_k": 0.5,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_03",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How does the invariance timescale strata table connect to held-out regression probes for measuring invariant retention?",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "mode_always"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 3,
+          "latency_ms": 131.242,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.6667,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.9073
+          },
+          "doc": {
+            "precision_at_k": 0.3333,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_04",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "Why do standard continual-learning forgetting metrics misclassify correct revision in non-stationary world models?",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "mode_always"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 2,
+          "latency_ms": 137.371,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.3333,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.5,
+            "ndcg_at_k": 0.117
+          },
+          "doc": {
+            "precision_at_k": 0.5,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_05",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How do bridge-entities and bridge-topics connect separate claims when constructing multi-hop benchmark questions?",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "mode_always"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 2,
+          "latency_ms": 130.993,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.3333,
+            "ndcg_at_k": 0.5438
+          },
+          "doc": {
+            "precision_at_k": 0.5,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_06",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How does LLM generation accuracy compare between open-source models and GPT-4 when given ground-truth evidence, and what affects temporal queries?",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "mode_always"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 1,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 2,
+          "latency_ms": 144.625,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.6131
+          },
+          "doc": {
+            "precision_at_k": 0.5,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_07",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How do knowledge graphs complement LLMs to track evolving user beliefs and support context-aware cognitive augmentation?",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "mode_always"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 1,
+          "okf_expanded_irrel": 2,
+          "unique_docs_in_top_k": 2,
+          "latency_ms": 121.39,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.3333,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.3333,
+            "ndcg_at_k": 0.0927
+          },
+          "doc": {
+            "precision_at_k": 0.5,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_08",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How do Git-for-Data branches, immutability, and merge permissions work together to guarantee transactionality and reversibility?",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "mode_always"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 3,
+          "latency_ms": 150.985,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.6667,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.6714
+          },
+          "doc": {
+            "precision_at_k": 0.3333,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_09",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How do a digital wallet, ledger-anchored DIDs, and off-ledger Verifiable Credentials interact across issuer, holder, and verifier roles?",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "mode_always"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 2,
+          "latency_ms": 118.201,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.6,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.9469
+          },
+          "doc": {
+            "precision_at_k": 0.5,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_10",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How does integrating the DIF presentation proof protocol into A2A relate to cross-domain verification of role credentials (rVCs)?",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "mode_always"
+          ],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 2,
+          "latency_ms": 129.499,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.5,
+            "ndcg_at_k": 0.3869
+          },
+          "doc": {
+            "precision_at_k": 0.5,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "mh_01",
+          "category": "multi_hop",
+          "scope": "single_paper",
+          "question": "Which latent imagination modifications were introduced to solve multimodal averaging in ProbDreamer, and why did high particle counts and latent beam search degrade performance?",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "mode_always"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 3,
+          "latency_ms": 149.752,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.6667,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.6733
+          },
+          "doc": {
+            "precision_at_k": 0.3333,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "mh_02",
+          "category": "multi_hop",
+          "scope": "single_paper",
+          "question": "What two explanations exist when a world model performs worse on previously seen data, and how does differential retention separate them without collapsing into a single score?",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "mode_always"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 1,
+          "okf_expanded_irrel": 2,
+          "unique_docs_in_top_k": 2,
+          "latency_ms": 140.884,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.3333,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.4693
+          },
+          "doc": {
+            "precision_at_k": 0.5,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "mh_03",
+          "category": "multi_hop",
+          "scope": "single_paper",
+          "question": "How does the Bauplan self-repairing pipeline agent combine DAG pipeline definitions, MCP tools inside smolagents, and an outer-loop deterministic verifier?",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "mode_always"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 2,
+          "latency_ms": 149.19,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.6,
+            "recall_at_k": 0.75,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.7215
+          },
+          "doc": {
+            "precision_at_k": 0.5,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "mh_04",
+          "category": "multi_hop",
+          "scope": "single_paper",
+          "question": "How do bootstrap credentials (bVCs) enable freshly deployed agents to obtain role credentials (rVCs), and what two roots of trust are required for cross-domain authentication?",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "mode_always"
+          ],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 3,
+          "latency_ms": 130.291,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.3333,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.5,
+            "ndcg_at_k": 0.117
+          },
+          "doc": {
+            "precision_at_k": 0.3333,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "mh_05",
+          "category": "multi_hop",
+          "scope": "cross_paper",
+          "question": "Compare how the two world-model papers identify failure modes: ensemble collapse during imagined rollouts versus damaged invariants during continual adaptation.",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "mode_always"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 2,
+          "latency_ms": 140.954,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.5,
+            "ndcg_at_k": 0.1942
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "mh_06",
+          "category": "multi_hop",
+          "scope": "cross_paper",
+          "question": "How can structured knowledge graphs and bridge-entity linking address limitations of single-passage similarity retrieval for evolving multi-hop reasoning?",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "mode_always"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 1,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 2,
+          "latency_ms": 137.578,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.7171
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "mh_07",
+          "category": "multi_hop",
+          "scope": "cross_paper",
+          "question": "Why do both AI agent papers move critical safety and verification logic out of the LLM into deterministic components such as branch verifiers or VC/VP routers?",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "mode_always"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 1,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 2,
+          "latency_ms": 165.103,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.6,
+            "recall_at_k": 0.6,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.654
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "mh_08",
+          "category": "multi_hop",
+          "scope": "cross_paper",
+          "question": "What reliability weaknesses do both MultiHop-RAG temporal reasoning experiments and A2A agent attestation benchmarks expose in current LLMs?",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "mode_always"
+          ],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 4,
+          "latency_ms": 144.973,
+          "gate_latency_ms": 0.0,
+          "chunk": {
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "hit_rate_at_k": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_k": 0.0
+          },
+          "doc": {
+            "precision_at_k": 0.5,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.8772
+          }
+        }
+      ]
+    },
+    "v3_okf_intent_gated": {
+      "name": "v3_okf_intent_gated",
+      "all": {
+        "count": 28,
+        "diversity_activated": 5,
+        "chunk": {
+          "precision_at_k": 0.3286,
+          "recall_at_k": 0.6881,
+          "hit_rate_at_k": 0.9286,
+          "mrr": 0.7143,
+          "ndcg_at_k": 0.5986
+        },
+        "doc": {
+          "precision_at_k": 0.9583,
+          "recall_at_k": 0.9821,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 0.9862
+        }
+      },
+      "single_document": {
+        "count": 24,
+        "diversity_activated": 1,
+        "chunk": {
+          "precision_at_k": 0.325,
+          "recall_at_k": 0.7361,
+          "hit_rate_at_k": 0.9583,
+          "mrr": 0.7292,
+          "ndcg_at_k": 0.6331
+        },
+        "doc": {
+          "precision_at_k": 0.9514,
+          "recall_at_k": 1.0,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 1.0
+        }
+      },
+      "cross_document": {
+        "count": 4,
+        "diversity_activated": 4,
+        "chunk": {
+          "precision_at_k": 0.35,
+          "recall_at_k": 0.4,
+          "hit_rate_at_k": 0.75,
+          "mrr": 0.625,
+          "ndcg_at_k": 0.3913
+        },
+        "doc": {
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.875,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 0.9033
+        }
+      },
+      "multi_hop": {
+        "count": 8,
+        "diversity_activated": 4,
+        "chunk": {
+          "precision_at_k": 0.4,
+          "recall_at_k": 0.5333,
+          "hit_rate_at_k": 0.875,
+          "mrr": 0.75,
+          "ndcg_at_k": 0.4953
+        },
+        "doc": {
+          "precision_at_k": 1.0,
+          "recall_at_k": 0.9375,
+          "hit_rate_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg_at_k": 0.9516
+        }
+      },
+      "latency": {
+        "mean_ms": 142.631,
+        "median_ms": 138.224,
+        "p95_ms": 182.2409,
+        "gate_mean_ms": 0.0351
+      },
+      "rows": [
+        {
+          "id": "df_01",
+          "category": "direct_factual",
+          "scope": "single_paper",
+          "question": "Which public test ledger and underlying technology does the DID and Verifiable Credential AI agent prototype use?",
+          "diversity_enabled": false,
+          "diversity_reasons": [
+            "single_document_default"
+          ],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 119.633,
+          "gate_latency_ms": 0.0284,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "df_02",
+          "category": "direct_factual",
+          "scope": "single_paper",
+          "question": "In the MultiHop-RAG dataset, approximately what percentages of queries require two, three, or four pieces of evidence?",
+          "diversity_enabled": false,
+          "diversity_reasons": [
+            "single_document_default"
+          ],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 104.123,
+          "gate_latency_ms": 0.0358,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "df_03",
+          "category": "direct_factual",
+          "scope": "single_paper",
+          "question": "Which ProbDreamer configuration achieved the best performance on MPE SimpleTag, and what were its particle count K and beam count N?",
+          "diversity_enabled": false,
+          "diversity_reasons": [
+            "single_document_default"
+          ],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 154.484,
+          "gate_latency_ms": 0.0378,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "df_04",
+          "category": "direct_factual",
+          "scope": "single_paper",
+          "question": "What function signature defines the data verifier that authorizes merging an agent branch in the Bauplan lakehouse prototype?",
+          "diversity_enabled": false,
+          "diversity_reasons": [
+            "single_document_default"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 138.277,
+          "gate_latency_ms": 0.038,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "df_05",
+          "category": "direct_factual",
+          "scope": "single_paper",
+          "question": "What two quantities does differential retention report separately when evaluating continual adaptation of world models?",
+          "diversity_enabled": false,
+          "diversity_reasons": [
+            "single_document_default"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 180.847,
+          "gate_latency_ms": 0.0342,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.5,
+            "ndcg_at_k": 0.5213
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "sem_01",
+          "category": "semantic",
+          "scope": "single_paper",
+          "question": "Why does a conventional single-Gaussian dreamer hesitate briefly instead of committing to an evasive maneuver?",
+          "diversity_enabled": false,
+          "diversity_reasons": [
+            "single_document_default"
+          ],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 144.408,
+          "gate_latency_ms": 0.0343,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.25,
+            "ndcg_at_k": 0.3558
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "sem_02",
+          "category": "semantic",
+          "scope": "single_paper",
+          "question": "How can an adapting world model pass physics consistency checks and quickly update a relocated item yet still suffer a hidden regression?",
+          "diversity_enabled": false,
+          "diversity_reasons": [
+            "single_document_default"
+          ],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 140.433,
+          "gate_latency_ms": 0.0387,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.2754
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "sem_03",
+          "category": "semantic",
+          "scope": "single_paper",
+          "question": "Why do strict prompt-size budgets expose weaknesses in similarity-only search on complex questions?",
+          "diversity_enabled": false,
+          "diversity_reasons": [
+            "single_document_default"
+          ],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 189.837,
+          "gate_latency_ms": 0.0402,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.25,
+            "ndcg_at_k": 0.4624
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "sem_04",
+          "category": "semantic",
+          "scope": "single_paper",
+          "question": "How do isolated copy-on-write workspaces protect live analytics tables during automated pipeline repair attempts?",
+          "diversity_enabled": false,
+          "diversity_reasons": [
+            "single_document_default"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 160.39,
+          "gate_latency_ms": 0.0313,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.6667,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.3333,
+            "ndcg_at_k": 0.358
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "sem_05",
+          "category": "semantic",
+          "scope": "single_paper",
+          "question": "What unintended mutations can occur when a language model directly handles structured cryptographic identity payloads?",
+          "diversity_enabled": false,
+          "diversity_reasons": [
+            "single_document_default"
+          ],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 3,
+          "latency_ms": 181.03,
+          "gate_latency_ms": 0.0331,
+          "chunk": {
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "hit_rate_at_k": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_k": 0.0
+          },
+          "doc": {
+            "precision_at_k": 0.3333,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_01",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How are the posterior encoder and the prior trained relative to each other in ProbDreamer?",
+          "diversity_enabled": false,
+          "diversity_reasons": [
+            "single_document_default"
+          ],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 2,
+          "latency_ms": 186.91,
+          "gate_latency_ms": 0.0264,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          },
+          "doc": {
+            "precision_at_k": 0.5,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_02",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How does ensemble disagreement connect to the free-energy curiosity term in ProbDreamer, and what happened when it collapsed?",
+          "diversity_enabled": false,
+          "diversity_reasons": [
+            "single_document_default"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 2,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 2,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 129.553,
+          "gate_latency_ms": 0.0365,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_03",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How does the invariance timescale strata table connect to held-out regression probes for measuring invariant retention?",
+          "diversity_enabled": false,
+          "diversity_reasons": [
+            "single_document_default"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 132.644,
+          "gate_latency_ms": 0.034,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.6667,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.9073
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_04",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "Why do standard continual-learning forgetting metrics misclassify correct revision in non-stationary world models?",
+          "diversity_enabled": false,
+          "diversity_reasons": [
+            "single_document_default"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 130.215,
+          "gate_latency_ms": 0.0334,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.3333,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.5,
+            "ndcg_at_k": 0.117
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_05",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How do bridge-entities and bridge-topics connect separate claims when constructing multi-hop benchmark questions?",
+          "diversity_enabled": false,
+          "diversity_reasons": [
+            "single_document_default"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 132.624,
+          "gate_latency_ms": 0.0288,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.3333,
+            "ndcg_at_k": 0.5706
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_06",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How does LLM generation accuracy compare between open-source models and GPT-4 when given ground-truth evidence, and what affects temporal queries?",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "cross_doc_okf_with_synthesis_cue"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 1,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 154.58,
+          "gate_latency_ms": 0.0303,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.6131
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_07",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How do knowledge graphs complement LLMs to track evolving user beliefs and support context-aware cognitive augmentation?",
+          "diversity_enabled": false,
+          "diversity_reasons": [
+            "single_document_default"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 1,
+          "okf_expanded_irrel": 2,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 114.719,
+          "gate_latency_ms": 0.0287,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.3333,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.3333,
+            "ndcg_at_k": 0.0927
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_08",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How do Git-for-Data branches, immutability, and merge permissions work together to guarantee transactionality and reversibility?",
+          "diversity_enabled": false,
+          "diversity_reasons": [
+            "single_document_default"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 139.776,
+          "gate_latency_ms": 0.0288,
+          "chunk": {
+            "precision_at_k": 0.6,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.906
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_09",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How do a digital wallet, ledger-anchored DIDs, and off-ledger Verifiable Credentials interact across issuer, holder, and verifier roles?",
+          "diversity_enabled": false,
+          "diversity_reasons": [
+            "single_document_default"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 113.007,
+          "gate_latency_ms": 0.0329,
+          "chunk": {
+            "precision_at_k": 0.6,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.9675
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "rel_10",
+          "category": "relationship",
+          "scope": "single_paper",
+          "question": "How does integrating the DIF presentation proof protocol into A2A relate to cross-domain verification of role credentials (rVCs)?",
+          "diversity_enabled": false,
+          "diversity_reasons": [
+            "single_document_default"
+          ],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 129.292,
+          "gate_latency_ms": 0.0341,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.5,
+            "ndcg_at_k": 0.6509
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "mh_01",
+          "category": "multi_hop",
+          "scope": "single_paper",
+          "question": "Which latent imagination modifications were introduced to solve multimodal averaging in ProbDreamer, and why did high particle counts and latent beam search degrade performance?",
+          "diversity_enabled": false,
+          "diversity_reasons": [
+            "single_document_default"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 150.94,
+          "gate_latency_ms": 0.0378,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.6667,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.6733
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "mh_02",
+          "category": "multi_hop",
+          "scope": "single_paper",
+          "question": "What two explanations exist when a world model performs worse on previously seen data, and how does differential retention separate them without collapsing into a single score?",
+          "diversity_enabled": false,
+          "diversity_reasons": [
+            "single_document_default"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 1,
+          "okf_expanded_irrel": 2,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 138.17,
+          "gate_latency_ms": 0.0403,
+          "chunk": {
+            "precision_at_k": 0.2,
+            "recall_at_k": 0.3333,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.4693
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "mh_03",
+          "category": "multi_hop",
+          "scope": "single_paper",
+          "question": "How does the Bauplan self-repairing pipeline agent combine DAG pipeline definitions, MCP tools inside smolagents, and an outer-loop deterministic verifier?",
+          "diversity_enabled": false,
+          "diversity_reasons": [
+            "single_document_default"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 143.351,
+          "gate_latency_ms": 0.0341,
+          "chunk": {
+            "precision_at_k": 0.8,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.922
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "mh_04",
+          "category": "multi_hop",
+          "scope": "single_paper",
+          "question": "How do bootstrap credentials (bVCs) enable freshly deployed agents to obtain role credentials (rVCs), and what two roots of trust are required for cross-domain authentication?",
+          "diversity_enabled": false,
+          "diversity_reasons": [
+            "single_document_default"
+          ],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 124.16,
+          "gate_latency_ms": 0.0407,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.6667,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.5,
+            "ndcg_at_k": 0.3322
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "mh_05",
+          "category": "multi_hop",
+          "scope": "cross_paper",
+          "question": "Compare how the two world-model papers identify failure modes: ensemble collapse during imagined rollouts versus damaged invariants during continual adaptation.",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "explicit_multi_paper_phrasing",
+            "comparative_query_spanning_multiple_okf_docs"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 1,
+          "okf_expanded_irrel": 2,
+          "unique_docs_in_top_k": 2,
+          "latency_ms": 158.125,
+          "gate_latency_ms": 0.0332,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 0.5,
+            "ndcg_at_k": 0.1942
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "mh_06",
+          "category": "multi_hop",
+          "scope": "cross_paper",
+          "question": "How can structured knowledge graphs and bridge-entity linking address limitations of single-passage similarity retrieval for evolving multi-hop reasoning?",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "cross_doc_okf_with_synthesis_cue"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 1,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 2,
+          "latency_ms": 155.536,
+          "gate_latency_ms": 0.0334,
+          "chunk": {
+            "precision_at_k": 0.4,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.7171
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "mh_07",
+          "category": "multi_hop",
+          "scope": "cross_paper",
+          "question": "Why do both AI agent papers move critical safety and verification logic out of the LLM into deterministic components such as branch verifiers or VC/VP routers?",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "explicit_multi_paper_phrasing",
+            "cross_doc_okf_with_synthesis_cue"
+          ],
+          "okf_enriched": true,
+          "okf_cross_doc_rels": 1,
+          "okf_expanded_count": 3,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 3,
+          "unique_docs_in_top_k": 2,
+          "latency_ms": 182.695,
+          "gate_latency_ms": 0.0317,
+          "chunk": {
+            "precision_at_k": 0.6,
+            "recall_at_k": 0.6,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.654
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 1.0,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 1.0
+          }
+        },
+        {
+          "id": "mh_08",
+          "category": "multi_hop",
+          "scope": "cross_paper",
+          "question": "What reliability weaknesses do both MultiHop-RAG temporal reasoning experiments and A2A agent attestation benchmarks expose in current LLMs?",
+          "diversity_enabled": true,
+          "diversity_reasons": [
+            "explicit_multi_paper_phrasing"
+          ],
+          "okf_enriched": false,
+          "okf_cross_doc_rels": 0,
+          "okf_expanded_count": 0,
+          "okf_expanded_rel": 0,
+          "okf_expanded_irrel": 0,
+          "unique_docs_in_top_k": 1,
+          "latency_ms": 139.436,
+          "gate_latency_ms": 0.0306,
+          "chunk": {
+            "precision_at_k": 0.0,
+            "recall_at_k": 0.0,
+            "hit_rate_at_k": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_k": 0.0
+          },
+          "doc": {
+            "precision_at_k": 1.0,
+            "recall_at_k": 0.5,
+            "hit_rate_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_k": 0.6131
+          }
+        }
+      ]
+    }
+  },
+  "comparisons": {
+    "v3_vs_orig_baseline": {
+      "chunk": {
+        "precision_at_k": {
+          "baseline_mean": 0.3143,
+          "candidate_mean": 0.3286,
+          "abs_diff": 0.0143,
+          "pct_improvement": 4.55,
+          "ci_95_low": -0.0143,
+          "ci_95_high": 0.0429,
+          "permutation_p": 0.6296,
+          "statistically_significant_p05": false,
+          "wins": 3,
+          "losses": 1,
+          "ties": 24
+        },
+        "recall_at_k": {
+          "baseline_mean": 0.681,
+          "candidate_mean": 0.6881,
+          "abs_diff": 0.0071,
+          "pct_improvement": 1.05,
+          "ci_95_low": -0.0446,
+          "ci_95_high": 0.05,
+          "permutation_p": 1.0,
+          "statistically_significant_p05": false,
+          "wins": 3,
+          "losses": 1,
+          "ties": 24
+        },
+        "hit_rate_at_k": {
+          "baseline_mean": 0.9286,
+          "candidate_mean": 0.9286,
+          "abs_diff": 0.0,
+          "pct_improvement": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "permutation_p": 1.0,
+          "statistically_significant_p05": false,
+          "wins": 0,
+          "losses": 0,
+          "ties": 28
+        },
+        "mrr": {
+          "baseline_mean": 0.7143,
+          "candidate_mean": 0.7143,
+          "abs_diff": 0.0,
+          "pct_improvement": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "permutation_p": 1.0,
+          "statistically_significant_p05": false,
+          "wins": 0,
+          "losses": 0,
+          "ties": 28
+        },
+        "ndcg_at_k": {
+          "baseline_mean": 0.5904,
+          "candidate_mean": 0.5986,
+          "abs_diff": 0.0081,
+          "pct_improvement": 1.38,
+          "ci_95_low": -0.0187,
+          "ci_95_high": 0.0363,
+          "permutation_p": 0.6186,
+          "statistically_significant_p05": false,
+          "wins": 3,
+          "losses": 1,
+          "ties": 24
+        }
+      },
+      "doc": {
+        "precision_at_k": {
+          "baseline_mean": 0.9583,
+          "candidate_mean": 0.9583,
+          "abs_diff": 0.0,
+          "pct_improvement": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "permutation_p": 1.0,
+          "statistically_significant_p05": false,
+          "wins": 0,
+          "losses": 0,
+          "ties": 28
+        },
+        "recall_at_k": {
+          "baseline_mean": 0.9286,
+          "candidate_mean": 0.9821,
+          "abs_diff": 0.0536,
+          "pct_improvement": 5.77,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.125,
+          "permutation_p": 0.2493,
+          "statistically_significant_p05": false,
+          "wins": 3,
+          "losses": 0,
+          "ties": 25
+        },
+        "hit_rate_at_k": {
+          "baseline_mean": 1.0,
+          "candidate_mean": 1.0,
+          "abs_diff": 0.0,
+          "pct_improvement": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "permutation_p": 1.0,
+          "statistically_significant_p05": false,
+          "wins": 0,
+          "losses": 0,
+          "ties": 28
+        },
+        "mrr": {
+          "baseline_mean": 1.0,
+          "candidate_mean": 1.0,
+          "abs_diff": 0.0,
+          "pct_improvement": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "permutation_p": 1.0,
+          "statistically_significant_p05": false,
+          "wins": 0,
+          "losses": 0,
+          "ties": 28
+        },
+        "ndcg_at_k": {
+          "baseline_mean": 0.9447,
+          "candidate_mean": 0.9862,
+          "abs_diff": 0.0415,
+          "pct_improvement": 4.39,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0967,
+          "permutation_p": 0.2493,
+          "statistically_significant_p05": false,
+          "wins": 3,
+          "losses": 0,
+          "ties": 25
+        }
+      }
+    },
+    "v3_vs_v2_unconditional": {
+      "chunk": {
+        "precision_at_k": {
+          "baseline_mean": 0.2571,
+          "candidate_mean": 0.3286,
+          "abs_diff": 0.0714,
+          "pct_improvement": 27.78,
+          "ci_95_low": 0.0286,
+          "ci_95_high": 0.1214,
+          "permutation_p": 0.0068,
+          "statistically_significant_p05": true,
+          "wins": 8,
+          "losses": 0,
+          "ties": 20
+        },
+        "recall_at_k": {
+          "baseline_mean": 0.5423,
+          "candidate_mean": 0.6881,
+          "abs_diff": 0.1458,
+          "pct_improvement": 26.89,
+          "ci_95_low": 0.0565,
+          "ci_95_high": 0.25,
+          "permutation_p": 0.0068,
+          "statistically_significant_p05": true,
+          "wins": 8,
+          "losses": 0,
+          "ties": 20
+        },
+        "hit_rate_at_k": {
+          "baseline_mean": 0.8214,
+          "candidate_mean": 0.9286,
+          "abs_diff": 0.1071,
+          "pct_improvement": 13.04,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.25,
+          "permutation_p": 0.2413,
+          "statistically_significant_p05": false,
+          "wins": 3,
+          "losses": 0,
+          "ties": 25
+        },
+        "mrr": {
+          "baseline_mean": 0.6845,
+          "candidate_mean": 0.7143,
+          "abs_diff": 0.0298,
+          "pct_improvement": 4.35,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0655,
+          "permutation_p": 0.2413,
+          "statistically_significant_p05": false,
+          "wins": 3,
+          "losses": 0,
+          "ties": 25
+        },
+        "ndcg_at_k": {
+          "baseline_mean": 0.5084,
+          "candidate_mean": 0.5986,
+          "abs_diff": 0.0902,
+          "pct_improvement": 17.74,
+          "ci_95_low": 0.0383,
+          "ci_95_high": 0.1467,
+          "permutation_p": 0.0022,
+          "statistically_significant_p05": true,
+          "wins": 10,
+          "losses": 0,
+          "ties": 18
+        }
+      },
+      "doc": {
+        "precision_at_k": {
+          "baseline_mean": 0.5179,
+          "candidate_mean": 0.9583,
+          "abs_diff": 0.4405,
+          "pct_improvement": 85.06,
+          "ci_95_low": 0.3512,
+          "ci_95_high": 0.5208,
+          "permutation_p": 0.0001,
+          "statistically_significant_p05": true,
+          "wins": 23,
+          "losses": 0,
+          "ties": 5
+        },
+        "recall_at_k": {
+          "baseline_mean": 1.0,
+          "candidate_mean": 0.9821,
+          "abs_diff": -0.0179,
+          "pct_improvement": -1.79,
+          "ci_95_low": -0.0536,
+          "ci_95_high": 0.0,
+          "permutation_p": 1.0,
+          "statistically_significant_p05": false,
+          "wins": 0,
+          "losses": 1,
+          "ties": 27
+        },
+        "hit_rate_at_k": {
+          "baseline_mean": 1.0,
+          "candidate_mean": 1.0,
+          "abs_diff": 0.0,
+          "pct_improvement": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "permutation_p": 1.0,
+          "statistically_significant_p05": false,
+          "wins": 0,
+          "losses": 0,
+          "ties": 28
+        },
+        "mrr": {
+          "baseline_mean": 1.0,
+          "candidate_mean": 1.0,
+          "abs_diff": 0.0,
+          "pct_improvement": 0.0,
+          "ci_95_low": 0.0,
+          "ci_95_high": 0.0,
+          "permutation_p": 1.0,
+          "statistically_significant_p05": false,
+          "wins": 0,
+          "losses": 0,
+          "ties": 28
+        },
+        "ndcg_at_k": {
+          "baseline_mean": 0.9956,
+          "candidate_mean": 0.9862,
+          "abs_diff": -0.0094,
+          "pct_improvement": -0.95,
+          "ci_95_low": -0.0283,
+          "ci_95_high": 0.0,
+          "permutation_p": 1.0,
+          "statistically_significant_p05": false,
+          "wins": 0,
+          "losses": 1,
+          "ties": 27
+        }
+      }
+    }
+  }
+}

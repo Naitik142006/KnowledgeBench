@@ -38,6 +38,7 @@ class OKFConcept(Base):
     limitations: Mapped[list] = mapped_column(UniversalJSON(), default=list, nullable=False)
     confidence_score: Mapped[float | None] = mapped_column(Float, default=None, nullable=True)
     provenance_sources: Mapped[list] = mapped_column(UniversalJSON(), default=list, nullable=False)
+    source_chunk_ids: Mapped[list] = mapped_column(UniversalJSON(), default=list, nullable=False)
     embedding = mapped_column(UniversalVector(384), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
 
@@ -64,6 +65,13 @@ class OKFRelation(Base):
     weight: Mapped[float] = mapped_column(Float, default=1.0, nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     evidence_reference: Mapped[str | None] = mapped_column(Text, nullable=True)
+    source_document_id: Mapped[uuid.UUID | None] = mapped_column(
+        UniversalUUID(), ForeignKey("documents.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    target_document_id: Mapped[uuid.UUID | None] = mapped_column(
+        UniversalUUID(), ForeignKey("documents.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    evidence_chunk_ids: Mapped[list] = mapped_column(UniversalJSON(), default=list, nullable=False)
     validation_status: Mapped[str] = mapped_column(String(32), default="unvalidated", nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
 

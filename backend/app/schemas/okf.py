@@ -3,7 +3,7 @@ from typing import Optional, Literal
 from datetime import datetime, timezone
 import uuid
 
-RelationType = Literal["relates_to", "depends_on", "contradicts", "subconcept_of", "applies_to"]
+RelationType = Literal["relates_to", "depends_on", "contradicts", "subconcept_of", "applies_to", "same_as"]
 
 class OKFRelationSchema(BaseModel):
     source_identifier: str

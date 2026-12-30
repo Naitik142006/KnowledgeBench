@@ -53,6 +53,17 @@ class Settings(BaseSettings):
 
     # OKF
     okf_bundles_dir: str = "./okf_bundles"
+    okf_cross_doc_min_sim: float = 0.80
+    okf_cross_doc_min_lexical: float = 0.25
+    okf_provenance_min_score: float = 0.32
+    okf_provenance_max_chunks: int = 3
+
+    # Retrieval diversity (per-document balance)
+    # Modes: "auto" (V3 query-intent-gated), "always" (V2 unconditional), "off" (pure relevance)
+    retrieval_diversity_mode: str = "auto"
+    retrieval_max_chunks_per_doc: int = 3
+    retrieval_doc_diversity_penalty: float = 0.08
+    retrieval_diversity_min_score_ratio: float = 0.72
 
     # App
     environment: str = "development"

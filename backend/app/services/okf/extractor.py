@@ -205,6 +205,8 @@ async def extract_okf_bundle(
                     summary_parts.append(str(data["summary"]).strip())
 
                 for rc in data.get("concepts") or []:
+                    if not isinstance(rc, dict):
+                        continue
                     raw_id = rc.get("identifier") or rc.get("title") or ""
                     kebab_id = re.sub(r"[^a-z0-9]+", "-", str(raw_id).lower()).strip("-")
                     if not kebab_id:
@@ -212,11 +214,13 @@ async def extract_okf_bundle(
 
                     rels: List[OKFRelationSchema] = []
                     for r in rc.get("relations") or []:
+                        if not isinstance(r, dict):
+                            continue
                         target_raw = r.get("target_identifier") or ""
                         target_id = re.sub(r"[^a-z0-9]+", "-", str(target_raw).lower()).strip("-")
                         if not target_id or target_id == kebab_id:
                             continue
-                        allowed_rel_types = {"relates_to", "depends_on", "contradicts", "subconcept_of", "applies_to"}
+                        allowed_rel_types = {"relates_to", "depends_on", "contradicts", "subconcept_of", "applies_to", "same_as"}
                         raw_rel_type = str(r.get("relation_type") or "relates_to").strip().lower()
                         safe_rel_type = raw_rel_type if raw_rel_type in allowed_rel_types else "relates_to"
                         rels.append(

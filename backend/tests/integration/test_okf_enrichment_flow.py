@@ -54,9 +54,9 @@ async def test_okf_enrichment_cross_paper_fallback_and_research_honesty():
         db.add(bundle)
         await db.flush()
 
-        k1 = OKFConcept(document_id=doc1.id, bundle_id=bundle.id, identifier="graph-rag", title="Graph RAG", concept_type="architecture", description="Graph enhanced RAG", embedding=_unit_vec(0))
-        k2 = OKFConcept(document_id=doc2.id, bundle_id=bundle.id, identifier="leiden-clustering", title="Leiden Clustering", concept_type="mechanism", description="Community detection algorithm", embedding=_unit_vec(1))
-        kb = OKFConcept(document_id=doc_b.id, bundle_id=bundle.id, identifier="secret-b", title="Secret Concept", concept_type="entity", description="Private", embedding=_unit_vec(0))
+        k1 = OKFConcept(document_id=doc1.id, bundle_id=bundle.id, identifier="graph-rag", title="Graph RAG", concept_type="architecture", description="Graph enhanced RAG", source_chunk_ids=[str(c1.id)], embedding=_unit_vec(0))
+        k2 = OKFConcept(document_id=doc2.id, bundle_id=bundle.id, identifier="leiden-clustering", title="Leiden Clustering", concept_type="mechanism", description="Community detection algorithm", source_chunk_ids=[str(c2.id)], embedding=_unit_vec(1))
+        kb = OKFConcept(document_id=doc_b.id, bundle_id=bundle.id, identifier="secret-b", title="Secret Concept", concept_type="entity", description="Private", source_chunk_ids=[str(cb.id)], embedding=_unit_vec(0))
         db.add_all([k1, k2, kb])
         await db.flush()
 
@@ -66,6 +66,9 @@ async def test_okf_enrichment_cross_paper_fallback_and_research_honesty():
             target_concept_id=k2.id,
             source_identifier="graph-rag",
             target_identifier="leiden-clustering",
+            source_document_id=doc1.id,
+            target_document_id=doc2.id,
+            evidence_chunk_ids=[str(c1.id), str(c2.id)],
             relation_type="depends_on",
             description="Graph RAG depends on Leiden clustering for communities.",
             validation_status="validated",

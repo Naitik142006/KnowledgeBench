@@ -61,7 +61,7 @@
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/api/research/suggestions` | Optional auth. Query params: `collection_id?`, `mode=auto\|library\|trending`, `refresh=false`. Guests receive only public trending arXiv topics; authenticated users default to library-grounded questions. Returns `{ mode, has_library_suggestions, items[] }`. |
-| `POST` | `/api/research/ask` | `{ question, collection_id?, session_id?, enable_web_discovery=false }`. Runs hybrid RAG + precision-gated OKF enrichment + rolling summary + last 6 turns. Returns `{ session_id, message_id, answer, citations[], conversation_summary?, knowledge_enrichment, diagnostics }`. |
+| `POST` | `/api/research/ask` | `{ question, collection_id?, session_id?, enable_web_discovery=false }`. Runs hybrid RAG + chunk-provenance OKF enrichment + V3 intent-gated diversity + rolling summary + last 6 turns. Returns `{ session_id, message_id, answer, citations[] (incl. chunk_id, via_okf, okf_provenance), conversation_summary?, knowledge_enrichment, diagnostics (incl. diversity_enabled, diversity_reasons) }`. |
 | `GET` | `/api/research/sessions` | List user's research sessions with previews, citation counts, and `has_summary` flag |
 | `GET` | `/api/research/sessions/{id}` | Fetch full multi-turn conversation, citations, and `conversation_summary` |
 | `DELETE` | `/api/research/sessions/{id}` | Delete research session (`204`) |
@@ -72,7 +72,7 @@
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `GET` | `/api/knowledge/graph` | User-scoped nodes & edges (`collection_id?`) |
+| `GET` | `/api/knowledge/graph` | User-scoped nodes & edges (`collection_id?`), including `source_chunk_ids`, `source_document_id`, `target_document_id`, `evidence_chunk_ids`, and `is_cross_document` |
 | `GET` | `/api/knowledge/concepts` | User-scoped concepts catalog with `markdown_content`, `key_facts`, `limitations`, provenance |
 | `GET` | `/api/knowledge/files` | User-scoped generated OKF bundle metadata |
 
@@ -82,4 +82,4 @@
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `POST` | `/api/evaluation/benchmark` | Runs `compare_rag_vs_okf()` across supplied `{ cases: [{ question, relevant_document_ids }], collection_id?, k=5 }` returning real Precision@K, Recall@K, MRR, and latency comparisons |
+| `POST` | `/api/evaluation/benchmark` | Runs strictly fair fixed-`K` `compare_rag_vs_okf()` across supplied `{ cases: [{ question, relevant_document_ids, relevant_chunk_ids?, relevance_grades? }], collection_id?, k=5 }`, returning Precision@K, Recall@K, Hit Rate@K, MRR, nDCG@K, median/P95 latency, and OKF added-relevant/irrelevant counts |
