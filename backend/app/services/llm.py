@@ -133,9 +133,10 @@ async def run_chat_completion_with_fallback(
             }
             if response_format is not None:
                 kwargs["response_format"] = response_format
-            # Reasoning models like openai/gpt-oss-* spend max_tokens on hidden thinking unless capped
+            # Reasoning models like openai/gpt-oss-* spend max_tokens on hidden thinking unless capped.
+            # Pass via extra_body so pinned openai==1.30.1 forwards it cleanly to Groq/OpenAI-compat APIs.
             if "gpt-oss" in target.model.lower() and purpose == "okf":
-                kwargs["reasoning_effort"] = "low"
+                kwargs["extra_body"] = {"reasoning_effort": "low"}
             completion = await client.chat.completions.create(**kwargs)
             return completion, target
         except Exception as exc:
