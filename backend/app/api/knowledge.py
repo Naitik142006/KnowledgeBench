@@ -55,26 +55,36 @@ async def get_knowledge_graph(
         await db.execute(select(OKFConcept).where(OKFConcept.document_id.in_(allowed_doc_ids)))
     ).scalars().all()
 
-    nodes_map = {}
+    doc_titles = {
+        row[0]: row[1]
+        for row in (
+            await db.execute(select(Document.id, Document.title).where(Document.id.in_(allowed_doc_ids)))
+        ).all()
+    }
+
+    # Key strictly by unique concept UUID so identical concept identifiers across different
+    # papers remain distinct nodes and cross-document `same_as` links never collapse into self-loops!
+    nodes_by_id = {}
     concept_ids = set()
     bundle_ids = set()
     for c in concepts:
+        cid_str = str(c.id)
         concept_ids.add(c.id)
         if c.bundle_id:
             bundle_ids.add(c.bundle_id)
-        if c.identifier not in nodes_map:
-            nodes_map[c.identifier] = {
-                "id": str(c.id),
-                "identifier": c.identifier,
-                "label": c.title,
-                "type": c.concept_type,
-                "description": c.description,
-                "confidence": c.confidence_score,
-                "key_facts": c.key_facts[:3] if c.key_facts else [],
-                "limitations": c.limitations[:2] if c.limitations else [],
-                "document_id": str(c.document_id) if c.document_id else None,
-                "source_chunk_ids": list(c.source_chunk_ids or []),
-            }
+        nodes_by_id[cid_str] = {
+            "id": cid_str,
+            "identifier": c.identifier,
+            "label": c.title,
+            "type": c.concept_type,
+            "description": c.description,
+            "confidence": c.confidence_score,
+            "key_facts": c.key_facts[:3] if c.key_facts else [],
+            "limitations": c.limitations[:2] if c.limitations else [],
+            "document_id": str(c.document_id) if c.document_id else None,
+            "document_title": doc_titles.get(c.document_id) if c.document_id else None,
+            "source_chunk_ids": list(c.source_chunk_ids or []),
+        }
 
     edges = []
     if concept_ids:
@@ -87,13 +97,17 @@ async def get_knowledge_graph(
             )
         ).scalars().all()
         for r in relations:
-            if r.source_identifier in nodes_map and r.target_identifier in nodes_map:
-                src_doc = str(r.source_document_id) if r.source_document_id else None
-                tgt_doc = str(r.target_document_id) if r.target_document_id else None
+            src_cid = str(r.source_concept_id) if r.source_concept_id else ""
+            tgt_cid = str(r.target_concept_id) if r.target_concept_id else ""
+            if src_cid in nodes_by_id and tgt_cid in nodes_by_id and src_cid != tgt_cid:
+                src_doc = str(r.source_document_id) if r.source_document_id else nodes_by_id[src_cid].get("document_id")
+                tgt_doc = str(r.target_document_id) if r.target_document_id else nodes_by_id[tgt_cid].get("document_id")
                 edges.append({
                     "id": str(r.id),
                     "source": r.source_identifier,
                     "target": r.target_identifier,
+                    "source_id": src_cid,
+                    "target_id": tgt_cid,
                     "label": r.relation_type.replace("_", " "),
                     "relation_type": r.relation_type,
                     "weight": r.weight,
@@ -118,9 +132,9 @@ async def get_knowledge_graph(
         commit_sha = latest_bundle.git_commit_sha if latest_bundle else None
 
     return {
-        "nodes": list(nodes_map.values()),
+        "nodes": list(nodes_by_id.values()),
         "edges": edges,
-        "total_concepts": len(nodes_map),
+        "total_concepts": len(nodes_by_id),
         "total_relations": len(edges),
         "git_commit_sha": commit_sha,
     }

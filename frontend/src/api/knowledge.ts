@@ -18,16 +18,25 @@ export interface ConceptNode {
   key_facts: string[];
   limitations: string[];
   document_id?: string;
+  document_title?: string | null;
+  source_chunk_ids?: string[];
 }
 
 export interface ConceptEdge {
   id: string;
   source: string;
   target: string;
+  source_id?: string;
+  target_id?: string;
   label: string;
   relation_type: string;
   weight: number;
   evidence?: string;
+  validation_status?: string;
+  source_document_id?: string | null;
+  target_document_id?: string | null;
+  evidence_chunk_ids?: string[];
+  is_cross_document?: boolean;
 }
 
 export interface KnowledgeGraphData {

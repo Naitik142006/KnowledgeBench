@@ -154,7 +154,7 @@ async def execute_unified_research(
         query_vector=query_vector,
         allowed_doc_ids=allowed_doc_ids,
         db=db,
-        top_k=18,
+        top_k=24,
         max_chunks_per_doc=0,
         doc_diversity_penalty=0.0,
     )
