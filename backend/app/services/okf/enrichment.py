@@ -79,7 +79,7 @@ async def enrich_with_okf(
 
         emb = _parse_embedding(c.embedding)
         lex = _lexical_concept_match(query_tokens, c)
-        if emb and query_vector:
+        if len(emb) > 0 and query_vector is not None and len(query_vector) > 0:
             score = cosine_similarity(query_vector, emb)
             # Require either a very strong semantic match (>= 0.80) OR semantic match + lexical anchor overlap.
             if score >= 0.80 or (score >= min_semantic_score and lex >= 0.30):
@@ -241,7 +241,7 @@ async def enrich_with_okf(
                     untraceable_skipped += 1
                     continue
                 emb = _parse_embedding(ch.embedding)
-                sim = cosine_similarity(query_vector, emb) if (emb and query_vector) else 0.0
+                sim = cosine_similarity(query_vector, emb) if (len(emb) > 0 and query_vector is not None and len(query_vector) > 0) else 0.0
                 if sim >= min_expanded_chunk_score:
                     prov_info = provenance_candidates.get(ch.id, {})
                     candidates.append(
@@ -275,7 +275,7 @@ async def enrich_with_okf(
                 if ch.id in existing_chunk_ids:
                     continue
                 emb = _parse_embedding(ch.embedding)
-                sim = cosine_similarity(query_vector, emb) if (emb and query_vector) else 0.0
+                sim = cosine_similarity(query_vector, emb) if (len(emb) > 0 and query_vector is not None and len(query_vector) > 0) else 0.0
                 if sim >= min_expanded_chunk_score:
                     candidates.append(RankedChunk(chunk=ch, vector_score=sim, final_score=sim, via_okf=True))
             candidates.sort(key=lambda x: x.final_score, reverse=True)

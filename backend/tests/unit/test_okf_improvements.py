@@ -217,3 +217,32 @@ async def test_enrichment_uses_strict_provenance_and_cross_doc_links():
         # Unlinked chunk MUST NOT enter even though its cosine similarity is higher!
         assert str(ch_b_unlinked.id) not in expanded_ids
         assert enr.provenance_map[str(ch_b_linked.id)]["is_cross_document"] is True
+
+
+def test_numpy_ndarray_embeddings_safe():
+    """Guards against pgvector returning numpy.ndarray (which raises ValueError on bool(arr))."""
+    np = pytest.importorskip("numpy")
+    from app.services.rag.search import _parse_embedding, cosine_similarity
+
+    a = np.array([1.0, 0.0, 0.0], dtype=np.float32)
+    b = np.array([0.8, 0.6, 0.0], dtype=np.float32)
+    empty = np.array([], dtype=np.float32)
+
+    assert _parse_embedding(a) == [1.0, 0.0, 0.0]
+    assert _parse_embedding(empty) == []
+    assert abs(cosine_similarity(a, b) - 0.8) < 1e-5
+    assert cosine_similarity(a, empty) == 0.0
+    assert cosine_similarity(None, b) == 0.0
+
+    ch = DocumentChunk(
+        id=uuid.uuid4(),
+        document_id=uuid.uuid4(),
+        chunk_index=0,
+        page_number=1,
+        token_count=10,
+        content="Retrieval augmented generation improves factual grounding.",
+        embedding=a,
+    )
+    assert len(resolve_chunk_provenance("retrieval augmented generation", [ch], query_embedding=b)) == 1
+    assert resolve_chunk_provenance("", [ch], query_embedding=empty) == []
+

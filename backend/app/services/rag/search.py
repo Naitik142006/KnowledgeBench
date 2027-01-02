@@ -20,12 +20,12 @@ STOPWORDS = {
 
 
 def cosine_similarity(v1: Sequence[float], v2: Sequence[float]) -> float:
-    """Computes cosine similarity between two float vectors."""
-    if not v1 or not v2 or len(v1) != len(v2):
+    """Computes cosine similarity between two float vectors (numpy.ndarray-safe)."""
+    if v1 is None or v2 is None or len(v1) == 0 or len(v2) == 0 or len(v1) != len(v2):
         return 0.0
-    dot = sum(a * b for a, b in zip(v1, v2))
-    norm1 = math.sqrt(sum(a * a for a in v1))
-    norm2 = math.sqrt(sum(b * b for b in v2))
+    dot = sum(float(a) * float(b) for a, b in zip(v1, v2))
+    norm1 = math.sqrt(sum(float(a) * float(a) for a in v1))
+    norm2 = math.sqrt(sum(float(b) * float(b) for b in v2))
     if norm1 == 0.0 or norm2 == 0.0:
         return 0.0
     return dot / (norm1 * norm2)
@@ -39,16 +39,21 @@ def _tokenize(text_val: str) -> List[str]:
 
 
 def _parse_embedding(raw: Any) -> List[float]:
-    if not raw:
+    if raw is None:
         return []
     if isinstance(raw, list):
         return raw
     if isinstance(raw, str):
+        if not raw.strip():
+            return []
         try:
             parsed = json.loads(raw)
             return parsed if isinstance(parsed, list) else []
         except Exception:
             return []
+    if hasattr(raw, "tolist"):
+        converted = raw.tolist()
+        return converted if isinstance(converted, list) else []
     return list(raw) if hasattr(raw, "__iter__") else []
 
 
@@ -314,7 +319,7 @@ async def hybrid_retrieve_chunks(
         )
         for c in all_chunks:
             emb = _parse_embedding(c.embedding)
-            vec_scores[c.id] = cosine_similarity(query_vector, emb) if emb else 0.0
+            vec_scores[c.id] = cosine_similarity(query_vector, emb) if len(emb) > 0 else 0.0
             kw_scores[c.id] = _keyword_score(q_tokens, (c.content or "").lower())
 
         vec_ranked = [c.id for c in sorted(all_chunks, key=lambda x: vec_scores.get(x.id, 0.0), reverse=True)[:candidate_k]]

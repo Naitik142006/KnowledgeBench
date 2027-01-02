@@ -29,7 +29,7 @@ def resolve_chunk_provenance(
         return []
 
     q_tokens = _tokenize(query_text)
-    if not q_tokens and not query_embedding:
+    if not q_tokens and (query_embedding is None or len(query_embedding) == 0):
         return []
 
     scored: List[tuple[float, str]] = []
@@ -38,8 +38,8 @@ def resolve_chunk_provenance(
         if not content_lower:
             continue
         kw = _keyword_score(q_tokens, content_lower) if q_tokens else 0.0
-        emb = _parse_embedding(ch.embedding) if query_embedding else []
-        if emb and query_embedding:
+        emb = _parse_embedding(ch.embedding) if query_embedding is not None and len(query_embedding) > 0 else []
+        if len(emb) > 0 and query_embedding is not None and len(query_embedding) > 0:
             vec = max(0.0, cosine_similarity(query_embedding, emb))
             # Require at least minimal lexical grounding OR strong semantic similarity
             score = 0.55 * vec + 0.45 * kw
@@ -134,7 +134,7 @@ async def backfill_chunk_provenance_for_document(
         cids = resolve_chunk_provenance(
             query_text=g_text,
             doc_chunks=chunks,
-            query_embedding=_parse_embedding(src_c.embedding) if (src_c and src_c.embedding) else None,
+            query_embedding=_parse_embedding(src_c.embedding) if (src_c and src_c.embedding is not None) else None,
             max_chunks=max_chunks,
             min_score=min_score,
         )
